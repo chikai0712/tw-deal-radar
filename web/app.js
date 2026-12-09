@@ -1,6 +1,6 @@
 /* TW-DealRadar Frontend Engine (Parity with Python 2026/12/11 fee engine) */
 
-const STORAGE_KEY = "tw_deal_radar_items_v1";
+const STORAGE_KEY = "tw_deal_radar_items_v2";
 
 const CHANNEL_PRESETS = {
   shopee_plan1: {
@@ -287,6 +287,7 @@ function renderOverview() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
   const cat = document.getElementById("categoryFilter").value;
   const trk = document.getElementById("trackFilter").value;
+  const ver = document.getElementById("verifiedFilter").value;
 
   const evaluated = currentItems
     .map((it) => classifyItem(it, isPromo))
@@ -310,6 +311,8 @@ function renderOverview() {
     if (trk === "AB" && !["TRACK_A_SHOPEE", "TRACK_A_MYSHIP", "TRACK_B_BUNDLE"].includes(x.track)) return false;
     if (trk === "C" && x.track !== "TRACK_C_AFFILIATE") return false;
     if (trk === "WATCHLIST" && x.track !== "WATCHLIST") return false;
+    if (ver === "verified" && !x.item.verified) return false;
+    if (ver === "unverified" && x.item.verified) return false;
     return true;
   });
 
@@ -318,6 +321,9 @@ function renderOverview() {
     .map((x) => {
       const spCls = x.sp.netProfit >= 0 ? "pos" : "neg";
       const msCls = x.ms.netProfit >= 0 ? "pos" : "neg";
+      const verBadge = x.item.verified
+        ? `<span class="badge badge-green">✅ 已實測</span>`
+        : `<span class="badge badge-gray">⏳ 待核實</span>`;
       const b3Txt = x.b3
         ? `<span class="${x.b3.netProfit >= 0 ? "pos" : "neg"}">NT$${Math.round(x.b3.netProfit)}</span><span class="sub-text">${(x.b3.netMargin * 100).toFixed(1)}% (售$${x.b3.sell})</span>`
         : `<span class="sub-text">—</span>`;
@@ -329,7 +335,7 @@ function renderOverview() {
           <td><strong>${x.score.toFixed(1)}</strong></td>
           <td><span class="badge ${x.badgeClass}">${x.badge}</span><span class="sub-text">${escapeHtml(x.reason)}</span></td>
           <td>
-            <strong>${escapeHtml(x.item.brand)} ${escapeHtml(x.item.name)}</strong>
+            <strong>${escapeHtml(x.item.brand)} ${escapeHtml(x.item.name)}</strong> ${verBadge}
             <span class="sub-text">${escapeHtml(x.item.sku_id)}｜${escapeHtml(x.item.spec_normalized || "")}</span>
           </td>
           <td>NT$${Math.round(x.buy)}</td>
@@ -554,7 +560,7 @@ async function init() {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  ["promoDayToggle", "searchInput", "categoryFilter", "trackFilter"].forEach((id) => {
+  ["promoDayToggle", "searchInput", "categoryFilter", "trackFilter", "verifiedFilter"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
       renderOverview();
       renderContentOutputs();
@@ -589,6 +595,7 @@ async function init() {
       benchmark_price: Number(document.getElementById("dbBench").value) || 0,
       competing_low_price: Number(document.getElementById("dbCompLow").value) || 0,
       is_first_order: document.getElementById("dbFirstOrder").checked,
+      verified: true,
     };
     if (idx >= 0) currentItems[idx] = updated;
     else currentItems.unshift(updated);
@@ -619,6 +626,57 @@ async function init() {
     }
   });
 
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const headers = [
+      "sku_id",
+      "source",
+      "normal_price",
+      "wow_price",
+      "is_first_order",
+      "sold_ratio",
+      "monthly_buyers",
+      "review_count",
+      "shopee_benchmark_price",
+      "competing_low_price",
+      "competing_low_channel",
+      "verified",
+      "notes",
+    ];
+    const esc = (v) => {
+      const s = v === null || v === undefined ? "" : String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [headers.join(",")];
+    for (const it of currentItems) {
+      lines.push(
+        [
+          it.sku_id,
+          "web_dashboard_export",
+          it.normal_price ?? "",
+          it.wow_price ?? "",
+          it.is_first_order ? "true" : "false",
+          it.sold_ratio ?? "",
+          it.monthly_buyers ?? "",
+          it.review_count ?? "",
+          it.benchmark_price ?? "",
+          it.competing_low_price ?? "",
+          it.competing_low_channel ?? "",
+          it.verified ? "true" : "false",
+          it.notes ?? "",
+        ]
+          .map(esc)
+          .join(",")
+      );
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "price_updates.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
   document.getElementById("exportJsonBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify({ generated_at: new Date().toISOString(), items: currentItems }, null, 2)], {
       type: "application/json",
@@ -636,7 +694,7 @@ async function init() {
     currentItems = structuredClone(baseItems);
     populateSelects();
     renderOverview();
-    document.getElementById("dbStatusMsg").textContent = "↩️ 已還原為預設 30 款種子資料。";
+    document.getElementById("dbStatusMsg").textContent = "↩️ 已還原為預設 60 款種子資料。";
   });
 
   document.getElementById("copyPostBtn").addEventListener("click", () => {

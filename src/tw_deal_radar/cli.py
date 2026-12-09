@@ -8,6 +8,11 @@ from pathlib import Path
 from .coupang_parser import fetch_coupang_public_page
 from .db import DealRadarDB
 from .notifier_line import format_line_alert_text, send_line_push_message
+from .price_sync import (
+    DEFAULT_PRICE_UPDATES_CSV,
+    import_prices_from_csv,
+    sync_live_coupang_products,
+)
 from .profit_engine import compare_channels
 from .web_exporter import export_web_data
 
@@ -101,10 +106,38 @@ def cmd_notify_test(args: argparse.Namespace) -> int:
 
 def cmd_build_web(args: argparse.Namespace) -> int:
     db = DealRadarDB(Path(args.db) if args.db else None)
-    if not db.list_products(active_only=False):
-        db.seed_from_json()
+    db.seed_from_json()
+    if DEFAULT_PRICE_UPDATES_CSV.exists():
+        import_prices_from_csv(db, DEFAULT_PRICE_UPDATES_CSV)
     res = export_web_data(db, Path(args.out) if args.out else None)
     print(f"✅ 已匯出靜態站資料：{res['output_path']}（共 {res['sku_count']} 款 SKU）")
+    return 0
+
+
+def cmd_import_prices(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    db.seed_from_json()
+    res = import_prices_from_csv(db, Path(args.csv) if args.csv else None)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    if args.rebuild_web and res.get("ok"):
+        web_res = export_web_data(db)
+        print(f"✅ 已同步更新靜態站：{web_res['output_path']}（共 {web_res['sku_count']} 款 SKU）")
+    return 0 if res.get("ok") else 1
+
+
+def cmd_sync_live(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    db.seed_from_json()
+    res = sync_live_coupang_products(
+        db,
+        mode=args.mode,
+        limit=args.limit,
+        delay_seconds=args.delay,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    if args.rebuild_web and res["updated"] > 0:
+        web_res = export_web_data(db)
+        print(f"✅ 已同步更新靜態站：{web_res['output_path']}")
     return 0
 
 
@@ -146,6 +179,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_web = sub.add_parser("build-web", help="匯出 web/data.json 供 Cloudflare Pages / Netlify / GitHub Pages 部署")
     p_web.add_argument("--out", help="自訂輸出 JSON 路徑（預設 web/data.json）")
     p_web.set_defaults(func=cmd_build_web)
+
+    p_imp = sub.add_parser("import-prices", help="從 CSV 批次匯入最新實測價格與蝦皮成交基準")
+    p_imp.add_argument("csv", nargs="?", help="CSV 路徑（預設 data/price_updates.csv）")
+    p_imp.add_argument("--rebuild-web", action="store_true", help="匯入後同步重建 web/data.json")
+    p_imp.set_defaults(func=cmd_import_prices)
+
+    p_sync = sub.add_parser("sync-live", help="針對有直接商品頁 URL 的 SKU 嘗試同步最新公開雙價")
+    p_sync.add_argument("--mode", choices=["http", "playwright"], default="http", help="抓取模式")
+    p_sync.add_argument("--limit", type=int, default=10, help="最多抓取幾款 SKU")
+    p_sync.add_argument("--delay", type=float, default=3.0, help="每筆抓取間隔秒數")
+    p_sync.add_argument("--rebuild-web", action="store_true", help="若有更新同步重建 web/data.json")
+    p_sync.set_defaults(func=cmd_sync_live)
 
     return parser
 

@@ -12,9 +12,9 @@ on:
         required: false
         default: "false"
       dry_run:
-        description: "僅預覽訊息不實際發送至 LINE"
+        description: "僅預覽訊息不實際發送至 LINE（填入 false 即實發）"
         required: false
-        default: "true"
+        default: "false"
 
 jobs:
   run-alert:
@@ -28,12 +28,14 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Initialize DB and Send LINE Alert
+      - name: Sync Prices and Send LINE Alert
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_TARGET_ID: ${{ secrets.LINE_TARGET_ID }}
         run: |
           PYTHONPATH=src python3 -m tw_deal_radar.cli init-db
+          PYTHONPATH=src python3 -m tw_deal_radar.cli import-prices data/price_updates.csv
+          PYTHONPATH=src python3 -m tw_deal_radar.cli sync-live --mode http --limit 10 --delay 2 || true
           FLAGS=""
           if [ "${{ github.event.inputs.promo_day }}" = "true" ]; then
             FLAGS="$FLAGS --promo-day"

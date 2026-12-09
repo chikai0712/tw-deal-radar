@@ -1,0 +1,6 @@
+sku_id,source,normal_price,wow_price,is_first_order,sold_ratio,monthly_buyers,review_count,shopee_benchmark_price,competing_low_price,competing_low_channel,verified,notes
+TEFAL-B266S393,manual_verified_20261209,799,699,false,70,600,1317,1099,880,Yahoo雙12,true,12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤
+TEFAL-B2250695,manual_verified_20261209,579,579,false,,300,56,649,579,Yahoo雙12,true,酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤
+TEFAL-JAZZ-30-DEEP,manual_verified_20261209,616,616,false,,150,37,699,616,Yahoo雙12,true,酷澎與Yahoo同價616，雙12促銷期間無套利價差
+3M-MICROFIBER-8P,manual_verified_20261209,145,145,false,,400,962,159,137,momo32片均價,true,常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤
+OP-FILTER-170,manual_verified_20261209,108,99,false,,200,,129,120,小三美日,true,需等酷澎跌破65元再走3盒組套或LINE團購

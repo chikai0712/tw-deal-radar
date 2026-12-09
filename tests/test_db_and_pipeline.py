@@ -11,6 +11,8 @@ from tw_deal_radar.content_helper import (
 )
 from tw_deal_radar.db import DealRadarDB
 from tw_deal_radar.notifier_line import format_line_alert_text, send_line_push_message
+from tw_deal_radar.price_sync import import_prices_from_csv
+from tw_deal_radar.web_exporter import export_web_data
 
 
 class TestDBAndPipeline(unittest.TestCase):
@@ -22,17 +24,26 @@ class TestDBAndPipeline(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmpdir.cleanup()
 
-    def test_seed_30_skus_idempotent_and_evaluate(self) -> None:
+    def test_seed_60_skus_idempotent_and_evaluate(self) -> None:
         res1 = self.db.seed_from_json()
-        self.assertEqual(res1["inserted"], 30)
+        self.assertEqual(res1["inserted"], 60)
         self.assertEqual(res1["skipped"], 0)
 
         res2 = self.db.seed_from_json()
         self.assertEqual(res2["inserted"], 0)
-        self.assertEqual(res2["skipped"], 30)
+        self.assertEqual(res2["skipped"], 60)
+
+        csv_res = import_prices_from_csv(self.db)
+        self.assertTrue(csv_res["ok"])
+        self.assertGreaterEqual(csv_res["updated_snapshots"], 5)
 
         evaluated = self.db.evaluate_all_skus(is_promo_day=False)
-        self.assertEqual(len(evaluated), 30)
+        self.assertEqual(len(evaluated), 60)
+
+        out_json = Path(self.tmpdir.name) / "data.json"
+        web_res = export_web_data(self.db, output_path=out_json)
+        self.assertEqual(web_res["sku_count"], 60)
+        self.assertTrue(out_json.exists())
 
         # 驗證 LINE 快報格式化與 Dry-Run 推播
         text = format_line_alert_text(evaluated)

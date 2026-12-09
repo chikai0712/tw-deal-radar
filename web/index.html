@@ -72,6 +72,11 @@
           <option value="C">只看 🔵 零庫存分潤＆短影音</option>
           <option value="WATCHLIST">只看 ⚪ 觀察名單</option>
         </select>
+        <select id="verifiedFilter">
+          <option value="all">全部核實狀態</option>
+          <option value="verified">只看 ✅ 已實測核對</option>
+          <option value="unverified">只看 ⏳ 待實測核對</option>
+        </select>
       </div>
 
       <div class="table-wrap">
@@ -188,8 +193,9 @@
           </div>
           <div class="btn-row">
             <button class="btn primary" id="saveSkuBtn">💾 儲存更新並重算全榜</button>
-            <button class="btn secondary" id="exportJsonBtn">⬇️ 匯出最新 JSON</button>
-            <button class="btn danger" id="resetLocalBtn">↩️ 還原預設 30 款</button>
+            <button class="btn secondary" id="exportCsvBtn">⬇️ 匯出 price_updates.csv</button>
+            <button class="btn secondary" id="exportJsonBtn">⬇️ 匯出 JSON</button>
+            <button class="btn danger" id="resetLocalBtn">↩️ 還原預設 60 款</button>
           </div>
         </div>
 
