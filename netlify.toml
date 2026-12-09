@@ -1,0 +1,8 @@
+# Netlify 一鍵部署設定檔
+# 連結 GitHub Repo 後會自動重建 web/data.json 並發佈 web/ 靜態互動網站
+[build]
+  command = "PYTHONPATH=src python3 -m tw_deal_radar.cli build-web"
+  publish = "web"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TW-DealRadar｜台灣電商雙軌選品與套利情報系統</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>📡 TW-DealRadar</h1>
+        <p class="subtitle">台灣電商雙軌選品（實貨套利 × 賣貨便 × 零庫存分潤）｜2026/12/11 新費率引擎</p>
+      </div>
+      <div class="topbar-controls">
+        <label class="toggle-pill">
+          <input type="checkbox" id="promoDayToggle" />
+          <span>🔥 蝦皮大促日 (+4%)</span>
+        </label>
+        <span class="meta-badge" id="generatedAtBadge">載入中...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="alert-banner">
+      <strong>⚠️ 2026/12/11 台灣蝦皮費率警示：</strong>
+      系統預設為「免運方案二（每單固定 NT$65）」，客單低於 NT$1,000 商品請務必切至「方案一（6.5%）」，或改走 <strong>7-11 賣貨便 / LINE 團購</strong> 與 <strong>3 件組套利</strong>。
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">監控 SKU 總數</span>
+        <strong class="kpi-value" id="kpiTotal">-</strong>
+      </div>
+      <div class="kpi-card accent-green">
+        <span class="kpi-label">🟢/🟡 實貨＆3件組套利</span>
+        <strong class="kpi-value" id="kpiTrackAB">-</strong>
+      </div>
+      <div class="kpi-card accent-blue">
+        <span class="kpi-label">🔵 零庫存分潤＆短影音</span>
+        <strong class="kpi-value" id="kpiTrackC">-</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">⚪ 觀察名單（待降價）</span>
+        <strong class="kpi-value" id="kpiWatch">-</strong>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">🏆 雙軌 TOP20 榜單</button>
+      <button class="tab-btn" data-tab="calculator">🧮 2026 四通路試算器</button>
+      <button class="tab-btn" data-tab="database">📦 SKU 資料庫＆快速補登</button>
+      <button class="tab-btn" data-tab="content">🎬 Track C 分潤文案＆短影音</button>
+    </nav>
+
+    <!-- Tab 1: Overview -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="filter-bar">
+        <input type="search" id="searchInput" placeholder="搜尋品牌、型號、商品名稱（例如：B266S393、3M、畢耶）..." />
+        <select id="categoryFilter">
+          <option value="all">全部品類</option>
+          <option value="cookware">鍋具類 (cookware)</option>
+          <option value="consumable">高複購清潔耗材 (consumable)</option>
+          <option value="storage">廚房收納小物 (storage)</option>
+          <option value="kids_kitchen">親子餐具配件 (kids_kitchen)</option>
+        </select>
+        <select id="trackFilter">
+          <option value="all">全部路線</option>
+          <option value="AB">只看 🟢/🟡 實貨＆組合套利</option>
+          <option value="C">只看 🔵 零庫存分潤＆短影音</option>
+          <option value="WATCHLIST">只看 ⚪ 觀察名單</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table id="rankingTable">
+          <thead>
+            <tr>
+              <th>評分</th>
+              <th>分流判定</th>
+              <th>商品／規格</th>
+              <th>進貨價</th>
+              <th>保守參考售</th>
+              <th>蝦皮方案一淨利</th>
+              <th>賣貨便淨利</th>
+              <th>3件組蝦皮淨利</th>
+              <th>20%進貨上限(蝦/賣)</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: Calculator -->
+    <section id="tab-calculator" class="tab-panel">
+      <div class="panel-grid">
+        <div class="card">
+          <h2>輸入商品與成本參數</h2>
+          <div class="form-grid">
+            <label>單件進貨價（酷澎 WOW / 一般價）
+              <input type="number" id="cBuy" value="699" min="1" step="1" />
+            </label>
+            <label>組合件數（1=單賣，3=3件組）
+              <input type="number" id="cQty" value="1" min="1" max="20" step="1" />
+            </label>
+            <label>預計轉售總價（NT$）
+              <input type="number" id="cSell" value="1099" min="1" step="1" />
+            </label>
+            <label>材積與包材等級
+              <select id="cTier">
+                <option value="convenience_store">超商／店到店小材積（包材估 $15）</option>
+                <option value="home_delivery" selected>大型鍋具宅配材積（紙箱+氣泡紙 $45）</option>
+              </select>
+            </label>
+            <label>信用卡／點數回饋率（%）
+              <input type="number" id="cCashback" value="3" min="0" max="15" step="0.5" />
+            </label>
+            <label>可疊加折價券折抵（NT$）
+              <input type="number" id="cCoupon" value="0" min="0" step="10" />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="cWow" checked />
+              <span>分攤 WOW 月費（$59 ÷ 30 單）</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="cPromo" />
+              <span>蝦皮大促日未開長期蝦幣（+4%）</span>
+            </label>
+          </div>
+          <div class="quick-metrics">
+            <div class="mini-box">
+              <span>蝦皮方案一 20% 淨利上限進貨價</span>
+              <strong id="outMaxBuy">-</strong>
+            </div>
+            <div class="mini-box">
+              <span>蝦皮方案一 25% 淨利最低建議售價</span>
+              <strong id="outMinSell">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>四通路精準淨利對照</h2>
+          <div id="channelCards" class="channel-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Database & Quick Capture -->
+    <section id="tab-database" class="tab-panel">
+      <div class="panel-grid">
+        <div class="card">
+          <h2>✍️ 快速更新 SKU 價格 / 新增商品</h2>
+          <p class="hint">修改會立即儲存在瀏覽器本機（localStorage），並可一鍵匯出成 JSON 備份或覆寫專案 `web/data.json`。</p>
+          <div class="form-grid">
+            <label>選擇現有 SKU（或留空建立新 SKU）
+              <select id="dbSkuSelect"></select>
+            </label>
+            <label>SKU 代碼
+              <input type="text" id="dbSkuId" placeholder="例如 TEFAL-B266S393" />
+            </label>
+            <label>品牌
+              <input type="text" id="dbBrand" placeholder="例如 Tefal 特福" />
+            </label>
+            <label>商品名稱
+              <input type="text" id="dbName" placeholder="商品完整品名" />
+            </label>
+            <label>最新酷澎一般價
+              <input type="number" id="dbNormal" value="799" />
+            </label>
+            <label>最新酷澎 WOW 價
+              <input type="number" id="dbWow" value="699" />
+            </label>
+            <label>蝦皮實測成交基準價
+              <input type="number" id="dbBench" value="999" />
+            </label>
+            <label>他網公開低價（防大促壓價）
+              <input type="number" id="dbCompLow" value="880" />
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="dbFirstOrder" />
+              <span>標記為首購限定（自動排除實貨套利）</span>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="saveSkuBtn">💾 儲存更新並重算全榜</button>
+            <button class="btn secondary" id="exportJsonBtn">⬇️ 匯出最新 JSON</button>
+            <button class="btn danger" id="resetLocalBtn">↩️ 還原預設 30 款</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📋 匯入書籤擷取 JSON（Bookmarklet）</h2>
+          <p class="hint">滑酷澎或蝦皮商品頁時點擊瀏覽器書籤（見專案 `bookmarklet/quick_capture.js`），把複製的 JSON 貼在下方即可 1 秒更新所選 SKU。</p>
+          <textarea id="bookmarkletJson" rows="8" placeholder='{"platform":"coupang","normal_price":799,"wow_price":699,"is_first_order":false,"review_count":1317}'></textarea>
+          <div class="btn-row">
+            <button class="btn primary" id="importBookmarkletBtn">⚡ 套用到左側選取的 SKU</button>
+          </div>
+          <div id="dbStatusMsg" class="status-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Track C Content -->
+    <section id="tab-content" class="tab-panel">
+      <div class="card">
+        <div class="form-grid two-col">
+          <label>選擇要產生分潤文案與腳本的商品
+            <select id="contentSkuSelect"></select>
+          </label>
+          <label>貼上您的 Coupang Partners / 蝦皮分潤短網址（選填）
+            <input type="url" id="affiliateUrlInput" placeholder="https://coupa.ng/..." />
+          </label>
+        </div>
+      </div>
+      <div class="panel-grid" style="margin-top: 16px;">
+        <div class="card">
+          <div class="card-head">
+            <h2>📱 Threads / LINE 社群導購貼文</h2>
+            <button class="btn secondary small" id="copyPostBtn">📋 複製貼文</button>
+          </div>
+          <textarea id="socialPostOut" rows="15"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>🎥 30 秒短影音（Reels / Shorts）腳本</h2>
+            <button class="btn secondary small" id="copyScriptBtn">📋 複製腳本</button>
+          </div>
+          <textarea id="videoScriptOut" rows="15"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>TW-DealRadar MVP｜支援 Cloudflare Pages / Netlify / GitHub Pages 靜態部署 ＋ GitHub Actions 定時 LINE Messaging API 推播。</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

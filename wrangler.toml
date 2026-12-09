@@ -1,0 +1,9 @@
+# Cloudflare Pages 設定檔
+# 方式一（免設定）：至 Cloudflare Dashboard -> Workers & Pages -> Create -> Pages -> 連結 GitHub Public Repo，
+#   Build command: PYTHONPATH=src python3 -m tw_deal_radar.cli build-web
+#   Build output directory: web
+# 方式二（CLI 一鍵發佈）：npx wrangler pages deploy web --project-name tw-deal-radar
+
+name = "tw-deal-radar"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "web"

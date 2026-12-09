@@ -1,0 +1,650 @@
+/* TW-DealRadar Frontend Engine (Parity with Python 2026/12/11 fee engine) */
+
+const STORAGE_KEY = "tw_deal_radar_items_v1";
+
+const CHANNEL_PRESETS = {
+  shopee_plan1: {
+    display: "蝦皮一般賣家（2026 方案一：免運 6.5%）",
+    commissionRate: 0.06,
+    promoSurcharge: 0.04,
+    shippingRate: 0.065,
+    shippingFlat: 0,
+    shippingFlatMin: 99,
+    paymentRate: 0.025,
+    paymentFlat: 0,
+    paymentIncludesShipping: true,
+    defaultBuyerShipping: 45,
+    returnBuffer: 0.02,
+  },
+  shopee_plan2: {
+    display: "蝦皮一般賣家（2026 方案二系統預設：每單 $65）",
+    commissionRate: 0.06,
+    promoSurcharge: 0.04,
+    shippingRate: 0.065,
+    shippingFlat: 65,
+    shippingFlatMin: 99,
+    paymentRate: 0.025,
+    paymentFlat: 0,
+    paymentIncludesShipping: true,
+    defaultBuyerShipping: 45,
+    returnBuffer: 0.02,
+  },
+  myship_711: {
+    display: "7-11 賣貨便（免平台成交費）",
+    commissionRate: 0,
+    promoSurcharge: 0,
+    shippingRate: 0,
+    shippingFlat: 0,
+    shippingFlatMin: 0,
+    paymentRate: 0,
+    paymentFlat: 10,
+    paymentIncludesShipping: false,
+    defaultBuyerShipping: 38,
+    returnBuffer: 0.015,
+  },
+  line_group: {
+    display: "LINE 社群團購 / 私域直售",
+    commissionRate: 0,
+    promoSurcharge: 0,
+    shippingRate: 0,
+    shippingFlat: 0,
+    shippingFlatMin: 0,
+    paymentRate: 0,
+    paymentFlat: 0,
+    paymentIncludesShipping: false,
+    defaultBuyerShipping: 0,
+    returnBuffer: 0.01,
+  },
+};
+
+const PACKAGING_COST = {
+  convenience_store: 15,
+  home_delivery: 45,
+};
+
+let baseItems = [];
+let currentItems = [];
+
+function calculateProfit(opts) {
+  const cfg = CHANNEL_PRESETS[opts.channel];
+  const qty = opts.bundleQty || 1;
+  const sell = Number(opts.sellPrice);
+  const rawBuy = Number(opts.purchasePrice) * qty;
+  const cashbackRate = opts.cardCashbackRate ?? 0.03;
+  const coupon = opts.couponDiscount ?? 0;
+  const effectiveBuy = Math.max(0, rawBuy - coupon - rawBuy * cashbackRate);
+  const wowAlloc = opts.useWow === false ? 0 : 59 / 30;
+
+  const warnings = [];
+  const commissionFee = sell * cfg.commissionRate;
+  let promoFee = 0;
+  if (opts.isPromoDay && cfg.promoSurcharge > 0) {
+    promoFee = sell * cfg.promoSurcharge;
+    warnings.push("大促日未開長期蝦幣，額外加收 4%");
+  }
+
+  let shipProgFee = 0;
+  if (cfg.shippingFlat > 0) {
+    if (sell >= cfg.shippingFlatMin) {
+      shipProgFee = cfg.shippingFlat;
+      if (sell < 1000) {
+        warnings.push(
+          `客單 NT$${sell} 套用方案二固定 $65，比方案一 ($${(sell * 0.065).toFixed(1)}) 貴！`
+        );
+      }
+    } else {
+      shipProgFee = sell * cfg.shippingRate;
+    }
+  } else {
+    shipProgFee = sell * cfg.shippingRate;
+  }
+
+  const payBase = sell + (cfg.paymentIncludesShipping ? cfg.defaultBuyerShipping : 0);
+  const paymentFee = payBase * cfg.paymentRate + cfg.paymentFlat;
+  const totalPlatformFees = commissionFee + promoFee + shipProgFee + paymentFee;
+
+  const pkgCost = PACKAGING_COST[opts.packageSizeTier] ?? 15;
+  if (opts.packageSizeTier === "home_delivery" && opts.channel === "myship_711") {
+    warnings.push("大鍋具可能超超商 45cm 限制，賣貨便寄件前請核對箱規");
+  }
+  const returnBuf = sell * cfg.returnBuffer;
+  const totalOther = pkgCost + returnBuf + wowAlloc;
+  const netProfit = sell - effectiveBuy - totalPlatformFees - totalOther;
+  const netMargin = sell > 0 ? netProfit / sell : 0;
+  const roi = effectiveBuy > 0 ? netProfit / effectiveBuy : 0;
+
+  if (netProfit <= 0) warnings.push("淨利為負或打平，切勿直接進貨轉售");
+
+  return {
+    channel: opts.channel,
+    display: cfg.display,
+    sell,
+    effectiveBuy,
+    totalPlatformFees,
+    platformFeeRatio: totalPlatformFees / sell,
+    totalOther,
+    netProfit,
+    netMargin,
+    roi,
+    warnings,
+  };
+}
+
+function solveMaxBuyPrice(sellPrice, targetMargin, channel, tier, isPromoDay, cashbackRate = 0.03) {
+  const zeroRes = calculateProfit({
+    purchasePrice: 0,
+    sellPrice,
+    channel,
+    packageSizeTier: tier,
+    isPromoDay,
+    cardCashbackRate: 0,
+  });
+  const maxEff = zeroRes.netProfit - sellPrice * targetMargin;
+  if (maxEff <= 0) return 0;
+  return Math.floor(maxEff / Math.max(0.01, 1 - cashbackRate));
+}
+
+function solveMinSellPrice(purchasePrice, targetMargin, channel, tier, bundleQty, isPromoDay, cashbackRate = 0.03) {
+  let low = Math.max(1, Math.floor(purchasePrice * bundleQty));
+  let high = Math.max(low + 100, Math.floor(purchasePrice * bundleQty * 6) + 500);
+  let ans = high;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    const r = calculateProfit({
+      purchasePrice,
+      sellPrice: mid,
+      channel,
+      packageSizeTier: tier,
+      bundleQty,
+      isPromoDay,
+      cardCashbackRate: cashbackRate,
+    });
+    if (r.netMargin >= targetMargin) {
+      ans = mid;
+      high = mid - 1;
+    } else {
+      low = mid + 1;
+    }
+  }
+  return ans;
+}
+
+function classifyItem(item, isPromoDay) {
+  const buy = Number(item.wow_price ?? item.normal_price ?? item.effective_buy_price ?? 0);
+  const bench = Number(item.benchmark_price || 0);
+  const compLow = Number(item.competing_low_price || 0);
+  const effSell =
+    compLow > 0 && compLow < bench
+      ? Math.round(compLow + (bench - compLow) * 0.3)
+      : bench;
+
+  const sp = calculateProfit({
+    purchasePrice: buy,
+    sellPrice: effSell,
+    channel: "shopee_plan1",
+    packageSizeTier: item.package_size_tier,
+    isPromoDay,
+  });
+  const ms = calculateProfit({
+    purchasePrice: buy,
+    sellPrice: effSell,
+    channel: "myship_711",
+    packageSizeTier: item.package_size_tier,
+  });
+
+  let b3 = null;
+  if (buy <= 150) {
+    b3 = calculateProfit({
+      purchasePrice: buy,
+      sellPrice: Math.round(effSell * 2.85),
+      channel: "shopee_plan1",
+      packageSizeTier: "convenience_store",
+      bundleQty: 3,
+      isPromoDay,
+    });
+  }
+
+  const maxBuySp = solveMaxBuyPrice(effSell, 0.2, "shopee_plan1", item.package_size_tier, isPromoDay);
+  const maxBuyMs = solveMaxBuyPrice(effSell, 0.2, "myship_711", item.package_size_tier, false);
+
+  const normalPrice = Number(item.normal_price || buy);
+  const wowDisc = normalPrice > buy ? (normalPrice - buy) / normalPrice : 0;
+  const median = Number(item.median_30d_price || 0);
+  const dropMed = median > buy ? (median - buy) / median : 0;
+
+  let momentum = 0;
+  if ((item.monthly_buyers || 0) >= 300) momentum += 18;
+  else if ((item.monthly_buyers || 0) >= 100) momentum += 10;
+  if ((item.sold_ratio || 0) >= 70) momentum += 12;
+  if (wowDisc >= 0.15) momentum += 10;
+  if (dropMed >= 0.15) momentum += 15;
+
+  let track = "WATCHLIST";
+  let badge = "⚪ 觀察名單";
+  let badgeClass = "badge-gray";
+  let score = Math.max(0, sp.netMargin * 60 + momentum * 0.5);
+  let reason = `待降價：蝦皮可行 ≤ NT$${maxBuySp}、賣貨便 ≤ NT$${maxBuyMs}`;
+
+  if (item.is_first_order) {
+    track = "EXCLUDE_FIRST_ORDER";
+    badge = "🔴 首購限定排除";
+    badgeClass = "badge-red";
+    score = momentum * 0.5;
+    reason = "首購／加入禮限定價，不可重複進貨。";
+  } else if (sp.netMargin >= 0.2 && sp.netProfit >= 60 && effSell >= 299) {
+    track = "TRACK_A_SHOPEE";
+    badge = "🟢 Track A：蝦皮套利";
+    badgeClass = "badge-green";
+    score = Math.min(100, sp.netMargin * 150 + momentum);
+    reason = `蝦皮淨利 NT$${Math.round(sp.netProfit)} (${(sp.netMargin * 100).toFixed(1)}%)`;
+  } else if (b3 && b3.netMargin >= 0.22 && b3.netProfit >= 55 && b3.sell >= 249) {
+    track = "TRACK_B_BUNDLE";
+    badge = "🟡 Track B：3件組套利";
+    badgeClass = "badge-amber";
+    score = Math.min(95, b3.netMargin * 130 + momentum);
+    reason = `3件組售 NT$${b3.sell} → 淨利 NT$${Math.round(b3.netProfit)} (${(b3.netMargin * 100).toFixed(1)}%)`;
+  } else if (ms.netMargin >= 0.22 && ms.netProfit >= 60) {
+    track = "TRACK_A_MYSHIP";
+    badge = "🟢 Track A：賣貨便套利";
+    badgeClass = "badge-green";
+    score = Math.min(90, ms.netMargin * 120 + momentum);
+    reason = `轉 7-11 賣貨便／LINE 團購淨利 NT$${Math.round(ms.netProfit)} (${(ms.netMargin * 100).toFixed(1)}%)`;
+  } else if (wowDisc >= 0.12 || dropMed >= 0.12 || (item.monthly_buyers || 0) >= 150 || (item.sold_ratio || 0) >= 70) {
+    track = "TRACK_C_AFFILIATE";
+    badge = "🔵 Track C：分潤＆短影音";
+    badgeClass = "badge-blue";
+    score = Math.min(90, 40 + momentum + wowDisc * 80);
+    reason = "實貨利潤偏薄但具高熱度／折扣動能，適合零庫存分潤導購！";
+  }
+
+  return {
+    item,
+    buy,
+    effSell,
+    sp,
+    ms,
+    b3,
+    maxBuySp,
+    maxBuyMs,
+    track,
+    badge,
+    badgeClass,
+    score: Number(score.toFixed(1)),
+    reason,
+  };
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderOverview() {
+  const isPromo = document.getElementById("promoDayToggle").checked;
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const cat = document.getElementById("categoryFilter").value;
+  const trk = document.getElementById("trackFilter").value;
+
+  const evaluated = currentItems
+    .map((it) => classifyItem(it, isPromo))
+    .sort((a, b) => b.score - a.score);
+
+  const abCount = evaluated.filter((x) =>
+    ["TRACK_A_SHOPEE", "TRACK_A_MYSHIP", "TRACK_B_BUNDLE"].includes(x.track)
+  ).length;
+  const cCount = evaluated.filter((x) => x.track === "TRACK_C_AFFILIATE").length;
+  const wCount = evaluated.filter((x) => x.track === "WATCHLIST").length;
+
+  document.getElementById("kpiTotal").textContent = `${evaluated.length} 款`;
+  document.getElementById("kpiTrackAB").textContent = `${abCount} 款`;
+  document.getElementById("kpiTrackC").textContent = `${cCount} 款`;
+  document.getElementById("kpiWatch").textContent = `${wCount} 款`;
+
+  const filtered = evaluated.filter((x) => {
+    const hay = `${x.item.sku_id} ${x.item.brand} ${x.item.name} ${x.item.spec_normalized}`.toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (cat !== "all" && x.item.category !== cat) return false;
+    if (trk === "AB" && !["TRACK_A_SHOPEE", "TRACK_A_MYSHIP", "TRACK_B_BUNDLE"].includes(x.track)) return false;
+    if (trk === "C" && x.track !== "TRACK_C_AFFILIATE") return false;
+    if (trk === "WATCHLIST" && x.track !== "WATCHLIST") return false;
+    return true;
+  });
+
+  const tbody = document.getElementById("rankingTbody");
+  tbody.innerHTML = filtered
+    .map((x) => {
+      const spCls = x.sp.netProfit >= 0 ? "pos" : "neg";
+      const msCls = x.ms.netProfit >= 0 ? "pos" : "neg";
+      const b3Txt = x.b3
+        ? `<span class="${x.b3.netProfit >= 0 ? "pos" : "neg"}">NT$${Math.round(x.b3.netProfit)}</span><span class="sub-text">${(x.b3.netMargin * 100).toFixed(1)}% (售$${x.b3.sell})</span>`
+        : `<span class="sub-text">—</span>`;
+      const linkHtml = x.item.coupang_url
+        ? `<a class="link-btn" href="${escapeHtml(x.item.coupang_url)}" target="_blank" rel="noopener">原連結↗</a>`
+        : "";
+      return `
+        <tr>
+          <td><strong>${x.score.toFixed(1)}</strong></td>
+          <td><span class="badge ${x.badgeClass}">${x.badge}</span><span class="sub-text">${escapeHtml(x.reason)}</span></td>
+          <td>
+            <strong>${escapeHtml(x.item.brand)} ${escapeHtml(x.item.name)}</strong>
+            <span class="sub-text">${escapeHtml(x.item.sku_id)}｜${escapeHtml(x.item.spec_normalized || "")}</span>
+          </td>
+          <td>NT$${Math.round(x.buy)}</td>
+          <td>NT$${Math.round(x.effSell)}</td>
+          <td><span class="${spCls}">NT$${Math.round(x.sp.netProfit)}</span><span class="sub-text">${(x.sp.netMargin * 100).toFixed(1)}%</span></td>
+          <td><span class="${msCls}">NT$${Math.round(x.ms.netProfit)}</span><span class="sub-text">${(x.ms.netMargin * 100).toFixed(1)}%</span></td>
+          <td>${b3Txt}</td>
+          <td>$${x.maxBuySp} / $${x.maxBuyMs}</td>
+          <td>
+            ${linkHtml}
+            <button class="btn secondary small" onclick="sendToCalc('${escapeHtml(x.item.sku_id)}')">試算</button>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+window.sendToCalc = function (skuId) {
+  const item = currentItems.find((i) => i.sku_id === skuId);
+  if (!item) return;
+  document.getElementById("cBuy").value = item.wow_price ?? item.normal_price ?? 0;
+  document.getElementById("cSell").value = item.benchmark_price ?? 0;
+  document.getElementById("cQty").value = 1;
+  document.getElementById("cTier").value = item.package_size_tier || "convenience_store";
+  switchTab("calculator");
+  renderCalculator();
+};
+
+function renderCalculator() {
+  const buy = Number(document.getElementById("cBuy").value) || 0;
+  const qty = Number(document.getElementById("cQty").value) || 1;
+  const sell = Number(document.getElementById("cSell").value) || 1;
+  const tier = document.getElementById("cTier").value;
+  const cashback = (Number(document.getElementById("cCashback").value) || 0) / 100;
+  const coupon = Number(document.getElementById("cCoupon").value) || 0;
+  const useWow = document.getElementById("cWow").checked;
+  const isPromo = document.getElementById("cPromo").checked;
+
+  const maxBuy = solveMaxBuyPrice(sell, 0.2, "shopee_plan1", tier, isPromo, cashback);
+  const minSell = solveMinSellPrice(buy, 0.25, "shopee_plan1", tier, qty, isPromo, cashback);
+  document.getElementById("outMaxBuy").textContent = `NT$${maxBuy}`;
+  document.getElementById("outMinSell").textContent = `NT$${minSell}`;
+
+  const container = document.getElementById("channelCards");
+  container.innerHTML = Object.keys(CHANNEL_PRESETS)
+    .map((ch) => {
+      const r = calculateProfit({
+        purchasePrice: buy,
+        sellPrice: sell,
+        channel: ch,
+        packageSizeTier: tier,
+        bundleQty: qty,
+        cardCashbackRate: cashback,
+        couponDiscount: coupon,
+        useWow,
+        isPromoDay: isPromo,
+      });
+      const cls = r.netProfit >= 0 ? "pos" : "neg";
+      const warnHtml = r.warnings.length
+        ? `<div class="ch-warn">⚠️ ${r.warnings.map(escapeHtml).join("；")}</div>`
+        : "";
+      return `
+        <div class="ch-card">
+          <div class="ch-card-head">
+            <strong>${r.display}</strong>
+            <span class="${cls}">淨利 NT$${r.netProfit.toFixed(1)}（${(r.netMargin * 100).toFixed(1)}%）</span>
+          </div>
+          <div class="ch-card-meta">
+            有效進貨 NT$${r.effectiveBuy.toFixed(1)} ｜ 平台總費 NT$${r.totalPlatformFees.toFixed(1)} (${(r.platformFeeRatio * 100).toFixed(1)}%) ｜ 包材＋其他 NT$${r.totalOther.toFixed(1)} ｜ ROI ${(r.roi * 100).toFixed(1)}%
+          </div>
+          ${warnHtml}
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function populateSelects() {
+  const dbSel = document.getElementById("dbSkuSelect");
+  const cSel = document.getElementById("contentSkuSelect");
+  dbSel.innerHTML =
+    `<option value="">➕ 新增商品...</option>` +
+    currentItems
+      .map((i) => `<option value="${escapeHtml(i.sku_id)}">${escapeHtml(i.sku_id)}｜${escapeHtml(i.brand)} ${escapeHtml(i.name)}</option>`)
+      .join("");
+  cSel.innerHTML = currentItems
+    .map((i) => `<option value="${escapeHtml(i.sku_id)}">${escapeHtml(i.brand)} ${escapeHtml(i.name)} (NT$${Math.round(i.wow_price ?? i.normal_price ?? 0)})</option>`)
+    .join("");
+  if (currentItems.length) {
+    dbSel.value = currentItems[0].sku_id;
+    fillDbForm(currentItems[0].sku_id);
+    renderContentOutputs();
+  }
+}
+
+function fillDbForm(skuId) {
+  const item = currentItems.find((i) => i.sku_id === skuId);
+  if (!item) {
+    document.getElementById("dbSkuId").value = "";
+    document.getElementById("dbBrand").value = "";
+    document.getElementById("dbName").value = "";
+    document.getElementById("dbNormal").value = 0;
+    document.getElementById("dbWow").value = 0;
+    document.getElementById("dbBench").value = 0;
+    document.getElementById("dbCompLow").value = 0;
+    document.getElementById("dbFirstOrder").checked = false;
+    return;
+  }
+  document.getElementById("dbSkuId").value = item.sku_id;
+  document.getElementById("dbBrand").value = item.brand;
+  document.getElementById("dbName").value = item.name;
+  document.getElementById("dbNormal").value = item.normal_price ?? 0;
+  document.getElementById("dbWow").value = item.wow_price ?? item.normal_price ?? 0;
+  document.getElementById("dbBench").value = item.benchmark_price ?? 0;
+  document.getElementById("dbCompLow").value = item.competing_low_price ?? 0;
+  document.getElementById("dbFirstOrder").checked = Boolean(item.is_first_order);
+}
+
+function renderContentOutputs() {
+  const skuId = document.getElementById("contentSkuSelect").value;
+  const item = currentItems.find((i) => i.sku_id === skuId);
+  if (!item) return;
+  const isPromo = document.getElementById("promoDayToggle").checked;
+  const ev = classifyItem(item, isPromo);
+  const link =
+    document.getElementById("affiliateUrlInput").value.trim() ||
+    item.coupang_url ||
+    "[貼上您的 Coupang Partners / 蝦皮分潤短網址]";
+  const normal = Number(item.normal_price || ev.buy);
+  const discLine =
+    normal > ev.buy
+      ? `💰 價差亮點：比原價省下 NT$${Math.round(normal - ev.buy)}（直接折 ${Math.round(((normal - ev.buy) / normal) * 100)}%）\n`
+      : "";
+  const buyersLine = item.monthly_buyers
+    ? `🔥 近一個月已有 ${item.monthly_buyers}+ 人入手`
+    : "🔥 近期高關注度居家好物";
+  const soldLine = item.sold_ratio ? `（限時活動已售 ${item.sold_ratio}%！）` : "";
+
+  const post = [
+    `【廚房省錢雷達】${item.brand} ${item.name} 下殺 NT$${Math.round(ev.buy)}！`,
+    "",
+    `規格：${item.spec_normalized || "依商品頁標示為準"}`,
+    `${buyersLine}${soldLine}`,
+    discLine.trim(),
+    "",
+    "為什麼推這款？",
+    `👉 ${ev.reason}`,
+    "",
+    `🛒 傳送門：${link}`,
+    "（實際結帳價依當下頁面顯示為準，建議確認是否需 WOW 會員）",
+    "",
+    "#合作 #分潤連結 #廚房好物 #省錢情報 #居家收納",
+  ]
+    .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""))
+    .join("\n");
+
+  const demo =
+    item.category === "cookware"
+      ? "實拍開火煎蛋不沾測試＋掂重量＋確認鍋底是否適用 IH 爐"
+      : item.category === "consumable"
+      ? "實拍單片/單張成本拆算＋去油汙／吸水力 5 秒實測對比"
+      : "實拍流理台改造前 vs 安裝後 3 秒收納空間 Before/After";
+
+  const script = `【30秒短影音腳本｜${item.brand} ${item.name}】
+
+0-3秒（Hook）：
+  畫面：手持商品＋大字「NT$${Math.round(ev.buy)} 值得買嗎？」
+  口白：「每次買廚具都怕買貴踩雷？今天幫大家實測這款 ${item.brand} ${item.name}！」
+
+3-15秒（痛點＋實測）：
+  畫面：${demo}
+  口白：「規格是 ${item.spec_normalized || "標準規格"}，實際用起來最有感的是……」
+
+15-24秒（跨平台比價）：
+  畫面：秀出比價截圖（現價 NT$${Math.round(ev.buy)} vs 他網參考 NT$${Math.round(item.benchmark_price || ev.effSell)}）
+  口白：「提醒大家不要被首購價誤導，要看一般／WOW 結帳價，這波 NT$${Math.round(ev.buy)} 很甜！」
+
+24-30秒（CTA＋利益揭露）：
+  畫面：手指連結／置頂留言
+  口白：「連結放主頁／留言區（含分潤推廣），想看我實測哪款好物留言告訴我！」`;
+
+  document.getElementById("socialPostOut").value = post;
+  document.getElementById("videoScriptOut").value = script;
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === name);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${name}`);
+  });
+}
+
+async function init() {
+  try {
+    const resp = await fetch("data.json");
+    const data = await resp.json();
+    baseItems = data.items || [];
+    document.getElementById("generatedAtBadge").textContent = `資料更新：${data.generated_at || "本機"}`;
+  } catch (err) {
+    document.getElementById("generatedAtBadge").textContent = "載入 data.json 失敗（請透過 HTTP 伺服器開啟）";
+  }
+
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      currentItems = JSON.parse(saved);
+    } catch {
+      currentItems = structuredClone(baseItems);
+    }
+  } else {
+    currentItems = structuredClone(baseItems);
+  }
+
+  populateSelects();
+  renderOverview();
+  renderCalculator();
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  ["promoDayToggle", "searchInput", "categoryFilter", "trackFilter"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      renderOverview();
+      renderContentOutputs();
+    });
+    document.getElementById(id).addEventListener("change", () => {
+      renderOverview();
+      renderContentOutputs();
+    });
+  });
+
+  ["cBuy", "cQty", "cSell", "cTier", "cCashback", "cCoupon", "cWow", "cPromo"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", renderCalculator);
+    document.getElementById(id).addEventListener("change", renderCalculator);
+  });
+
+  document.getElementById("dbSkuSelect").addEventListener("change", (e) => fillDbForm(e.target.value));
+  document.getElementById("contentSkuSelect").addEventListener("change", renderContentOutputs);
+  document.getElementById("affiliateUrlInput").addEventListener("input", renderContentOutputs);
+
+  document.getElementById("saveSkuBtn").addEventListener("click", () => {
+    const skuId = document.getElementById("dbSkuId").value.trim();
+    if (!skuId) return;
+    const idx = currentItems.findIndex((i) => i.sku_id === skuId);
+    const updated = {
+      ...(idx >= 0 ? currentItems[idx] : { category: "cookware", package_size_tier: "convenience_store", coupang_url: "" }),
+      sku_id: skuId,
+      brand: document.getElementById("dbBrand").value.trim() || "未分類",
+      name: document.getElementById("dbName").value.trim() || skuId,
+      normal_price: Number(document.getElementById("dbNormal").value) || 0,
+      wow_price: Number(document.getElementById("dbWow").value) || 0,
+      effective_buy_price: Number(document.getElementById("dbWow").value) || Number(document.getElementById("dbNormal").value) || 0,
+      benchmark_price: Number(document.getElementById("dbBench").value) || 0,
+      competing_low_price: Number(document.getElementById("dbCompLow").value) || 0,
+      is_first_order: document.getElementById("dbFirstOrder").checked,
+    };
+    if (idx >= 0) currentItems[idx] = updated;
+    else currentItems.unshift(updated);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentItems));
+    populateSelects();
+    document.getElementById("dbSkuSelect").value = skuId;
+    fillDbForm(skuId);
+    renderOverview();
+    document.getElementById("dbStatusMsg").textContent = `✅ 已更新 ${skuId} 並重新計算全榜！`;
+  });
+
+  document.getElementById("importBookmarkletBtn").addEventListener("click", () => {
+    try {
+      const parsed = JSON.parse(document.getElementById("bookmarkletJson").value);
+      if (parsed.platform === "coupang") {
+        if (parsed.normal_price) document.getElementById("dbNormal").value = parsed.normal_price;
+        if (parsed.wow_price) document.getElementById("dbWow").value = parsed.wow_price;
+        document.getElementById("dbFirstOrder").checked = Boolean(parsed.is_first_order);
+        document.getElementById("dbStatusMsg").textContent = "✅ 已帶入酷澎書籤數值，請點「儲存更新」寫入！";
+      } else if (parsed.platform === "shopee" && parsed.price) {
+        document.getElementById("dbBench").value = parsed.price;
+        document.getElementById("dbStatusMsg").textContent = "✅ 已帶入蝦皮成交基準價，請點「儲存更新」寫入！";
+      } else {
+        document.getElementById("dbStatusMsg").textContent = "⚠️ 無法辨識 JSON 欄位，請確認格式。";
+      }
+    } catch (err) {
+      document.getElementById("dbStatusMsg").textContent = `⚠️ JSON 解析失敗：${err.message}`;
+    }
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ generated_at: new Date().toISOString(), items: currentItems }, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tw-deal-radar-data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("resetLocalBtn").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    currentItems = structuredClone(baseItems);
+    populateSelects();
+    renderOverview();
+    document.getElementById("dbStatusMsg").textContent = "↩️ 已還原為預設 30 款種子資料。";
+  });
+
+  document.getElementById("copyPostBtn").addEventListener("click", () => {
+    navigator.clipboard.writeText(document.getElementById("socialPostOut").value);
+  });
+  document.getElementById("copyScriptBtn").addEventListener("click", () => {
+    navigator.clipboard.writeText(document.getElementById("videoScriptOut").value);
+  });
+}
+
+init();

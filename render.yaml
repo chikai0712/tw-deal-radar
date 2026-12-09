@@ -1,0 +1,15 @@
+# Render Blueprint（若需雲端執行完整 Python Streamlit 儀表板）
+services:
+  - type: web
+    name: tw-deal-radar-streamlit
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && PYTHONPATH=src python3 -m tw_deal_radar.cli init-db
+    startCommand: PYTHONPATH=src streamlit run app/dashboard.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: LINE_CHANNEL_ACCESS_TOKEN
+        sync: false
+      - key: LINE_TARGET_ID
+        sync: false

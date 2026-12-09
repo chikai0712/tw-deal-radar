@@ -1,0 +1,160 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .coupang_parser import fetch_coupang_public_page
+from .db import DealRadarDB
+from .notifier_line import format_line_alert_text, send_line_push_message
+from .profit_engine import compare_channels
+from .web_exporter import export_web_data
+
+
+def cmd_init_db(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    stats = db.seed_from_json()
+    print(
+        f"✅ 資料庫初始化完成：{db.db_path}\n"
+        f"   新增種子 SKU：{stats['inserted']} 款｜已存在略過：{stats['skipped']} 款｜種子總數：{stats['total_in_seed']} 款"
+    )
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    items = db.evaluate_all_skus(is_promo_day=args.promo_day)
+    if not items:
+        print("資料庫尚無可評估商品，請先執行 init-db。")
+        return 1
+
+    print(
+        f"\n📊 TW-DealRadar 雙軌選品評估報表（共 {len(items)} 款｜"
+        f"{'大促日 +4%' if args.promo_day else '一般日'}｜2026/12/11 新費率基準）\n"
+    )
+    header = (
+        f"{'評分':>5}  {'分流判定':<24}  {'SKU':<22}  {'進貨價':>6}  "
+        f"{'蝦皮方案一淨利':>14}  {'賣貨便淨利':>12}  {'上限(蝦/賣)':>11}"
+    )
+    print(header)
+    print("-" * len(header))
+
+    for item in items[: args.top]:
+        p = item["product"]
+        d = item["decision"]
+        sp = d.shopee_plan1
+        ms = d.myship_711
+        buy = item["effective_buy_price"]
+        print(
+            f"{d.score:5.1f}  {d.badge:<22}  {p['sku_id']:<22}  "
+            f"${buy:5.0f}  ${sp.net_profit:6.0f} ({sp.net_margin*100:5.1f}%)  "
+            f"${ms.net_profit:5.0f} ({ms.net_margin*100:4.1f}%)  "
+            f"${d.max_buy_price_shopee_20pct:.0f}/${d.max_buy_price_myship_20pct:.0f}"
+        )
+    print()
+    return 0
+
+
+def cmd_calc(args: argparse.Namespace) -> int:
+    res_map = compare_channels(
+        purchase_price=args.buy,
+        sell_price=args.sell,
+        package_size_tier=args.tier,
+        bundle_qty=args.qty,
+        is_promo_day=args.promo_day,
+    )
+    print(
+        f"\n🧮 2026 多通路利潤試算｜進貨 NT${args.buy:.0f} × {args.qty} 件 → 售價 NT${args.sell:.0f}（{args.tier}）\n"
+    )
+    for key, r in res_map.items():
+        print(
+            f"- {r.channel_display}\n"
+            f"    有效進貨: NT${r.effective_purchase_cost:.1f} | "
+            f"平台費: NT${r.total_platform_fees:.1f} ({r.platform_fee_ratio*100:.1f}%) | "
+            f"包材+其他: NT${r.total_other_costs:.1f}\n"
+            f"    👉 預估淨利: NT${r.net_profit:.1f}（淨利率 {r.net_margin*100:.1f}%｜ROI {r.roi_on_cost*100:.1f}%）"
+        )
+        for w in r.warnings:
+            print(f"    ⚠️  {w}")
+    return 0
+
+
+def cmd_check_url(args: argparse.Namespace) -> int:
+    snap = fetch_coupang_public_page(args.url)
+    print(json.dumps(snap.to_dict(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_notify_test(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    items = db.evaluate_all_skus(is_promo_day=args.promo_day)
+    text = format_line_alert_text(items)
+    resp = send_line_push_message(text=text, dry_run=args.dry_run)
+    if args.dry_run:
+        print("=== LINE Messaging API Dry-Run 預覽 ===")
+        print(text)
+    else:
+        print(json.dumps(resp, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_build_web(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    if not db.list_products(active_only=False):
+        db.seed_from_json()
+    res = export_web_data(db, Path(args.out) if args.out else None)
+    print(f"✅ 已匯出靜態站資料：{res['output_path']}（共 {res['sku_count']} 款 SKU）")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="tw-deal-radar", description="台灣電商雙軌選品與套利情報 CLI")
+    parser.add_argument("--db", help="自訂 SQLite 資料庫路徑")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_init = sub.add_parser("init-db", help="建立 SQLite 資料庫並匯入 30 款黃金種子 SKU")
+    p_init.set_defaults(func=cmd_init_db)
+
+    p_rep = sub.add_parser("report", help="產出全庫雙軌評估排行榜")
+    p_rep.add_argument("--top", type=int, default=20, help="顯示前 N 筆（預設 20）")
+    p_rep.add_argument("--promo-day", action="store_true", help="以蝦皮大促日 (+4%) 模式試算")
+    p_rep.set_defaults(func=cmd_report)
+
+    p_calc = sub.add_parser("calc", help="單品／組合包 2026 四通路即時試算")
+    p_calc.add_argument("--buy", type=float, required=True, help="單件進貨價")
+    p_calc.add_argument("--sell", type=float, required=True, help="預計轉售總價")
+    p_calc.add_argument("--qty", type=int, default=1, help="組合件數（預設 1）")
+    p_calc.add_argument(
+        "--tier",
+        choices=["convenience_store", "home_delivery"],
+        default="convenience_store",
+        help="材積包材等級",
+    )
+    p_calc.add_argument("--promo-day", action="store_true", help="蝦皮大促日 (+4%)")
+    p_calc.set_defaults(func=cmd_calc)
+
+    p_url = sub.add_parser("check-url", help="使用 Playwright 測試抓取單一酷澎公開商品頁雙價")
+    p_url.add_argument("url", help="酷澎商品頁 URL")
+    p_url.set_defaults(func=cmd_check_url)
+
+    p_line = sub.add_parser("notify-test", help="預覽或發送 LINE Messaging API 雙軌快報")
+    p_line.add_argument("--dry-run", action="store_true", help="僅在終端機預覽訊息，不實際發送")
+    p_line.add_argument("--promo-day", action="store_true", help="以蝦皮大促日 (+4%) 模式試算")
+    p_line.set_defaults(func=cmd_notify_test)
+
+    p_web = sub.add_parser("build-web", help="匯出 web/data.json 供 Cloudflare Pages / Netlify / GitHub Pages 部署")
+    p_web.add_argument("--out", help="自訂輸出 JSON 路徑（預設 web/data.json）")
+    p_web.set_defaults(func=cmd_build_web)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
