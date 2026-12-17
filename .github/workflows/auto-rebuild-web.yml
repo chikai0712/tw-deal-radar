@@ -8,6 +8,10 @@ on:
       - "data/seed_skus.json"
   workflow_dispatch:
 
+concurrency:
+  group: web-data-writer
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -34,6 +38,7 @@ jobs:
           if ! git diff --quiet web/data.json; then
             git add web/data.json
             git commit -m "chore(data): auto-rebuild web/data.json from price updates"
+            git pull --rebase origin main
             git push
           else
             echo "No changes in web/data.json"

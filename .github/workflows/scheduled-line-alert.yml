@@ -1,4 +1,8 @@
-name: Scheduled Dual-Track LINE Alert & Web Auto-Refresh
+name: Scheduled Dual-Track LINE Alert
+
+# 只負責 LINE 推播，不再重建或 commit web/：
+# 網站資料統一由 Mac 每日 18:50 的 scripts/run_local_daily.sh（桌面 Claude CLI）產出並推送 main，
+# 避免 19:05 這裡用規則引擎覆蓋掉 AI 編好的懶人包、或兩邊同時 push 撞到衝突。
 
 on:
   schedule:
@@ -15,16 +19,20 @@ on:
         description: "僅預覽訊息不實際發送至 LINE（填入 false 即實發）"
         required: false
         default: "false"
-      ai_provider:
-        description: "AI 引擎（auto / gemini / openai / rules）"
+      force:
+        description: "沒有達標商品也強制發送"
         required: false
-        default: "auto"
+        default: "false"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: line-alert
+  cancel-in-progress: false
 
 jobs:
-  run-alert-and-refresh:
+  send-line-alert:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,36 +43,22 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Sync Multi-Platform Deals, Rebuild Web & Send LINE Alert
+      - name: Rebuild evaluation from committed data & send LINE alert
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_TARGET_ID: ${{ secrets.LINE_TARGET_ID }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           PYTHONPATH=src python3 -m tw_deal_radar.cli init-db
-          PYTHONPATH=src python3 -m tw_deal_radar.cli import-prices data/price_updates.csv
-          PYTHONPATH=src python3 -m tw_deal_radar.cli sync-live --mode http --limit 10 --delay 2 || true
-          PROVIDER="${{ github.event.inputs.ai_provider }}"
-          if [ -z "$PROVIDER" ]; then PROVIDER="auto"; fi
-          PYTHONPATH=src python3 -m tw_deal_radar.cli build-web --sync-market --with-digest --provider "$PROVIDER"
+          # build-web 會匯入 price_updates.csv 並回灌 data/price_history.csv，讓「突破歷史低價」判斷有歷史可比
+          PYTHONPATH=src python3 -m tw_deal_radar.cli build-web --out /tmp/data.json
           FLAGS=""
           if [ "${{ github.event.inputs.promo_day }}" = "true" ]; then
             FLAGS="$FLAGS --promo-day"
+          fi
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            FLAGS="$FLAGS --force"
           fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ] || [ -z "$LINE_CHANNEL_ACCESS_TOKEN" ]; then
             FLAGS="$FLAGS --dry-run"
           fi
           PYTHONPATH=src python3 -m tw_deal_radar.cli notify-test $FLAGS
-
-      - name: Commit and Push Updated Web Data (Triggers Cloudflare Pages)
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/data.json web/digest.json web/digest.html web/digest_archive/
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(data): scheduled multi-platform refresh ($(date -u +'%Y-%m-%d %H:%M UTC'))"
-            git push
-          else
-            echo "No changes in web artifacts"
-          fi

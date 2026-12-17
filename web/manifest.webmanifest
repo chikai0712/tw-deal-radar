@@ -1,0 +1,16 @@
+{
+  "name": "TW-DealRadar 省錢懶人包",
+  "short_name": "省錢雷達",
+  "description": "每日跨平台比價後的省錢懶人包與電商套利雷達",
+  "start_url": "/digest.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f3ea",
+  "theme_color": "#c94732",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

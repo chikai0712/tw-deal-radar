@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import html
 import json
+import os
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional
@@ -10,11 +12,18 @@ from typing import Any, Optional
 from .ai_editor import edit_deals_with_ai
 from .config import PROJECT_ROOT
 from .db import DealRadarDB
+from .link_guard import apply_links_to_digest_items
 from .multi_sources import collect_multi_platform_deals
 from .price_verifier import verify_digest_deals
 
 DEFAULT_WEB_DIR = PROJECT_ROOT / "web"
-PUBLIC_SITE_URL = "https://tw-deal-radar.pages.dev/digest.html"
+SITE_ROOT = os.getenv("TW_DEAL_SITE_URL", "https://tw-deal-radar.pages.dev").rstrip("/")
+PUBLIC_SITE_URL = f"{SITE_ROOT}/digest.html"
+
+
+def issue_url(date_str: str) -> str:
+    """每期固定網址（分享到 LINE／Threads 後內容不會隔天變掉，也方便搜尋引擎收錄）。"""
+    return f"{SITE_ROOT}/d/{date_str}.html"
 
 CATEGORY_META = [
     ("featured", "01", "💥", "精選", "今日超值精選"),
@@ -28,8 +37,13 @@ CATEGORY_META = [
 def compute_profit_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
     arb_items = [it for it in items if (it.get("est_net_profit") or 0) >= 60]
     top_profit = max((float(it.get("est_net_profit") or 0) for it in items), default=0.0)
-    top_spread = max((float(it.get("spread_amount") or 0) for it in items), default=0.0)
-    best_disc = max((float(it.get("discount_pct") or 0) for it in items), default=0.0)
+    # 僅統計跨網核實為真低價（或 2026 精算套利）的商品價差與折數，避免第 2 杯 $10 誤算成 1.8 折
+    verified_ecom = [
+        it for it in items
+        if it.get("verification_status") == "verified_cheaper" or (it.get("est_net_profit") or 0) >= 60
+    ]
+    top_spread = max((float(it.get("spread_amount") or 0) for it in verified_ecom), default=0.0)
+    best_disc = max((float(it.get("discount_pct") or 0) for it in verified_ecom), default=0.0)
     zhe = round((100.0 - best_disc) / 10.0, 1) if 0 < best_disc < 100 else None
     return {
         "arbitrage_count": len(arb_items),
@@ -37,7 +51,41 @@ def compute_profit_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
         "top_spread_amount": int(round(top_spread)),
         "best_discount_pct": round(best_disc, 1),
         "best_discount_zh": f"{zhe:g} 折" if zhe and zhe > 0 else "",
+        "new_today_count": sum(1 for it in items if it.get("is_new_today")),
     }
+
+
+def tag_new_today(items: list[dict[str, Any]], arch_dir: Path, today_date: str, lookback_days: int = 3) -> list[dict[str, Any]]:
+    """比對最近 N 天歷史刊期，標記哪些是今日全新上榜的情報（is_new_today）。"""
+    seen_urls: set[str] = set()
+    seen_titles: set[str] = set()
+    if arch_dir.exists():
+        past_files = sorted(
+            [p for p in arch_dir.glob("*.json") if p.name != "index.json" and p.stem != today_date],
+            reverse=True,
+        )[:lookback_days]
+        for pf in past_files:
+            try:
+                old_dg = json.loads(pf.read_text(encoding="utf-8"))
+                for oit in old_dg.get("items") or []:
+                    u = (oit.get("url") or "").strip()
+                    if u:
+                        seen_urls.add(u)
+                    nt = re.sub(r"\W+", "", (oit.get("title") or "")).lower()[:18]
+                    if nt:
+                        seen_titles.add(nt)
+            except Exception:
+                continue
+
+    out = []
+    for it in items:
+        c = dict(it)
+        u = (c.get("url") or "").strip()
+        nt = re.sub(r"\W+", "", (c.get("title") or "")).lower()[:18]
+        is_old = (bool(u) and u in seen_urls) or (bool(nt) and nt in seen_titles)
+        c["is_new_today"] = not is_old
+        out.append(c)
+    return out
 
 
 def build_line_digest_text(digest: dict[str, Any], share_url: str = PUBLIC_SITE_URL) -> str:
@@ -163,7 +211,56 @@ def _render_profit_box(it: dict[str, Any]) -> str:
     return ""
 
 
-def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dict[str, Any]]) -> str:
+def _meta_description(digest: dict[str, Any]) -> str:
+    items = digest.get("items") or []
+    s = digest.get("profit_summary") or compute_profit_summary(items)
+    bits = [f"{digest.get('issue_label', '')} 台灣省錢懶人包：精選 {len(items)} 則優惠"]
+    if s.get("arbitrage_count"):
+        bits.append(f"可套利 {s['arbitrage_count']} 筆")
+    if s.get("top_spread_amount"):
+        bits.append(f"最大現省 ${int(s['top_spread_amount']):,}")
+    if s.get("best_discount_zh"):
+        bits.append(f"最殺 {s['best_discount_zh']}")
+    heads = "、".join((it.get("merchant") or "")[:8] for it in items[:4] if it.get("merchant"))
+    tail = f"。含 {heads} 等，全部先跨平台比價再收錄。" if heads else "。全部先跨平台比價再收錄。"
+    return ("｜".join(bits) + tail)[:155]
+
+
+def render_head_meta(title: str, description: str, canonical: str, og_image: str = "") -> str:
+    """SEO 與 LINE／Threads／FB 分享預覽卡片需要的 meta。"""
+    t, d, c = _esc(title), _esc(description), _esc(canonical)
+    img = _esc(og_image)
+    tags = [
+        f'<meta name="description" content="{d}" />',
+        f'<link rel="canonical" href="{c}" />',
+        '<meta property="og:type" content="article" />',
+        '<meta property="og:site_name" content="TW-DealRadar" />',
+        '<meta property="og:locale" content="zh_TW" />',
+        f'<meta property="og:title" content="{t}" />',
+        f'<meta property="og:description" content="{d}" />',
+        f'<meta property="og:url" content="{c}" />',
+        f'<meta name="twitter:card" content="{"summary_large_image" if img else "summary"}" />',
+        f'<meta name="twitter:title" content="{t}" />',
+        f'<meta name="twitter:description" content="{d}" />',
+        '<meta name="theme-color" content="#c94732" />',
+        '<link rel="manifest" href="/manifest.webmanifest" />',
+    ]
+    if img:
+        tags += [
+            f'<meta property="og:image" content="{img}" />',
+            '<meta property="og:image:width" content="1200" />',
+            '<meta property="og:image:height" content="630" />',
+            f'<meta name="twitter:image" content="{img}" />',
+        ]
+    return "\n  ".join(tags)
+
+
+def render_standalone_digest_html(
+    digest: dict[str, Any],
+    archive_list: list[dict[str, Any]],
+    canonical_url: Optional[str] = None,
+    og_image_url: str = "",
+) -> str:
     """產出獨立手機版暖米色報紙風懶人包網頁（web/digest.html，強調利潤與價差重點）。"""
     title = _esc(digest.get("title") or "TW-DealRadar 省錢懶人包")
     issue_label = _esc(digest.get("issue_label") or "")
@@ -203,17 +300,33 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
         cards = []
         for it in cat_items:
             pbox = _render_profit_box(it)
-            url = _esc(it.get("url") or "")
+            url = _esc(it.get("affiliate_url") or it.get("url") or "")
+            rel = "sponsored noopener" if it.get("affiliate_url") else "noopener noreferrer"
+            label = f"（{_esc(it['link_label'])}）" if it.get("link_label") else ""
             link_html = (
-                f'<a class="card-link" href="{url}" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a>'
+                f'<a class="card-link" href="{url}" target="_blank" rel="{rel}" data-track="digest-page" '
+                f'data-track-id="{_esc(it.get("title", ""))}">立即查看{label} ↗</a>'
                 if url else '<span class="card-link muted">現場活動・無網址</span>'
+            )
+            extra_links = []
+            if it.get("shopee_search_url"):
+                extra_links.append(f'<a class="card-sub-link" href="{_esc(it["shopee_search_url"])}" target="_blank" rel="noopener noreferrer">🔍 蝦皮</a>')
+            if it.get("feebee_search_url"):
+                extra_links.append(f'<a class="card-sub-link" href="{_esc(it["feebee_search_url"])}" target="_blank" rel="noopener noreferrer">🔍 飛比</a>')
+            promo_code = (it.get("promo_code") or "").strip()
+            promo_btn = (
+                f'<button type="button" class="promo-copy-btn" data-code="{_esc(promo_code)}">📋 複製代碼：{_esc(promo_code)}</button>'
+                if promo_code else ""
             )
             cond = _esc(it.get("conditions") or "")
             tag = _esc(it.get("action_tag") or "")
+            new_badge = '<span class="new-badge">🆕 新上榜</span>' if it.get("is_new_today") else ""
             is_arb = "1" if (it.get("est_net_profit") or 0) >= 60 else "0"
+            search_hay = _esc(f"{it.get('merchant','')} {it.get('title','')} {it.get('conditions','')} {promo_code}".lower())
             cards.append(f"""
-        <article class="deal-card" data-category="{_esc(code)}" data-source="{_esc(it.get('source_platform', ''))}" data-arb="{is_arb}">
+        <article class="deal-card" data-category="{_esc(code)}" data-source="{_esc(it.get('source_platform', ''))}" data-arb="{is_arb}" data-search="{search_hay}">
           <div class="card-meta">
+            {new_badge}
             {f'<span class="act-tag">{tag}</span>' if tag else ''}
             <span class="merchant-pill">{_esc(it.get('merchant', ''))}</span>
             <span class="expiry-text">{_esc(it.get('expiry', '效期未標示'))}</span>
@@ -221,8 +334,9 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
           </div>
           <h3 class="card-title">{_esc(it.get('title', ''))}</h3>
           {pbox}
+          {promo_btn}
           {f'<p class="card-cond">{cond}</p>' if cond else ''}
-          <div class="card-foot">{link_html}</div>
+          <div class="card-foot">{link_html}<div class="foot-right">{''.join(extra_links)}</div></div>
         </article>""")
         sections.append(f"""
       <section class="deal-section" data-section="{code}">
@@ -236,8 +350,15 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
 
     stats_line = " · ".join(f"{_esc(k)} {v}" for k, v in source_stats.items() if v)
     arch_links = "".join(
-        f'<button type="button" class="arch-item" data-date="{_esc(a["date"])}">{_esc(a["issue_label"])}（{a["count"]} 則）</button>'
+        f'<a class="arch-item" href="/d/{_esc(a["date"])}.html">{_esc(a["issue_label"])}（{a["count"]} 則）</a>'
         for a in archive_list[:20]
+    )
+    canonical = canonical_url or issue_url(str(digest.get("date") or ""))
+    head_meta = render_head_meta(
+        f"{digest.get('title') or 'TW-DealRadar 省錢懶人包'}｜{digest.get('issue_label') or ''}",
+        _meta_description(digest),
+        canonical,
+        og_image_url,
     )
 
     return f"""<!DOCTYPE html>
@@ -246,6 +367,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}｜{issue_label}</title>
+  {head_meta}
   <style>
     :root {{
       --bg:#f8f3ea; --paper:#fffdf8; --ink:#2b241d; --muted:#766a5e;
@@ -292,7 +414,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     }}
     .archive-menu.open {{ display:block; }}
     .arch-item {{
-      display:block; width:100%; text-align:left; background:none; border:0;
+      display:block; width:100%; text-align:left; background:none; border:0; text-decoration:none;
       padding:6px 10px; font-size:13px; color:var(--ink); border-radius:6px; cursor:pointer;
     }}
     .arch-item:hover {{ background:var(--accent-soft); }}
@@ -357,7 +479,13 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     .pbox-bar-fill {{ height:100%; background:linear-gradient(90deg,#e76f51,#c94732); border-radius:999px; }}
     .pbox-comps {{ margin-top:6px; font-size:11.5px; color:#165b3a; background:rgba(15,122,75,.08); padding:4px 8px; border-radius:6px; font-weight:600; }}
     .card-cond {{ margin:4px 0 8px; font-size:13px; color:#5a5046; }}
-    .card-foot {{ display:flex; justify-content:space-between; padding-top:6px; border-top:1px dashed var(--line); }}
+    .new-badge {{ font-size:10.5px; font-weight:800; background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; padding:1px 6px; border-radius:6px; }}
+    .promo-copy-btn {{ display:inline-block; margin:2px 0 7px; background:#fff7ed; color:#9a3412; border:1.2px dashed #ea580c; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; cursor:pointer; }}
+    .promo-copy-btn:hover {{ background:#ffedd5; }}
+    .card-foot {{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:6px; border-top:1px dashed var(--line); }}
+    .foot-right {{ display:flex; gap:8px; }}
+    .card-sub-link {{ color:#5a5046; font-size:12px; font-weight:700; text-decoration:none; background:#f3ece0; padding:2px 7px; border-radius:6px; }}
+    .search-box {{ width:100%; margin-top:10px; padding:8px 12px; border:1.2px solid var(--line); border-radius:10px; background:var(--paper); font-size:13px; color:var(--ink); }}
     .card-link {{ color:var(--accent); font-size:13px; font-weight:700; text-decoration:none; }}
     .card-link.muted {{ color:var(--muted); font-weight:500; }}
     .footer {{ margin-top:24px; text-align:center; font-size:11.5px; color:var(--muted); }}
@@ -393,6 +521,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
       {f'<p class="editor-note">{editor_note}</p>' if editor_note else ''}
     </header>
 
+    <input class="search-box" id="searchBox" type="search" placeholder="🔍 搜尋商品、品牌、優惠碼、信用卡..." />
     <nav class="tabs">{''.join(tabs)}</nav>
     <div class="src-bar">{''.join(src_btns)}</div>
     <div class="disclosure">{disclosure}</div>
@@ -404,23 +533,43 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     const archMenu = document.getElementById('archMenu');
     archBtn?.addEventListener('click', (e) => {{ e.stopPropagation(); archMenu.classList.toggle('open'); }});
     document.addEventListener('click', () => archMenu?.classList.remove('open'));
-    let curTab = 'all', curSrc = 'all';
+    let curTab = 'all', curSrc = 'all', curQ = '';
     function applyFilter() {{
       document.querySelectorAll('.deal-section').forEach(sec => {{
         const tabOk = curTab === 'all' || sec.dataset.section === curTab;
         let vis = 0;
         sec.querySelectorAll('.deal-card').forEach(c => {{
-          const show = tabOk && (curSrc === 'all' || c.dataset.source === curSrc);
+          const srcOk = curSrc === 'all' || c.dataset.source === curSrc;
+          const qOk = !curQ || (c.dataset.search || '').includes(curQ);
+          const show = tabOk && srcOk && qOk;
           c.classList.toggle('hidden', !show);
           if (show) vis++;
         }});
         sec.classList.toggle('hidden', vis === 0);
       }});
     }}
+    document.getElementById('searchBox')?.addEventListener('input', (e) => {{
+      curQ = (e.target.value || '').trim().toLowerCase();
+      applyFilter();
+    }});
+    document.querySelectorAll('.promo-copy-btn').forEach(btn => btn.addEventListener('click', () => {{
+      const code = btn.dataset.code || '';
+      navigator.clipboard?.writeText(code);
+      const old = btn.textContent;
+      btn.textContent = '✅ 已複製：' + code;
+      setTimeout(() => {{ btn.textContent = old; }}, 1400);
+    }}));
     document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {{
       document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); curTab = b.dataset.tab; applyFilter();
     }}));
+    document.addEventListener('click', (e) => {{
+      const a = e.target.closest && e.target.closest('a[data-track]');
+      if (!a || !navigator.sendBeacon) return;
+      try {{
+        navigator.sendBeacon('/api/click', new Blob([JSON.stringify({{kind: a.dataset.track, id: a.dataset.trackId || '', url: a.href, page: location.pathname}})], {{type: 'application/json'}}));
+      }} catch (err) {{}}
+    }}, true);
     document.querySelectorAll('.src-btn').forEach(b => b.addEventListener('click', () => {{
       document.querySelectorAll('.src-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); curSrc = b.dataset.src; applyFilter();
@@ -429,6 +578,96 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
 </body>
 </html>
 """
+
+
+def backfill_issue_pages(web_dir: Path, archive_list: list[dict[str, Any]]) -> int:
+    """替過往刊期補產 /d/YYYY-MM-DD.html（只補缺的，不覆蓋已存在的頁面）。"""
+    arch_dir = web_dir / "digest_archive"
+    issue_dir = web_dir / "d"
+    issue_dir.mkdir(parents=True, exist_ok=True)
+    made = 0
+    for a in archive_list:
+        d = a.get("date") or ""
+        out = issue_dir / f"{d}.html"
+        src = arch_dir / f"{d}.json"
+        if not d or out.exists() or not src.exists():
+            continue
+        try:
+            dg = json.loads(src.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        og = f"{SITE_ROOT}/og/{d}.png" if (web_dir / "og" / f"{d}.png").exists() else ""
+        out.write_text(render_standalone_digest_html(dg, archive_list, canonical_url=issue_url(d), og_image_url=og), encoding="utf-8")
+        made += 1
+    return made
+
+
+def write_sitemap(web_dir: Path, archive_list: list[dict[str, Any]]) -> None:
+    urls = [(f"{SITE_ROOT}/", None), (PUBLIC_SITE_URL, None)]
+    urls += [(issue_url(a["date"]), a["date"]) for a in archive_list if a.get("date")]
+    body = "".join(
+        f"  <url><loc>{html.escape(u)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for u, d in urls
+    )
+    (web_dir / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n",
+        encoding="utf-8",
+    )
+    (web_dir / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_ROOT}/sitemap.xml\n", encoding="utf-8"
+    )
+
+
+def write_og_image(digest: dict[str, Any], out_path: Path) -> Optional[Path]:
+    try:
+        from .og_image import render_digest_og_image
+    except Exception:
+        return None
+    try:
+        return render_digest_og_image(digest, out_path)
+    except Exception as err:  # 產圖失敗不應擋住懶人包發布
+        print(f"  [OG 圖] 略過：{err}")
+        return None
+
+
+def rerender_digest_pages(web_dir: Optional[Path] = None) -> dict[str, Any]:
+    """不重新抓資料：用現有 web/digest.json 重跑連結守門，重產 digest.html、/d/ 每期頁、OG 圖與 sitemap。"""
+    target_dir = Path(web_dir) if web_dir else DEFAULT_WEB_DIR
+    dg_path = target_dir / "digest.json"
+    if not dg_path.exists():
+        return {"ok": False, "reason": "web/digest.json 不存在"}
+    digest = json.loads(dg_path.read_text(encoding="utf-8"))
+    date_str = str(digest.get("date") or "")
+    link_stats = apply_links_to_digest_items(digest.get("items") or [])
+    digest["profit_summary"] = compute_profit_summary(digest.get("items") or [])
+    digest["share_url"] = issue_url(date_str)
+    digest["line_post"] = build_line_digest_text(digest, share_url=digest["share_url"])
+    digest["threads_post"] = build_threads_digest_text(digest, share_url=digest["share_url"])
+    payload = json.dumps(digest, ensure_ascii=False, indent=2)
+    dg_path.write_text(payload, encoding="utf-8")
+    arch_dir = target_dir / "digest_archive"
+    arch_dir.mkdir(parents=True, exist_ok=True)
+    if date_str:
+        (arch_dir / f"{date_str}.json").write_text(payload, encoding="utf-8")
+    idx_path = arch_dir / "index.json"
+    archive_list = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.exists() else []
+    for a in archive_list:
+        if a.get("date") == date_str:
+            a["count"] = len(digest.get("items") or [])
+
+    og_url = ""
+    og_path = write_og_image(digest, target_dir / "og" / f"{date_str}.png")
+    if og_path:
+        og_url = f"{SITE_ROOT}/og/{date_str}.png"
+        (target_dir / "og" / "latest.png").write_bytes(Path(og_path).read_bytes())
+    page_html = render_standalone_digest_html(digest, archive_list, canonical_url=issue_url(date_str), og_image_url=og_url)
+    (target_dir / "digest.html").write_text(page_html, encoding="utf-8")
+    (target_dir / "d").mkdir(parents=True, exist_ok=True)
+    (target_dir / "d" / f"{date_str}.html").write_text(page_html, encoding="utf-8")
+    idx_path.write_text(json.dumps(archive_list, ensure_ascii=False, indent=2), encoding="utf-8")
+    backfilled = backfill_issue_pages(target_dir, archive_list)
+    write_sitemap(target_dir, archive_list)
+    return {"ok": True, "date": date_str, "links": link_stats, "backfilled": backfilled, "og": bool(og_path)}
 
 
 def build_and_export_digest(
@@ -452,27 +691,71 @@ def build_and_export_digest(
     issue_label = f"{now.month}/{now.day} 刊"
 
     raw_items, source_stats = collect_multi_platform_deals(db=db, only_sources=only_sources)
-    edited = edit_deals_with_ai(
-        raw_items,
-        provider=provider,
-        max_input=max_input,
-        target_pick=target_pick,
-    )
-    final_items = edited["items"]
     verify_stats: dict[str, Any] = {
         "verified_cheaper": 0,
         "rejected_fake_or_overpriced": 0,
         "unverified_kept_without_msrp": 0,
         "rejected_samples": [],
     }
+
+    # 先對原始電商候選進行跨網比價核實，把灌水假特價在送進 AI 前就擋掉（避免主編總結提到假特價！）
+    pre_items = raw_items
+    if verify_prices and raw_items:
+        ecom_cands = [r for r in raw_items if r.get("buy_price") and float(r["buy_price"]) >= 50]
+        other_cands = [r for r in raw_items if not (r.get("buy_price") and float(r["buy_price"]) >= 50)]
+        if ecom_cands:
+            print(f"  [前置比價核實] 先對 {len(ecom_cands)} 筆電商候選跨網查驗真實市價（蝦皮/momo/Yahoo/PChome/酷澎）...")
+            verified_ecom, pre_stats = verify_digest_deals(ecom_cands, drop_fake_deals=True)
+            # 同步更新 raw_text 讓 AI 只看到跨網核實後的真實價差，不再看到灌水原價
+            for ve in verified_ecom:
+                if ve.get("verification_status") == "verified_cheaper":
+                    comps = " / ".join(f"{c['store']}${c['price']}" for c in (ve.get("market_comparisons") or [])[:3])
+                    ve["orig_price_text"] = ve.get("original_price") or ""
+                    ve["raw_text"] = (
+                        f"{ve.get('merchant','')} {ve.get('title','')} 現價 ${int(ve['buy_price']):,}，"
+                        f"跨網實測最低（比{ve.get('original_price','')}真省 ${int(ve.get('spread_amount') or 0):,}，"
+                        f"比價：{comps}）"
+                    )
+                elif ve.get("verification_status") == "unverified" and ve.get("est_net_profit") is None:
+                    ve["orig_price_text"] = ""
+                    ve["raw_text"] = f"{ve.get('merchant','')} {ve.get('title','')} 現價 ${int(ve['buy_price']):,}（尚未跨網核實他站市價）"
+            pre_items = verified_ecom + other_cands
+            verify_stats = pre_stats
+            print(
+                f"  [前置比價核實] 通過 {pre_stats['verified_cheaper']} 筆｜"
+                f"前置攔截假特價／他站更貴 {pre_stats['rejected_fake_or_overpriced']} 筆"
+            )
+
+    edited = edit_deals_with_ai(
+        pre_items,
+        provider=provider,
+        max_input=max_input,
+        target_pick=target_pick,
+    )
+    final_items = edited["items"]
+
+    # 後置補驗：針對 AI 從 PTT/媒體內文新抽出的電商單價項目再補驗一次
     if verify_prices and final_items:
-        print(f"  [比價核實] 透過飛比價格（蝦皮/momo/PChome/Yahoo/酷澎）跨網查驗 {len(final_items)} 筆商品真實市價...")
-        final_items, verify_stats = verify_digest_deals(final_items, drop_fake_deals=True)
+        need_post = [it for it in final_items if not it.get("verification_status")]
+        already_done = [it for it in final_items if it.get("verification_status")]
+        if need_post:
+            post_kept, post_stats = verify_digest_deals(need_post, drop_fake_deals=True)
+            final_items = already_done + post_kept
+            verify_stats["verified_cheaper"] += post_stats["verified_cheaper"]
+            verify_stats["rejected_fake_or_overpriced"] += post_stats["rejected_fake_or_overpriced"]
+            verify_stats["unverified_kept_without_msrp"] += post_stats["unverified_kept_without_msrp"]
+            verify_stats["rejected_samples"] = (verify_stats["rejected_samples"] + post_stats["rejected_samples"])[:10]
+
+    # 連結守門：修網域錯字（如 ppt.cc → ptt.cc）、非白名單網域清空、清理蝦皮搜尋關鍵字、套分潤連結、去重
+    link_stats = apply_links_to_digest_items(final_items)
+    if any(link_stats.values()):
         print(
-            f"  [比價核實] 實測最低 {verify_stats['verified_cheaper']} 筆｜"
-            f"攔截假特價／他站更貴 {verify_stats['rejected_fake_or_overpriced']} 筆｜"
-            f"未核實不採計原價 {verify_stats['unverified_kept_without_msrp']} 筆"
+            f"  [連結守門] 修正 {link_stats['fixed']}｜移除可疑連結 {link_stats['dropped_links']}｜"
+            f"套用分潤 {link_stats['affiliate']}｜去重 {link_stats['deduped']}"
         )
+
+    # 跨日比對最近 3 天歷史刊期，標記「🆕 今日新上榜」
+    final_items = tag_new_today(final_items, arch_dir=arch_dir, today_date=date_str, lookback_days=3)
 
     digest: dict[str, Any] = {
         "title": "TW-DealRadar 省錢懶人包",
@@ -486,12 +769,13 @@ def build_and_export_digest(
         "engine": edited["engine"],
         "model": edited["model"],
         "editor_note": edited.get("editor_note") or "",
-        "disclosure": "本頁所有電商價差皆經跨平台實測比價（蝦皮/momo/PChome/Yahoo/酷澎），絕不採計賣家灌水原價；部分連結含分潤。",
+        "disclosure": "本頁所有電商價差皆先經跨平台實測比價（蝦皮/momo/PChome/Yahoo/酷澎）後再由 AI 編輯，絕不採計賣家灌水原價；部分連結含分潤。",
         "profit_summary": compute_profit_summary(final_items),
         "items": final_items,
     }
-    digest["line_post"] = build_line_digest_text(digest)
-    digest["threads_post"] = build_threads_digest_text(digest)
+    digest["share_url"] = issue_url(date_str)
+    digest["line_post"] = build_line_digest_text(digest, share_url=digest["share_url"])
+    digest["threads_post"] = build_threads_digest_text(digest, share_url=digest["share_url"])
 
     # 更新過往刊期索引
     idx_path = arch_dir / "index.json"
@@ -520,7 +804,18 @@ def build_and_export_digest(
     digest_json_path.write_text(digest_payload, encoding="utf-8")
     arch_json_path.write_text(digest_payload, encoding="utf-8")
     idx_path.write_text(json.dumps(archive_list, ensure_ascii=False, indent=2), encoding="utf-8")
-    digest_html_path.write_text(render_standalone_digest_html(digest, archive_list), encoding="utf-8")
+    og_url = ""
+    og_path = write_og_image(digest, target_dir / "og" / f"{date_str}.png")
+    if og_path:
+        og_url = f"{SITE_ROOT}/og/{date_str}.png"
+        (target_dir / "og" / "latest.png").write_bytes(Path(og_path).read_bytes())
+    page_html = render_standalone_digest_html(digest, archive_list, canonical_url=issue_url(date_str), og_image_url=og_url)
+    digest_html_path.write_text(page_html, encoding="utf-8")
+    issue_dir = target_dir / "d"
+    issue_dir.mkdir(parents=True, exist_ok=True)
+    (issue_dir / f"{date_str}.html").write_text(page_html, encoding="utf-8")
+    backfill_issue_pages(target_dir, archive_list)
+    write_sitemap(target_dir, archive_list)
 
     return {
         "digest_json": str(digest_json_path),

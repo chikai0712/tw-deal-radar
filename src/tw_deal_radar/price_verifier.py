@@ -20,6 +20,11 @@ import urllib.parse
 import urllib.request
 from typing import Any, Optional
 
+from .link_guard import clean_search_keyword
+from .profit_engine import compare_channels
+
+_MULTI_UNIT_PROMO_RE = re.compile(r"(第[二2][杯件盒包碗]|買一送一|買[2二]送[2二]|買\d+送\d+|加\d+元多|多一件|半價)")
+
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -110,7 +115,7 @@ def _http_get_text(url: str, timeout: int = 8) -> str:
 
 def build_verify_query(merchant: str, title: str) -> str:
     """從商品標題抽出最適合跨網比價的精簡查詢詞（優先型號／英文品牌＋關鍵詞）。"""
-    clean = re.sub(r"[【】\[\]()（）「」《》]", " ", title or "")
+    clean = clean_search_keyword(title or "", max_len=80)
     clean = re.sub(r"(?:買一送一|任選|限時|瘋搶|特價|下殺|公司貨|原廠|官方|直營|免運|贈.+|\d+件組|\d+入|含蓋|送.+)", " ", clean)
     clean = re.sub(r"\s+", " ", clean).strip()
 
@@ -208,26 +213,82 @@ def _is_relevant_match(target_title: str, cand_title: str) -> bool:
     return False
 
 
+def _attach_search_urls(item: dict[str, Any], query: str) -> None:
+    query = clean_search_keyword(query)
+    if not query:
+        return
+    item["verify_query"] = query
+    enc = urllib.parse.quote(query)
+    item["feebee_search_url"] = f"https://feebee.com.tw/s/{enc}/"
+    item["shopee_search_url"] = f"https://shopee.tw/search?keyword={enc}"
+
+
+def _recalc_real_arbitrage_profit(item: dict[str, Any], buy: float, sell_ref: float) -> None:
+    """使用 2026/12/11 費率引擎以「實測他站最低市價」即時重算真實淨利，絕不顯示負淨利。"""
+    if buy <= 0 or sell_ref <= buy:
+        item["est_net_profit"] = None
+        item["est_net_margin_pct"] = None
+        return
+    try:
+        tier = "home_delivery" if buy >= 800 else "convenience_store"
+        res_map = compare_channels(
+            purchase_price=buy,
+            sell_price=sell_ref,
+            package_size_tier=tier,
+            bundle_qty=1,
+            is_promo_day=False,
+        )
+        sp = res_map["shopee_plan1"]
+        ms = res_map["myship_711"]
+        if sp.net_profit >= 60 and sp.net_margin >= 0.20:
+            item["est_net_profit"] = round(sp.net_profit, 0)
+            item["est_net_margin_pct"] = round(sp.net_margin * 100, 1)
+            item["best_channel"] = "蝦皮方案一"
+            item["action_tag"] = "🟢 實貨可套利"
+        elif ms.net_profit >= 60 and ms.net_margin >= 0.20:
+            item["est_net_profit"] = round(ms.net_profit, 0)
+            item["est_net_margin_pct"] = round(ms.net_margin * 100, 1)
+            item["best_channel"] = "7-11 賣貨便"
+            item["action_tag"] = "🟢 賣貨便可套利"
+        else:
+            # 利潤不足或虧損 → 清空套利淨利，避免顯示負數或誤導進貨
+            item["est_net_profit"] = None
+            item["est_net_margin_pct"] = None
+            if item.get("best_channel") in ("蝦皮方案一", "7-11 賣貨便"):
+                item["best_channel"] = ""
+    except Exception:
+        pass
+
+
 def verify_single_deal(item: dict[str, Any]) -> dict[str, Any]:
     """對單筆商品進行跨平台實測比價，回傳更新後的商品 dict（含 verification_status 與 comparisons）。"""
     c = dict(item)
     buy_p = c.get("buy_price")
     src = (c.get("source_platform") or "").lower()
     cat = (c.get("category") or "").lower()
+    title_str = c.get("title") or ""
 
-    # 非實體電商比價商品（例如超商免費咖啡、肯德基買一送一、點數領取、無單價）跳過電商比價
-    if not buy_p or float(buy_p) < 50:
+    # 非實體單品電商（免費咖啡、點數、買一送一、第2杯$10 等）跳過電商單品比價，並防止第2杯價誤算折數
+    is_multi_promo = bool(_MULTI_UNIT_PROMO_RE.search(title_str + " " + (c.get("price_highlight") or "")))
+    is_ecom_src = any(k in src for k in ("pchome", "etmall", "momo", "yahoo", "套利", "酷澎", "蝦皮"))
+
+    if not buy_p or float(buy_p) < 50 or (cat in ("points", "coupon") and not is_ecom_src) or (is_multi_promo and not is_ecom_src):
         c["verification_status"] = "non_ecommerce"
         c["market_comparisons"] = []
-        return c
-    if cat in ("points", "coupon") and not any(k in src for k in ("pchome", "etmall", "momo", "yahoo", "套利")):
-        c["verification_status"] = "non_ecommerce"
-        c["market_comparisons"] = []
+        if is_multi_promo and not is_ecom_src:
+            # 避免「第2杯$10 vs 原價$55」被誤算成「1.8折」
+            c["spread_amount"] = None
+            c["discount_pct"] = None
+            c["discount_zh"] = ""
+        if (c.get("est_net_profit") or 0) <= 0:
+            c["est_net_profit"] = None
+            c["est_net_margin_pct"] = None
         return c
 
     buy = float(buy_p)
     own_store = normalize_store_name(c.get("merchant") or c.get("source_platform") or "")
-    query = build_verify_query(c.get("merchant") or "", c.get("title") or "")
+    query = build_verify_query(c.get("merchant") or "", title_str)
+    _attach_search_urls(c, query)
 
     # 用「實際售價」抓合理市價區間 [0.5x, 2.2x]，絕不用賣家灌水原價！
     pl = max(30, int(buy * 0.50))
@@ -242,7 +303,7 @@ def verify_single_deal(item: dict[str, Any]) -> dict[str, Any]:
     for cand in raw_cands:
         if cand["store"] == own_store:
             continue
-        if not _is_relevant_match(c.get("title") or "", cand["title"]):
+        if not _is_relevant_match(title_str, cand["title"]):
             continue
         prev = best_by_store.get(cand["store"])
         if prev is None or cand["price"] < prev["price"]:
@@ -255,7 +316,9 @@ def verify_single_deal(item: dict[str, Any]) -> dict[str, Any]:
     # 1. 若查不到任何他站同款報價 → 嚴禁照搬賣家自訂灌水原價！清空假現省金額與假折數
     if not comps:
         c["verification_status"] = "unverified"
-        # 保留 2026 費率精算過的 SKU 庫（已有實測基準價），其餘電商清掉未核實的假折數
+        if (c.get("est_net_profit") or 0) <= 0:
+            c["est_net_profit"] = None
+            c["est_net_margin_pct"] = None
         if c.get("est_net_profit") is None:
             c["ref_price"] = None
             c["spread_amount"] = None
@@ -276,6 +339,8 @@ def verify_single_deal(item: dict[str, Any]) -> dict[str, Any]:
         c["spread_amount"] = None
         c["discount_pct"] = None
         c["discount_zh"] = ""
+        c["est_net_profit"] = None
+        c["est_net_margin_pct"] = None
         c["action_tag"] = f"❌ {cheapest_other['store']}更便宜(${int(other_min):,})"
         return c
 
@@ -288,11 +353,13 @@ def verify_single_deal(item: dict[str, Any]) -> dict[str, Any]:
         c["spread_amount"] = real_spread if real_spread > 0 else None
         c["discount_pct"] = real_disc_pct if real_disc_pct > 0 else None
         c["discount_zh"] = ""
+        c["est_net_profit"] = None
+        c["est_net_margin_pct"] = None
         c["original_price"] = f"他站最低({cheapest_other['store']}) ${int(other_min):,}"
         c["action_tag"] = "➖ 與他站同價"
         return c
 
-    # 3. 實測確認真的比他站最低價便宜！改用「真實他站最低價」重算價差與折數
+    # 3. 實測確認真的比他站最低價便宜！改用「真實他站最低價」重算價差、折數與 2026 真實淨利
     c["verification_status"] = "verified_cheaper"
     c["ref_price"] = other_min
     c["market_median_price"] = round(other_median, 0)
@@ -301,6 +368,7 @@ def verify_single_deal(item: dict[str, Any]) -> dict[str, Any]:
     zhe = round((100.0 - real_disc_pct) / 10.0, 1)
     c["discount_zh"] = f"比市價省 {real_disc_pct:.0f}%" if real_disc_pct < 25 else f"{zhe:g} 折"
     c["original_price"] = f"他站最低({cheapest_other['store']}) ${int(other_min):,}"
+    _recalc_real_arbitrage_profit(c, buy=buy, sell_ref=other_min)
     if c.get("est_net_profit") is None:
         c["action_tag"] = "✅ 跨網實測最低" if real_disc_pct >= 10 or real_spread >= 500 else "✅ 實測略便宜"
     return c

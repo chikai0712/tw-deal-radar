@@ -42,12 +42,14 @@ EDITOR_SYSTEM_PROMPT = """你是台灣人氣「省錢懶人包」的主編。請
    - badge_type："points"（點數／免費／騎乘金）| "percent"（折數／買一送一／第二件）| "price"（金額）
    - expiry：效期（如 "至 12/22"、"12/16-12/22"、"限時今日"，原文沒寫一律填 "效期未標示"）
    - conditions：關鍵使用條件、排除門市、限量名額或一句話推薦（18~55 字）
-   - url：保留最直接可用的連結（必須來自輸入資料，絕不編造）
+   - source_idx：務必填寫該情報在輸入陣列中的整數 `idx`（用以 100% 精準回填真實原始連結，嚴禁自行改寫或猜測官網首頁）
+   - promo_code：若有優惠碼／折扣碼／兌換碼（例如 `50550`、`一起金GO盃`、`吉野家請你吃`），單獨抽出填在這裡；無則填 ""
+   - url：必須原封不動複製該筆輸入資料的 `url`，絕不編造或自行改成首頁網址
    - score：划算程度 1~100 整數
 
 請只輸出純 JSON 物件（不要任何 markdown 圍欄、不要任何前言或後記），結構：
 {
-  "editor_note": "今天最值得搶的亮點一句話總結（25~45 字）",
+  "editor_note": "今天最值得搶的亮點一句話總結（25~45 字，只能提實際收錄的優惠，不得誇大灌水原價）",
   "items": [ { ... } ]
 }"""
 
@@ -55,9 +57,24 @@ EDITOR_SYSTEM_PROMPT = """你是台灣人氣「省錢懶人包」的主編。請
 def find_desktop_cli(name: str) -> Optional[str]:
     """尋找本機桌面 AI CLI（含 Homebrew 與 NVM 路徑，確保 launchd/非互動 shell 也能找到）。"""
     found = shutil.which(name)
-    if found:
+    if found and (os.name != "nt" or found.lower().endswith(".exe")):
         return found
     home = Path.home()
+    if os.name == "nt":
+        # Windows：優先原生 .exe（Claude Code 原生安裝器放在 %USERPROFILE%\.local\bin），
+        # 再找 npm 全域安裝的 .cmd；.exe 不經 cmd.exe 轉譯，參數（空字串、JSON）最不容易被吃掉
+        appdata = os.environ.get("APPDATA", str(home / "AppData" / "Roaming"))
+        localapp = os.environ.get("LOCALAPPDATA", str(home / "AppData" / "Local"))
+        win_candidates = [
+            str(home / ".local" / "bin" / f"{name}.exe"),
+            str(Path(localapp) / "Programs" / name / f"{name}.exe"),
+            str(Path(appdata) / "npm" / f"{name}.cmd"),
+            str(Path(appdata) / "npm" / f"{name}.exe"),
+        ]
+        for path in win_candidates:
+            if os.path.isfile(path):
+                return path
+        return shutil.which(name)
     candidates = [
         f"/opt/homebrew/bin/{name}",
         f"/usr/local/bin/{name}",
@@ -111,7 +128,7 @@ def _extract_json_obj(text: str) -> dict[str, Any]:
 def _call_claude_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str, Any]:
     env = os.environ.copy()
     cli_dir = str(Path(cli_path).parent)
-    env["PATH"] = f"{cli_dir}:/opt/homebrew/bin:/usr/local/bin:{env.get('PATH', '')}"
+    env["PATH"] = os.pathsep.join([cli_dir, "/opt/homebrew/bin", "/usr/local/bin", env.get("PATH", "")])
     model = os.getenv("CLAUDE_CLI_MODEL", "haiku").strip()
     cmd = [
         cli_path,
@@ -132,6 +149,8 @@ def _call_claude_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str
         input=prompt,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=timeout,
         env=env,
     )
@@ -143,7 +162,7 @@ def _call_claude_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str
 def _call_codex_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str, Any]:
     env = os.environ.copy()
     cli_dir = str(Path(cli_path).parent)
-    env["PATH"] = f"{cli_dir}:/opt/homebrew/bin:/usr/local/bin:{env.get('PATH', '')}"
+    env["PATH"] = os.pathsep.join([cli_dir, "/opt/homebrew/bin", "/usr/local/bin", env.get("PATH", "")])
     with tempfile.NamedTemporaryFile(suffix=".txt", delete=False) as tf:
         out_path = tf.name
     try:
@@ -152,6 +171,8 @@ def _call_codex_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str,
             input=prompt,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             env=env,
         )
@@ -221,6 +242,7 @@ def _normalize_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         except (TypeError, ValueError):
             score = 70
         cleaned.append({
+            "source_idx": it.get("source_idx"),
             "merchant": str(it.get("merchant") or it.get("source_platform") or "精選情報").strip()[:28],
             "source_platform": str(it.get("source_platform") or "多平台情報").strip()[:30],
             "category": cat,
@@ -230,6 +252,7 @@ def _normalize_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "badge_type": badge,
             "expiry": str(it.get("expiry") or "效期未標示").strip()[:28] or "效期未標示",
             "conditions": str(it.get("conditions") or "").strip()[:140],
+            "promo_code": str(it.get("promo_code") or "").strip()[:24],
             "url": str(it.get("url") or "").strip(),
             "score": max(1, min(100, score)),
         })
@@ -361,20 +384,53 @@ def _discount_zh(discount_pct: Optional[float]) -> str:
     return f"{zhe:g} 折"
 
 
+_PROMO_CODE_RE = re.compile(
+    r"(?:(?:輸入\s*)?(?:優惠碼|折扣碼|兌換碼|序號|代碼))\s*[:：為「『【(（\s]*([A-Za-z0-9\u4e00-\u9fff]{3,16})"
+)
+_PROMO_STOPWORDS = {"折扣", "優惠", "優惠碼", "折扣碼", "兌換碼", "序號", "代碼", "即可", "活動", "使用", "限定", "會員", "免費", "折價", "專區"}
+
+
+def extract_promo_code(text: str) -> str:
+    """從標題／內文精準抽取優惠碼／代碼（如 50550、一起金GO盃、吉野家請你吃）。"""
+    for m in _PROMO_CODE_RE.finditer(text or ""):
+        code = m.group(1).strip("）」』】.,;!? ")
+        if len(code) < 3 or code in _PROMO_STOPWORDS:
+            continue
+        if any(code.startswith(sw) for sw in ("即可", "享", "領取", "消費", "滿")):
+            continue
+        return code
+    return ""
+
+
 def enrich_profit_metrics(
     items: list[dict[str, Any]],
     raw_items: list[dict[str, Any]],
+    trimmed_items: Optional[list[dict[str, Any]]] = None,
     min_arbitrage_cards: int = 5,
 ) -> list[dict[str, Any]]:
-    """將精確的價差、折數與 2026 費率精算淨利補齊到每一筆懶人包項目，並確保高淨利套利 SKU 必被收錄。"""
+    """
+    1. 強制 URL 落地校驗（URL Grounding Gate）：徹底防堵 AI 幻覺網址與錯拼（如 ppt.cc）。
+    2. 自動抽取優惠碼（promo_code）供前端一鍵複製。
+    3. 補齊精確價差、折數與 2026 費率精算淨利，並確保高淨利套利 SKU 必被收錄。
+    """
+    by_idx: dict[int, dict[str, Any]] = {}
+    for i, r in enumerate(trimmed_items or raw_items, 1):
+        by_idx[i] = r
+
+    valid_urls: set[str] = set()
     by_url: dict[str, dict[str, Any]] = {}
     by_title: list[tuple[str, dict[str, Any]]] = []
     radar_pool: list[dict[str, Any]] = []
 
     for r in raw_items:
         u = (r.get("url") or "").strip()
+        au = (r.get("article_url") or "").strip()
         if u:
+            valid_urls.add(u)
             by_url[u] = r
+        if au:
+            valid_urls.add(au)
+            by_url.setdefault(au, r)
         nt = re.sub(r"\W+", "", (r.get("title") or "")).lower()
         if nt:
             by_title.append((nt, r))
@@ -382,18 +438,57 @@ def enrich_profit_metrics(
             radar_pool.append(r)
 
     def _find_raw(it: dict[str, Any]) -> Optional[dict[str, Any]]:
+        # 1) 優先用 source_idx 精準對應
+        sidx = it.get("source_idx")
+        try:
+            if sidx is not None and int(sidx) in by_idx:
+                return by_idx[int(sidx)]
+        except (TypeError, ValueError):
+            pass
+        # 2) 用真實 URL 對應
         u = (it.get("url") or "").strip()
         if u and u in by_url:
             return by_url[u]
+        # 3) 用標題關鍵字重疊對應
         nt = re.sub(r"\W+", "", (it.get("title") or "")).lower()
-        if len(nt) >= 6:
+        if len(nt) >= 4:
+            best_r = None
+            best_overlap = 0
             for r_nt, r in by_title:
-                if nt[:10] in r_nt or r_nt[:10] in nt:
+                if nt[:8] in r_nt or r_nt[:8] in nt:
                     return r
+                # 計算 2-gram 重疊度找最相近原文
+                t_bi = {nt[j:j + 2] for j in range(len(nt) - 1)}
+                r_bi = {r_nt[j:j + 2] for j in range(len(r_nt) - 1)}
+                ov = len(t_bi & r_bi)
+                if ov > best_overlap and ov >= 3:
+                    best_overlap = ov
+                    best_r = r
+            if best_r is not None:
+                return best_r
         return None
 
     def _fill_one(it: dict[str, Any], raw: Optional[dict[str, Any]]) -> dict[str, Any]:
         c = dict(it)
+        c.pop("source_idx", None)
+
+        # URL Grounding Gate：絕不接受不在 raw_items 白名單內的 AI 編造／拼錯網址
+        ai_url = (c.get("url") or "").strip()
+        if ai_url not in valid_urls:
+            if raw and (raw.get("url") or raw.get("article_url")):
+                c["url"] = (raw.get("url") or raw.get("article_url") or "").strip()
+            else:
+                # 修正常見拼錯（ppt.cc -> ptt.cc）
+                c["url"] = ai_url.replace("://www.ppt.cc/", "://www.ptt.cc/").replace("://ppt.cc/", "://www.ptt.cc/")
+        if raw and raw.get("article_url") and not c.get("url"):
+            c["url"] = raw["article_url"]
+
+        # 補齊優惠碼
+        if not c.get("promo_code"):
+            c["promo_code"] = extract_promo_code(
+                f"{c.get('title', '')} {c.get('conditions', '')} {(raw or {}).get('raw_text', '')[:250]}"
+            )
+
         buy = (raw or {}).get("buy_price") or _extract_price_num(c.get("price_highlight", ""))
         ref = (raw or {}).get("ref_price") or _extract_price_num(c.get("original_price", ""))
         if buy is not None and ref is not None and ref <= buy:
@@ -407,8 +502,19 @@ def enrich_profit_metrics(
 
         net_profit = (raw or {}).get("est_net_profit")
         net_margin = (raw or {}).get("est_net_margin_pct")
+        if net_profit is not None and float(net_profit) <= 0:
+            net_profit = None
+            net_margin = None
         best_ch = (raw or {}).get("best_channel") or ""
         action_tag = (raw or {}).get("action_tag") or ""
+
+        if raw and raw.get("verification_status"):
+            c["verification_status"] = raw["verification_status"]
+        if raw and raw.get("market_comparisons"):
+            c["market_comparisons"] = raw["market_comparisons"]
+        if raw and raw.get("feebee_search_url"):
+            c["feebee_search_url"] = raw["feebee_search_url"]
+            c["shopee_search_url"] = raw.get("shopee_search_url", "")
 
         if not action_tag:
             low = f"{c.get('title', '')} {c.get('price_highlight', '')}".lower()
@@ -436,6 +542,13 @@ def enrich_profit_metrics(
         c["est_net_margin_pct"] = round(float(net_margin), 1) if net_margin is not None else None
         c["best_channel"] = best_ch
         c["action_tag"] = action_tag
+        # 若前置比價已判定為 unverified 且非精算套利 SKU，絕不允許 AI 帶回未核實的灌水原價／現省金額
+        if c.get("verification_status") == "unverified" and c.get("est_net_profit") is None:
+            c["ref_price"] = None
+            c["spread_amount"] = None
+            c["discount_pct"] = None
+            c["discount_zh"] = ""
+            c["original_price"] = ""
         return c
 
     enriched = [_fill_one(it, _find_raw(it)) for it in items]
@@ -516,7 +629,7 @@ def edit_deals_with_ai(
             "engine": "claude-cli",
             "model": "Claude Desktop CLI",
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items, trimmed_items=trimmed),
         }
 
     if prov == "codex-cli":
@@ -528,7 +641,7 @@ def edit_deals_with_ai(
             "engine": "codex-cli",
             "model": "Codex Desktop CLI",
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items, trimmed_items=trimmed),
         }
 
     if prov == "gemini":
@@ -541,7 +654,7 @@ def edit_deals_with_ai(
             "engine": "gemini",
             "model": model,
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items, trimmed_items=trimmed),
         }
 
     if prov == "openai":
@@ -554,10 +667,10 @@ def edit_deals_with_ai(
             "engine": "openai",
             "model": model,
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items, trimmed_items=trimmed),
         }
 
     print("  [AI] 使用規則引擎整理多平台情報。")
     res_r = analyze_with_rules(trimmed, target_pick)
-    res_r["items"] = enrich_profit_metrics(res_r["items"], raw_items)
+    res_r["items"] = enrich_profit_metrics(res_r["items"], raw_items, trimmed_items=trimmed)
     return res_r

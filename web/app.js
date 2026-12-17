@@ -169,6 +169,46 @@ function solveMinSellPrice(purchasePrice, targetMargin, channel, tier, bundleQty
   return ans;
 }
 
+const MSRP_SUSPECT_RATIO = 3.0;
+const CHEAPER_ELSEWHERE_RATIO = 0.97;
+const WATCH_TRACKS = ["WATCHLIST", "CHEAPER_ELSEWHERE"];
+
+function itemOutUrl(item) {
+  return item.affiliate_url || item.source_url || item.coupang_url || "";
+}
+
+function itemOutLabel(item) {
+  return item.source_label || "原連結";
+}
+
+function historyText(item) {
+  const n = (item.history_30d || []).length;
+  const parts = [];
+  if (item.all_time_low_price) parts.push(`歷史低 $${Math.round(item.all_time_low_price)}`);
+  if (item.median_30d_price) parts.push(`30日中位 $${Math.round(item.median_30d_price)}`);
+  parts.push(n >= 2 ? `${n} 天紀錄` : "價格紀錄累積中");
+  return parts.join("｜");
+}
+
+// 點擊統計：送到 Cloudflare Pages Function /api/click（沒部署也不影響連結本身）
+function trackClick(kind, id, url) {
+  try {
+    const body = JSON.stringify({ kind, id, url, page: location.pathname, ts: Date.now() });
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/click", new Blob([body], { type: "application/json" }));
+  } catch {
+    /* 忽略 */
+  }
+}
+
+document.addEventListener(
+  "click",
+  (e) => {
+    const a = e.target.closest && e.target.closest("a[data-track]");
+    if (a) trackClick(a.dataset.track, a.dataset.trackId || "", a.href);
+  },
+  true
+);
+
 function classifyItem(item, isPromoDay) {
   const buy = Number(item.wow_price ?? item.normal_price ?? item.effective_buy_price ?? 0);
   const bench = Number(item.benchmark_price || 0);
@@ -208,7 +248,9 @@ function classifyItem(item, isPromoDay) {
   const maxBuyMs = solveMaxBuyPrice(effSell, 0.2, "myship_711", item.package_size_tier, false);
 
   const normalPrice = Number(item.normal_price || buy);
-  const wowDisc = normalPrice > buy ? (normalPrice - buy) / normalPrice : 0;
+  // 原價超過進價 3 倍視為灌水，不採計折扣動能（與 Python profit_engine.MSRP_SUSPECT_RATIO 一致）
+  const msrpSuspect = buy > 0 && normalPrice > buy * MSRP_SUSPECT_RATIO;
+  const wowDisc = !msrpSuspect && normalPrice > buy ? (normalPrice - buy) / normalPrice : 0;
   const median = Number(item.median_30d_price || 0);
   const dropMed = median > buy ? (median - buy) / median : 0;
 
@@ -257,10 +299,22 @@ function classifyItem(item, isPromoDay) {
     reason = "實貨利潤偏薄但具高熱度／折扣動能，適合零庫存分潤導購！";
   }
 
+  const cheaperElsewhere = compLow > 0 && compLow < buy * CHEAPER_ELSEWHERE_RATIO;
+  if (cheaperElsewhere && track !== "EXCLUDE_FIRST_ORDER") {
+    const ch = String(item.competing_low_channel || "他網").split(" (")[0];
+    track = "CHEAPER_ELSEWHERE";
+    badge = "⚪ 他網更便宜";
+    badgeClass = "badge-gray";
+    score = Math.min(score, 30) * 0.5;
+    reason = `${ch} NT$${Math.round(compLow)} 比進價便宜 NT$${Math.round(buy - compLow)}，請改推／改從 ${ch} 進貨`;
+  }
+
   return {
     item,
     buy,
     effSell,
+    msrpSuspect,
+    cheaperElsewhere,
     sp,
     ms,
     b3,
@@ -297,7 +351,7 @@ function renderOverview() {
     ["TRACK_A_SHOPEE", "TRACK_A_MYSHIP", "TRACK_B_BUNDLE"].includes(x.track)
   ).length;
   const cCount = evaluated.filter((x) => x.track === "TRACK_C_AFFILIATE").length;
-  const wCount = evaluated.filter((x) => x.track === "WATCHLIST").length;
+  const wCount = evaluated.filter((x) => WATCH_TRACKS.includes(x.track)).length;
 
   document.getElementById("kpiTotal").textContent = `${evaluated.length} 款`;
   document.getElementById("kpiTrackAB").textContent = `${abCount} 款`;
@@ -310,7 +364,7 @@ function renderOverview() {
     if (cat !== "all" && x.item.category !== cat) return false;
     if (trk === "AB" && !["TRACK_A_SHOPEE", "TRACK_A_MYSHIP", "TRACK_B_BUNDLE"].includes(x.track)) return false;
     if (trk === "C" && x.track !== "TRACK_C_AFFILIATE") return false;
-    if (trk === "WATCHLIST" && x.track !== "WATCHLIST") return false;
+    if (trk === "WATCHLIST" && !WATCH_TRACKS.includes(x.track)) return false;
     if (ver === "verified" && !x.item.verified) return false;
     if (ver === "unverified" && x.item.verified) return false;
     return true;
@@ -327,16 +381,22 @@ function renderOverview() {
       const b3Txt = x.b3
         ? `<span class="${x.b3.netProfit >= 0 ? "pos" : "neg"}">NT$${Math.round(x.b3.netProfit)}</span><span class="sub-text">${(x.b3.netMargin * 100).toFixed(1)}% (售$${x.b3.sell})</span>`
         : `<span class="sub-text">—</span>`;
-      const linkHtml = x.item.coupang_url
-        ? `<a class="link-btn" href="${escapeHtml(x.item.coupang_url)}" target="_blank" rel="noopener">原連結↗</a>`
+      const outUrl = itemOutUrl(x.item);
+      const isAff = Boolean(x.item.affiliate_url);
+      const linkHtml = outUrl
+        ? `<a class="link-btn" href="${escapeHtml(outUrl)}" target="_blank" rel="${isAff ? "sponsored noopener" : "noopener"}" data-track="sku" data-track-id="${escapeHtml(x.item.sku_id)}">${escapeHtml(itemOutLabel(x.item))}${isAff ? "・分潤" : ""}↗</a>`
         : "";
+      const flagHtml =
+        (x.msrpSuspect ? `<span class="badge badge-amber" title="原價超過進價 3 倍，折扣不列入評分">⚠️ 原價疑灌水</span>` : "") +
+        (x.cheaperElsewhere ? `<span class="badge badge-gray">💸 他網更便宜</span>` : "");
       return `
         <tr>
           <td><strong>${x.score.toFixed(1)}</strong></td>
           <td><span class="badge ${x.badgeClass}">${x.badge}</span><span class="sub-text">${escapeHtml(x.reason)}</span></td>
           <td>
-            <strong>${escapeHtml(x.item.brand)} ${escapeHtml(x.item.name)}</strong> ${verBadge}
+            <strong>${escapeHtml(x.item.brand)} ${escapeHtml(x.item.name)}</strong> ${verBadge} ${flagHtml}
             <span class="sub-text">${escapeHtml(x.item.sku_id)}｜${escapeHtml(x.item.spec_normalized || "")}</span>
+            <span class="sub-text">📈 ${escapeHtml(historyText(x.item))}</span>
           </td>
           <td>NT$${Math.round(x.buy)}</td>
           <td>NT$${Math.round(x.effSell)}</td>
@@ -721,6 +781,8 @@ let digestCatFilter = "all";
 let digestSrcFilter = "all";
 let digestSortMode = "default";
 let digestOnlyProfitable = false;
+let digestOnlyNew = false;
+let digestSearchQuery = "";
 
 function escHtml(str) {
   return String(str ?? "")
@@ -819,12 +881,26 @@ function renderCardProfitBox(it) {
 }
 
 function renderDigestCardHtml(it) {
-  const link = it.url
-    ? `<a class="d-link" href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a>`
+  const outUrl = it.affiliate_url || it.url;
+  const link = outUrl
+    ? `<a class="d-link" href="${escHtml(outUrl)}" target="_blank" rel="${it.affiliate_url ? "sponsored noopener" : "noopener noreferrer"}" data-track="digest" data-track-id="${escHtml(it.title || "")}">立即查看${it.link_label ? `（${escHtml(it.link_label)}）` : ""} ↗</a>`
     : `<span class="d-link muted">現場活動・無網址</span>`;
+  const verifyLinks = [];
+  if (it.shopee_search_url) {
+    verifyLinks.push(`<a class="d-sub-link" href="${escHtml(it.shopee_search_url)}" target="_blank" rel="noopener noreferrer">🔍 蝦皮 ↗</a>`);
+  }
+  if (it.feebee_search_url) {
+    verifyLinks.push(`<a class="d-sub-link" href="${escHtml(it.feebee_search_url)}" target="_blank" rel="noopener noreferrer">🔍 飛比 ↗</a>`);
+  }
+  const promoCode = (it.promo_code || "").trim();
+  const promoBtn = promoCode
+    ? `<button type="button" class="d-promo-btn" data-code="${escHtml(promoCode)}">📋 複製代碼：${escHtml(promoCode)}</button>`
+    : "";
+  const newBadge = it.is_new_today ? `<span class="d-new-badge">🆕 新上榜</span>` : "";
   return `
     <article class="d-card ${(it.est_net_profit || 0) >= 60 ? "d-card-arb" : ""}">
       <div class="d-card-meta">
+        ${newBadge}
         ${it.action_tag ? `<span class="d-act-tag">${escHtml(it.action_tag)}</span>` : ""}
         <span class="d-merchant">${escHtml(it.merchant || "精選情報")}</span>
         <span class="d-expiry">${escHtml(it.expiry || "效期未標示")}</span>
@@ -832,8 +908,9 @@ function renderDigestCardHtml(it) {
       </div>
       <h4 class="d-title">${escHtml(it.title || "")}</h4>
       ${renderCardProfitBox(it)}
+      ${promoBtn}
       ${it.conditions ? `<p class="d-cond">${escHtml(it.conditions)}</p>` : ""}
-      <div class="d-foot">${link}</div>
+      <div class="d-foot">${link}<div class="d-foot-right">${verifyLinks.join("")}</div></div>
     </article>`;
 }
 
@@ -880,7 +957,7 @@ function renderDigestView(dg) {
               ? `${isArb ? "進貨" : "特價"} ${fmtNtd(it.buy_price)} → ${isArb ? "市價" : "原價"} ${fmtNtd(it.ref_price)}`
               : escHtml(it.price_highlight || "");
           return `
-            <a class="dspot-card ${isArb ? "arb" : "deal"}" href="${escHtml(it.url || "#")}" target="_blank" rel="noopener noreferrer">
+            <a class="dspot-card ${isArb ? "arb" : "deal"}" href="${escHtml(it.affiliate_url || it.url || "#")}" target="_blank" rel="${it.affiliate_url ? "sponsored noopener" : "noopener noreferrer"}" data-track="spotlight" data-track-id="${escHtml(it.title || "")}">
               <div class="dspot-badge">${headline}</div>
               <div class="dspot-title">${escHtml(it.merchant)}｜${escHtml(it.title)}</div>
               <div class="dspot-sub">${sub}</div>
@@ -967,7 +1044,12 @@ function renderDigestView(dg) {
   const passesFilters = (it) => {
     if (digestCatFilter !== "all" && (it.category || "flash_sale") !== digestCatFilter) return false;
     if (digestSrcFilter !== "all" && it.source_platform !== digestSrcFilter) return false;
-    if (digestOnlyProfitable && !((it.est_net_profit || 0) >= 60 || (it.spread_amount || 0) >= 200)) return false;
+    if (digestOnlyProfitable && !((it.est_net_profit || 0) >= 60 || (it.spread_amount || 0) >= 150)) return false;
+    if (digestOnlyNew && !it.is_new_today) return false;
+    if (digestSearchQuery) {
+      const hay = `${it.merchant || ""} ${it.title || ""} ${it.conditions || ""} ${it.promo_code || ""} ${it.source_platform || ""}`.toLowerCase();
+      if (!hay.includes(digestSearchQuery)) return false;
+    }
     return true;
   };
 
@@ -1011,11 +1093,27 @@ function renderDigestView(dg) {
           <h3>${meta.emoji} ${meta.title}</h3>
           <span class="d-sec-cnt">${list.length} 則</span>
         </div>
-        <div class="d-card-grid">${list.map(renderDigestCardHtml).join("")}</div>
+        <div class="d-card-grid">${list.map((it, i) => foldWrap(renderDigestCardHtml(it), i, meta.id)).join("")}</div>
+        ${foldButton(list.length, meta.id)}
       </section>`);
   }
   secWrap.innerHTML =
     blocks.join("") || `<div class="d-empty">目前篩選條件下無符合的情報項目。</div>`;
+}
+
+// 手機版每個分類先顯示前 FOLD_LIMIT 則，其餘按「看更多」展開，避免首頁長達上萬像素
+const FOLD_LIMIT = 4;
+const digestExpanded = new Set();
+function isNarrow() {
+  return window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
+}
+function foldWrap(html, idx, secId) {
+  if (!isNarrow() || idx < FOLD_LIMIT || digestExpanded.has(secId) || digestSearchQuery) return html;
+  return html.replace('<article class="d-card', '<article hidden class="d-card');
+}
+function foldButton(total, secId) {
+  if (!isNarrow() || total <= FOLD_LIMIT || digestExpanded.has(secId) || digestSearchQuery) return "";
+  return `<button type="button" class="d-more-btn" data-sec="${escHtml(secId)}">看更多 ${total - FOLD_LIMIT} 則 ▾</button>`;
 }
 
 async function loadDigestUrl(url) {
@@ -1071,6 +1169,31 @@ async function initDigestTab() {
   document.getElementById("digestOnlyProfitable")?.addEventListener("change", (e) => {
     digestOnlyProfitable = Boolean(e.target.checked);
     if (currentDigest) renderDigestView(currentDigest);
+  });
+  document.getElementById("digestOnlyNew")?.addEventListener("change", (e) => {
+    digestOnlyNew = Boolean(e.target.checked);
+    if (currentDigest) renderDigestView(currentDigest);
+  });
+  document.getElementById("digestSearchInput")?.addEventListener("input", (e) => {
+    digestSearchQuery = (e.target.value || "").trim().toLowerCase();
+    if (currentDigest) renderDigestView(currentDigest);
+  });
+  document.getElementById("digestSections")?.addEventListener("click", (e) => {
+    const more = e.target.closest(".d-more-btn");
+    if (more) {
+      digestExpanded.add(more.dataset.sec);
+      if (currentDigest) renderDigestView(currentDigest);
+      return;
+    }
+    const btn = e.target.closest(".d-promo-btn");
+    if (!btn) return;
+    const code = btn.dataset.code || "";
+    navigator.clipboard?.writeText(code);
+    const old = btn.textContent;
+    btn.textContent = `✅ 已複製：${code}`;
+    setTimeout(() => {
+      btn.textContent = old;
+    }, 1400);
   });
 }
 

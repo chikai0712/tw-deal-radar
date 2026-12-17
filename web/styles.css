@@ -882,3 +882,81 @@ tr:hover td {
 .d-verify-shield li {
   margin: 3px 0;
 }
+.d-search-input {
+  min-width: 210px;
+  flex: 1 1 210px;
+  background: #fbf6ec !important;
+  color: #2b241d !important;
+  border: 1.2px solid #d6c8b4 !important;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+}
+.d-only-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0369a1;
+  cursor: pointer;
+}
+.d-new-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.d-promo-btn {
+  align-self: flex-start;
+  margin: 2px 0 8px;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1.2px dashed #ea580c;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.d-promo-btn:hover { background: #ffedd5; }
+.d-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.d-foot-right {
+  display: flex;
+  gap: 6px;
+}
+.d-sub-link {
+  color: #5a5046;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: #f3ece0;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.d-sub-link:hover { background: #e8dcc8; }
+
+/* 手機版懶人包摺疊 */
+.d-more-btn {
+  display: block;
+  width: 100%;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px dashed #c9b9a3;
+  border-radius: 10px;
+  background: #fffaf1;
+  color: #5a4632;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.d-card[hidden] { display: none !important; }

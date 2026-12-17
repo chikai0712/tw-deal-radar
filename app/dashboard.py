@@ -84,7 +84,7 @@ with tab1:
         if x["decision"].track in ("TRACK_A_SHOPEE", "TRACK_A_MYSHIP", "TRACK_B_BUNDLE")
     ]
     track_c = [x for x in evaluated if x["decision"].track == "TRACK_C_AFFILIATE"]
-    watchlist = [x for x in evaluated if x["decision"].track == "WATCHLIST"]
+    watchlist = [x for x in evaluated if x["decision"].track in ("WATCHLIST", "CHEAPER_ELSEWHERE")]
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("追蹤 SKU 總數", f"{len(evaluated)} 款")

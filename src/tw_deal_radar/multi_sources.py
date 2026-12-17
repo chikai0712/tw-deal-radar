@@ -305,7 +305,7 @@ def fetch_radar_sku_deals(db: DealRadarDB, max_items: int = 15) -> list[dict[str
     out: list[dict[str, Any]] = []
     for item in evaluated:
         dec = item["decision"]
-        if dec.track == "WATCHLIST":
+        if dec.track in ("WATCHLIST", "CHEAPER_ELSEWHERE"):
             continue
         prod = item["product"]
         bench = item["benchmark"]
@@ -429,6 +429,10 @@ def collect_multi_platform_deals(
         run_src("PTT 速食板", lambda: fetch_ptt_board("fastfood", pages=2, fetch_body_top_n=6, min_push=0))
     if want("ptt_cvs"):
         run_src("PTT 超商板", lambda: fetch_ptt_board("CVS", pages=2, fetch_body_top_n=6, min_push=0))
+    if want("ptt_creditcard"):
+        run_src("PTT 信用卡板", lambda: fetch_ptt_board("creditcard", pages=2, fetch_body_top_n=8, min_push=5))
+    if want("ptt_hypermall"):
+        run_src("PTT 量販好市多", lambda: fetch_ptt_board("hypermall", pages=2, fetch_body_top_n=8, min_push=3))
     if want("pchome_onsale"):
         run_src("PChome 限時瘋搶", lambda: fetch_pchome_onsale(max_items=35))
     if want("etmall"):
