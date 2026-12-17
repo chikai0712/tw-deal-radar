@@ -186,6 +186,9 @@ def fetch_pchome_onsale(max_items: int = 35) -> list[dict[str, Any]]:
                 ),
                 "price_text": f"${int(onsale):,}",
                 "orig_price_text": f"原價 ${int(origin):,}" if origin and origin > onsale else "",
+                "buy_price": float(onsale),
+                "ref_price": float(origin) if origin and origin > onsale else None,
+                "spread_amount": float(origin - onsale) if origin and origin > onsale else None,
                 "discount_pct": disc,
                 "expiry": expiry,
                 "url": p.get("url") or f"https://24h.pchome.com.tw/prod/{pid}",
@@ -239,6 +242,9 @@ def fetch_etmall_deals(keywords: Optional[list[str]] = None, max_items: int = 20
                 "raw_text": f"ETMall 東森購物（{kw}）：{p.get('title', '')}，現價 ${int(final_p):,}（市價 ${int(mkt_p):,}，省 {disc}%）",
                 "price_text": f"${int(final_p):,}",
                 "orig_price_text": f"原價 ${int(mkt_p):,}",
+                "buy_price": float(final_p),
+                "ref_price": float(mkt_p),
+                "spread_amount": float(mkt_p - final_p),
                 "discount_pct": disc,
                 "expiry": "即時下殺",
                 "url": link,
@@ -294,7 +300,7 @@ def fetch_google_news_deals(queries: Optional[list[str]] = None, max_items: int 
 
 
 def fetch_radar_sku_deals(db: DealRadarDB, max_items: int = 15) -> list[dict[str, Any]]:
-    """從 TW-DealRadar 自有 SKU 資料庫提取高分套利與 Track C 精選商品。"""
+    """從 TW-DealRadar 自有 SKU 資料庫提取高分套利與 Track C 精選商品（含 2026 費率精算淨利）。"""
     evaluated = db.evaluate_all_skus(is_promo_day=False)
     out: list[dict[str, Any]] = []
     for item in evaluated:
@@ -303,22 +309,56 @@ def fetch_radar_sku_deals(db: DealRadarDB, max_items: int = 15) -> list[dict[str
             continue
         prod = item["product"]
         bench = item["benchmark"]
-        buy = item["effective_buy_price"]
-        ref_p = bench.get("benchmark_price") or 0
-        disc = round((1 - buy / ref_p) * 100, 1) if ref_p and ref_p > buy else None
+        buy = float(item["effective_buy_price"])
+        ref_p = float(bench.get("benchmark_price") or 0)
+        comp_low = bench.get("competing_low_price")
+        eff_sell = min(ref_p, float(comp_low)) if (ref_p and comp_low and float(comp_low) > 0) else ref_p
+        disc = round((1 - buy / eff_sell) * 100, 1) if eff_sell and eff_sell > buy else None
+        spread = round(eff_sell - buy, 1) if eff_sell and eff_sell > buy else None
+
+        # 取最佳套利通路的精算淨利與淨利率
+        if dec.track == "TRACK_A_SHOPEE":
+            net_profit = round(dec.shopee_plan1.net_profit, 0)
+            net_margin = round(dec.shopee_plan1.net_margin * 100, 1)
+            best_ch = "蝦皮方案一"
+            action_tag = "🟢 實貨可套利"
+        elif dec.track == "TRACK_A_MYSHIP":
+            net_profit = round(dec.myship_711.net_profit, 0)
+            net_margin = round(dec.myship_711.net_margin * 100, 1)
+            best_ch = "7-11 賣貨便"
+            action_tag = "🟢 賣貨便可套利"
+        elif dec.track == "TRACK_B_BUNDLE" and getattr(dec, "bundle_3x_shopee", None):
+            net_profit = round(dec.bundle_3x_shopee.net_profit, 0)
+            net_margin = round(dec.bundle_3x_shopee.net_margin * 100, 1)
+            best_ch = "3件組套利"
+            action_tag = "🟡 組合包套利"
+        else:
+            net_profit = round(max(dec.myship_711.net_profit, dec.shopee_plan1.net_profit), 0)
+            net_margin = round(max(dec.myship_711.net_margin, dec.shopee_plan1.net_margin) * 100, 1)
+            best_ch = "零庫存分潤"
+            action_tag = "🔵 分潤導購"
+
         out.append({
             "source_platform": "酷澎套利雷達（SKU庫）",
             "merchant": "酷澎 Coupang",
             "title": f"{prod['brand']} {prod['name']}",
             "raw_text": (
-                f"TW-DealRadar {dec.badge}（評分 {dec.score:.0f}）：{prod['brand']} {prod['name']}，"
-                f"進貨/WOW價 ${int(buy):,}，蝦皮參考售 ${int(ref_p):,}。"
-                f"賣貨便預估淨利 ${int(dec.myship_711.net_profit)}（{dec.myship_711.net_margin*100:.0f}%）。"
+                f"TW-DealRadar {action_tag}（評分 {dec.score:.0f}）：{prod['brand']} {prod['name']}，"
+                f"進貨/WOW價 ${int(buy):,} → 市場參考售 ${int(eff_sell):,}（價差 ${int(spread or 0):,}）。"
+                f"最佳通路 {best_ch} 預估淨利 +${int(net_profit):,}（淨利率 {net_margin:.1f}%）。"
                 f"{bench.get('notes', '')}"
             ),
             "price_text": f"${int(buy):,}",
-            "orig_price_text": f"市價 ${int(ref_p):,}" if ref_p > buy else "",
+            "orig_price_text": f"市價 ${int(eff_sell):,}" if eff_sell > buy else "",
+            "buy_price": buy,
+            "ref_price": eff_sell if eff_sell > 0 else None,
+            "spread_amount": spread,
             "discount_pct": disc,
+            "est_net_profit": net_profit,
+            "est_net_margin_pct": net_margin,
+            "best_channel": best_ch,
+            "track": dec.track,
+            "action_tag": action_tag,
             "expiry": "即時監控",
             "url": prod.get("coupang_url") or "",
             "popularity": int(dec.score),

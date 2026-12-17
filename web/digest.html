@@ -8,7 +8,7 @@
     :root {
       --bg:#f8f3ea; --paper:#fffdf8; --ink:#2b241d; --muted:#766a5e;
       --line:#e4dacb; --accent:#c94732; --accent-soft:#fdebe7;
-      --gold:#f7d469; --gold-ink:#5a3e00;
+      --gold:#f7d469; --gold-ink:#5a3e00; --arb:#0f7a4b; --arb-bg:#e8f8f0;
     }
     * { box-sizing:border-box; }
     body {
@@ -16,7 +16,7 @@
       font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
       line-height:1.55;
     }
-    .wrap { max-width:560px; margin:0 auto; padding:16px 14px 48px; }
+    .wrap { max-width:580px; margin:0 auto; padding:16px 14px 48px; }
     .masthead {
       background:var(--paper); border:1.5px solid var(--ink); border-radius:16px;
       padding:16px; box-shadow:3px 3px 0 rgba(43,36,29,.12);
@@ -29,6 +29,15 @@
       background:var(--gold); color:var(--gold-ink); border:1px solid #d4a72c;
       font-weight:700; font-size:13px; padding:2px 10px; border-radius:7px;
     }
+    .kpi-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+    @media (max-width:480px) { .kpi-strip { grid-template-columns:repeat(2,1fr); } }
+    .kpi-tile { background:#fbf6ec; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+    .kpi-tile span { display:block; font-size:11px; color:var(--muted); }
+    .kpi-tile strong { font-size:16px; font-weight:800; color:var(--ink); }
+    .kpi-tile.arb { background:var(--arb-bg); border-color:#9de0be; }
+    .kpi-tile.arb strong { color:var(--arb); }
+    .kpi-tile.deal { background:var(--accent-soft); border-color:#f4b8ae; }
+    .kpi-tile.deal strong { color:var(--accent); }
     .archive-wrap { position:relative; }
     .archive-btn {
       background:#f3ece0; border:1px solid var(--line); color:var(--muted);
@@ -80,22 +89,30 @@
       background:var(--paper); border:1.2px solid #d9cdbc; border-radius:14px;
       padding:13px 14px; box-shadow:0 2px 6px rgba(43,36,29,.04);
     }
-    .card-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; margin-bottom:5px; }
+    .card-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; margin-bottom:6px; }
+    .act-tag { font-size:11px; font-weight:800; background:#2b241d; color:#fff; padding:2px 7px; border-radius:6px; }
     .merchant-pill { font-weight:700; }
     .expiry-text { color:var(--muted); }
     .source-chip {
       margin-left:auto; font-size:11px; color:var(--muted);
       background:#f4eee3; padding:1px 7px; border-radius:999px;
     }
-    .card-title { margin:2px 0 6px; font-size:15.5px; font-weight:700; line-height:1.4; }
-    .price-row { margin:4px 0 6px; }
-    .price-main { color:var(--accent); font-size:18px; font-weight:800; }
-    .orig-price { color:var(--muted); font-size:13px; }
-    .badge-points {
-      display:inline-block; background:var(--gold); color:var(--gold-ink);
-      border:1px solid #d4a72c; font-weight:800; font-size:14px;
-      padding:2px 10px; border-radius:7px; margin:3px 0 6px;
-    }
+    .card-title { margin:2px 0 8px; font-size:15.5px; font-weight:700; line-height:1.4; }
+    .pbox { border-radius:10px; padding:9px 11px; margin:6px 0 8px; }
+    .pbox-arb { background:var(--arb-bg); border:1.5px solid #68c99a; border-left:4px solid var(--arb); }
+    .pbox-deal { background:#fff3f0; border:1.2px solid #f4c1b8; border-left:4px solid var(--accent); }
+    .pbox-pts { background:#fef8e3; border:1.2px solid #ebd182; border-left:4px solid #d4a72c; }
+    .pbox-top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .pbox-big-arb { color:var(--arb); font-size:18px; font-weight:900; }
+    .pbox-pill-arb { background:var(--arb); color:#fff; font-size:11.5px; font-weight:800; padding:2px 8px; border-radius:999px; }
+    .pbox-ch { background:#fff; border:1px solid #8bd4af; color:var(--arb); font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; }
+    .pbox-big-deal { color:var(--accent); font-size:18px; font-weight:900; }
+    .pbox-save { background:var(--accent); color:#fff; font-size:12px; font-weight:800; padding:2px 8px; border-radius:7px; }
+    .pbox-big-pts { color:var(--gold-ink); font-size:16px; font-weight:900; }
+    .pbox-sub { font-size:12.5px; color:#4f463d; margin-top:4px; font-weight:600; }
+    .pbox-sub-inline { font-size:12px; color:var(--muted); margin-left:6px; }
+    .pbox-bar { height:5px; background:#f5dbd5; border-radius:999px; overflow:hidden; margin-top:6px; }
+    .pbox-bar-fill { height:100%; background:linear-gradient(90deg,#e76f51,#c94732); border-radius:999px; }
     .card-cond { margin:4px 0 8px; font-size:13px; color:#5a5046; }
     .card-foot { display:flex; justify-content:space-between; padding-top:6px; border-top:1px dashed var(--line); }
     .card-link { color:var(--accent); font-size:13px; font-weight:700; text-decoration:none; }
@@ -115,20 +132,26 @@
         <span class="issue-badge">12/17 刊</span>
         <div class="archive-wrap">
           <button class="archive-btn" id="archBtn" type="button">過往刊期 ▾</button>
-          <div class="archive-menu" id="archMenu"><button type="button" class="arch-item" data-date="2026-12-17">12/17 刊（27 則）</button></div>
+          <div class="archive-menu" id="archMenu"><button type="button" class="arch-item" data-date="2026-12-17">12/17 刊（31 則）</button></div>
         </div>
         <span style="font-size:11px;color:var(--muted);margin-left:auto;">claude-cli (Claude Desktop CLI)</span>
       </div>
+      <div class="kpi-strip">
+        <div class="kpi-tile arb"><span>🟢 可套利精選</span><strong>6 筆</strong></div>
+        <div class="kpi-tile arb"><span>💰 單件最高淨利</span><strong>+$571</strong></div>
+        <div class="kpi-tile deal"><span>🔥 最大現省價差</span><strong>$43,087</strong></div>
+        <div class="kpi-tile deal"><span>📉 最殺折數</span><strong>1.8 折</strong></div>
+      </div>
       <div class="meta-lines">
         <div>資料區間：12/16 21:05 – 12/17 21:05</div>
-        <div>參考 <strong>134</strong> 則情報・本期收錄 <strong>27</strong> 則</div>
+        <div>參考 <strong>134</strong> 則情報・本期收錄 <strong>31</strong> 則</div>
         <div style="font-size:11.5px;margin-top:2px;">來源：PTT 省錢板 36 · PTT 速食板 7 · PTT 超商板 1 · PChome 限時瘋搶 35 · ETMall 東森購物 20 · 台灣媒體優惠快訊 35 · 酷澎套利雷達 15</div>
       </div>
       <p class="editor-note">平安夜開殺！85℃咖啡3折、肯德基紙包雞最後收單、石頭掃地機砍72折，電商家電+速食優惠全滿檔，衝這一波免後悔。</p>
     </header>
 
-    <nav class="tabs"><button class="tab-btn active" data-tab="all">全部 <span class="tab-cnt">27</span></button><button class="tab-btn" data-tab="featured">💥 精選 <span class="tab-cnt">7</span></button><button class="tab-btn" data-tab="coupon">🎟️ 優惠券 <span class="tab-cnt">9</span></button><button class="tab-btn" data-tab="flash_sale">⚡ 限時特價 <span class="tab-cnt">4</span></button><button class="tab-btn" data-tab="points">🎁 免費・點數 <span class="tab-cnt">3</span></button><button class="tab-btn" data-tab="price_drop">📉 跨平台低價 <span class="tab-cnt">4</span></button></nav>
-    <div class="src-bar"><button class="src-btn active" data-src="all">全部來源</button><button class="src-btn" data-src="PChome 限時瘋搶">PChome 限時瘋搶</button><button class="src-btn" data-src="PTT 速食板">PTT 速食板</button><button class="src-btn" data-src="ETMall 限時下殺">ETMall 限時下殺</button><button class="src-btn" data-src="媒體">媒體</button><button class="src-btn" data-src="酷澎套利雷達">酷澎套利雷達</button><button class="src-btn" data-src="PTT 省錢板">PTT 省錢板</button></div>
+    <nav class="tabs"><button class="tab-btn active" data-tab="all">全部 <span class="tab-cnt">31</span></button><button class="tab-btn" data-tab="featured">💥 精選 <span class="tab-cnt">7</span></button><button class="tab-btn" data-tab="coupon">🎟️ 優惠券 <span class="tab-cnt">9</span></button><button class="tab-btn" data-tab="flash_sale">⚡ 限時特價 <span class="tab-cnt">4</span></button><button class="tab-btn" data-tab="points">🎁 免費・點數 <span class="tab-cnt">3</span></button><button class="tab-btn" data-tab="price_drop">📉 跨平台低價 <span class="tab-cnt">8</span></button></nav>
+    <div class="src-bar"><button class="src-btn active" data-src="all">全部來源</button><button class="src-btn" data-src="PChome 限時瘋搶">PChome 限時瘋搶</button><button class="src-btn" data-src="PTT 速食板">PTT 速食板</button><button class="src-btn" data-src="ETMall 限時下殺">ETMall 限時下殺</button><button class="src-btn" data-src="媒體">媒體</button><button class="src-btn" data-src="酷澎套利雷達">酷澎套利雷達</button><button class="src-btn" data-src="PTT 省錢板">PTT 省錢板</button><button class="src-btn" data-src="酷澎套利雷達（SKU庫）">酷澎套利雷達（SKU庫）</button></div>
     <div class="disclosure">本頁記錄刊出時的價格與條件，部分連結含分潤。</div>
     <main>
       <section class="deal-section" data-section="featured">
@@ -138,82 +161,89 @@
           <span class="sec-count">7 則</span>
         </div>
         <div class="card-list">
-        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶">
+        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">PChome 24h</span>
             <span class="expiry-text">至12/18 09:59</span>
             <span class="source-chip">PChome 限時瘋搶</span>
           </div>
           <h3 class="card-title">靠得住草本抑菌衛生棉84～224片任選</h3>
-          <div class="price-row"><span class="price-main">$599</span> <span class="orig-price">（原價$2,398）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$599</span><span class="pbox-save">🔥 現省 $1,799（2.5 折）</span></div><div class="pbox-sub"><s>原價$2,398</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:75%"></div></div></div>
           <p class="card-cond">女性必搶消耗品，數量有限搶快</p>
-          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DAAB8P-1900I8S4W" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DAAB8P-1900I8S4W" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶">
+        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">PChome 24h</span>
             <span class="expiry-text">至12/18 09:59</span>
             <span class="source-chip">PChome 限時瘋搶</span>
           </div>
           <h3 class="card-title">石頭科技Qrevo Curv 2 Flow掃拖機器人</h3>
-          <div class="price-row"><span class="price-main">$16,912</span> <span class="orig-price">（原價$59,999）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$16,912</span><span class="pbox-save">🔥 現省 $43,087（2.8 折）</span></div><div class="pbox-sub"><s>原價$59,999</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:72%"></div></div></div>
           <p class="card-cond">高階全自動掃拖機，AI導航+自動清水，居家必備</p>
-          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DMBL1C-A900JA04J" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DMBL1C-A900JA04J" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶">
+        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">PChome 24h</span>
             <span class="expiry-text">至12/18 14:59</span>
             <span class="source-chip">PChome 限時瘋搶</span>
           </div>
           <h3 class="card-title">LEGEND WALKER 29吋可擴充前開藍鯨行李箱</h3>
-          <div class="price-row"><span class="price-main">$3,112</span> <span class="orig-price">（原價$12,280）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$3,112</span><span class="pbox-save">🔥 現省 $9,168（2.5 折）</span></div><div class="pbox-sub"><s>原價$12,280</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:75%"></div></div></div>
           <p class="card-cond">輕量前開設計、可擴充+隔層分類，年末出國首選</p>
-          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DIBKJG-A900HWNIK" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DIBKJG-A900HWNIK" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="featured" data-source="ETMall 限時下殺">
+        <article class="deal-card" data-category="featured" data-source="ETMall 限時下殺" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">ETMall 東森購物</span>
             <span class="expiry-text">即時下殺</span>
             <span class="source-chip">ETMall 限時下殺</span>
           </div>
           <h3 class="card-title">日本SONGEN松井14L旋轉氣炸鍋烘烤爐</h3>
-          <div class="price-row"><span class="price-main">$4,212</span> <span class="orig-price">（市價$14,800）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$4,212</span><span class="pbox-save">🔥 現省 $10,588（2.9 折）</span></div><div class="pbox-sub"><s>市價$14,800</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:72%"></div></div></div>
           <p class="card-cond">上下火獨立+360旋轉籃，大容量家用必備</p>
-          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/3310727" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/3310727" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶">
+        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">PChome 24h</span>
             <span class="expiry-text">至12/18 14:59</span>
             <span class="source-chip">PChome 限時瘋搶</span>
           </div>
           <h3 class="card-title">海洋拉娜經典乳霜100ml</h3>
-          <div class="price-row"><span class="price-main">$7,299</span> <span class="orig-price">（原價$20,600）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$7,299</span><span class="pbox-save">🔥 現省 $13,301（3.5 折）</span></div><div class="pbox-sub"><s>原價$20,600</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:65%"></div></div></div>
           <p class="card-cond">名牌保養品年終殺，65折難得一見</p>
-          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DDADP7-A900IIB0H" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DDADP7-A900IIB0H" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶">
+        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">PChome 24h</span>
             <span class="expiry-text">至12/18 14:59</span>
             <span class="source-chip">PChome 限時瘋搶</span>
           </div>
           <h3 class="card-title">Giaretti QBAR全自動義式咖啡機</h3>
-          <div class="price-row"><span class="price-main">$4,911</span> <span class="orig-price">（原價$9,900）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$4,911</span><span class="pbox-save">🔥 現省 $4,989（5 折）</span></div><div class="pbox-sub"><s>原價$9,900</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:50%"></div></div></div>
           <p class="card-cond">全自動一鍵快手，咖啡愛好者年終必搶</p>
-          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DMATJH-A900KGPE0" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DMATJH-A900KGPE0" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶">
+        <article class="deal-card" data-category="featured" data-source="PChome 限時瘋搶" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">PChome 24h</span>
             <span class="expiry-text">至12/18 14:59</span>
             <span class="source-chip">PChome 限時瘋搶</span>
           </div>
           <h3 class="card-title">大研生醫EPA 1200頂級魚油90粒x5罐</h3>
-          <div class="price-row"><span class="price-main">$4,912</span> <span class="orig-price">（原價$12,600）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$4,912</span><span class="pbox-save">🔥 現省 $7,688（3.9 折）</span></div><div class="pbox-sub"><s>原價$12,600</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:61%"></div></div></div>
           <p class="card-cond">保健食品冬季補給，5罐一次買划算</p>
-          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DBDF02-1900HZ71Y" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DBDF02-1900HZ71Y" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article></div>
       </section>
       <section class="deal-section" data-section="coupon">
@@ -223,104 +253,113 @@
           <span class="sec-count">9 則</span>
         </div>
         <div class="card-list">
-        <article class="deal-card" data-category="coupon" data-source="PTT 速食板">
+        <article class="deal-card" data-category="coupon" data-source="PTT 速食板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🎟️ 買一送一／優惠券</span>
             <span class="merchant-pill">肯德基</span>
             <span class="expiry-text">限今日（12/17）22:00截止，限官網/APP訂購</span>
             <span class="source-chip">PTT 速食板</span>
           </div>
           <h3 class="card-title">紙包雞套餐買一送一（代碼50550）</h3>
-          <div class="price-row"><span class="price-main">買一送一</span> <span class="orig-price">（正常2份約$360元）</span></div>
+          <div class="pbox pbox-pts"><span class="pbox-big-deal">買一送一</span> <span class="pbox-sub-inline">（正常2份約$360元）</span></div>
           <p class="card-cond">嗑辣纖維雞必搶，一人享兩份超划算，線上限定改新規</p>
-          <div class="card-foot"><a class="card-link" href="https://order.kfc.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://order.kfc.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="媒體">
+        <article class="deal-card" data-category="coupon" data-source="媒體" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">7-ELEVEN</span>
             <span class="expiry-text">12/18-12/20限時3天</span>
             <span class="source-chip">媒體</span>
           </div>
           <h3 class="card-title">12/18快閃3天咖啡冰飲：買2送2、第2杯$10</h3>
-          <div class="price-row"><span class="price-main">買2送2或$10/杯</span> <span class="orig-price">（正常$55/杯）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">買2送2或$10/杯</span><span class="pbox-save">🔥 現省 $45（1.8 折）</span></div><div class="pbox-sub"><s>正常$55/杯</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:82%"></div></div></div>
           <p class="card-cond">超商咖啡最強快閃，含拿鐵/琥珀紅茶，每人限購</p>
-          <div class="card-foot"><a class="card-link" href="https://www.7-eleven.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.7-eleven.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="媒體">
+        <article class="deal-card" data-category="coupon" data-source="媒體" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">85度C</span>
             <span class="expiry-text">12/24平安夜限時一日</span>
             <span class="source-chip">媒體</span>
           </div>
           <h3 class="card-title">平安夜大杯咖啡第2杯$30+麵包2件半價</h3>
-          <div class="price-row"><span class="price-main">第2杯$30 / 麵包2件半價</span> <span class="orig-price">（大杯正常$75～95）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">第2杯$30 / 麵包2件半價</span><span class="pbox-save">🔥 現省 $45（4 折）</span></div><div class="pbox-sub"><s>大杯正常$75～95</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:60%"></div></div></div>
           <p class="card-cond">咖啡+麵包雙優惠同時吃，聖誕約會首選</p>
-          <div class="card-foot"><a class="card-link" href="https://www.85cafe.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.85cafe.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="PTT 速食板">
+        <article class="deal-card" data-category="coupon" data-source="PTT 速食板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">⚡ 明顯價差</span>
             <span class="merchant-pill">必勝客</span>
             <span class="expiry-text">12月進行中</span>
             <span class="source-chip">PTT 速食板</span>
           </div>
           <h3 class="card-title">2個指定大比薩送2小比薩+點心4份$690起</h3>
-          <div class="price-row"><span class="price-main">$690起</span> <span class="orig-price">（原價約$1,200）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$690起</span><span class="pbox-save">🔥 現省 $510（5.8 折）</span></div><div class="pbox-sub"><s>原價約$1,200</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:42%"></div></div></div>
           <p class="card-cond">主食+點心套組，聚餐超划算，數款口味可選</p>
-          <div class="card-foot"><a class="card-link" href="https://www.pizzahut.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.pizzahut.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="PTT 速食板">
+        <article class="deal-card" data-category="coupon" data-source="PTT 速食板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🎟️ 買一送一／優惠券</span>
             <span class="merchant-pill">漢堡王</span>
             <span class="expiry-text">12/18-12/20連三天</span>
             <span class="source-chip">PTT 速食板</span>
           </div>
           <h3 class="card-title">華堡套餐179元（12/18-12/20華堡日）</h3>
-          <div class="price-row"><span class="price-main">$179</span> <span class="orig-price">（正常$231元）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$179</span><span class="pbox-save">🔥 現省 $52（7.8 折）</span></div><div class="pbox-sub"><s>正常$231元</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:22%"></div></div></div>
           <p class="card-cond">含漢堡+薯條+飲料，月月華堡日首選時段</p>
-          <div class="card-foot"><a class="card-link" href="https://www.burgerking.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.burgerking.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="PTT 省錢板">
+        <article class="deal-card" data-category="coupon" data-source="PTT 省錢板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">全聯</span>
             <span class="expiry-text">限時進行中</span>
             <span class="source-chip">PTT 省錢板</span>
           </div>
           <h3 class="card-title">可口奶滋/美酥買一送一（單包$21平均）</h3>
-          <div class="price-row"><span class="price-main">買1送1 $21/包</span> <span class="orig-price">（單包正常$42）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">買1送1 $21/包</span><span class="pbox-save">🔥 現省 $21（5 折）</span></div><div class="pbox-sub"><s>單包正常$42</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:50%"></div></div></div>
           <p class="card-cond">零食最強CP，鐵觀音/酸奶洋蔥口味輪流搶</p>
-          <div class="card-foot"><a class="card-link" href="https://www.pxmart.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.pxmart.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="PTT 省錢板">
+        <article class="deal-card" data-category="coupon" data-source="PTT 省錢板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🎟️ 買一送一／優惠券</span>
             <span class="merchant-pill">肯德基</span>
             <span class="expiry-text">今日領取，週五前使用</span>
             <span class="source-chip">PTT 省錢板</span>
           </div>
           <h3 class="card-title">咔啦雞腿堡/蛋塔買一送一券（今日限領）</h3>
-          <div class="price-row"><span class="price-main">買1送1</span> <span class="orig-price">（單買約$80～120）</span></div>
+          <div class="pbox pbox-pts"><span class="pbox-big-deal">買1送1</span> <span class="pbox-sub-inline">（單買約$80～120）</span></div>
           <p class="card-cond">PK雙饗卡App早上10:30開放，數量有限秒殺</p>
-          <div class="card-foot"><a class="card-link" href="https://www.kfc.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.kfc.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="PTT 速食板">
+        <article class="deal-card" data-category="coupon" data-source="PTT 速食板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🎟️ 買一送一／優惠券</span>
             <span class="merchant-pill">拿坡里</span>
             <span class="expiry-text">12月進行中</span>
             <span class="source-chip">PTT 速食板</span>
           </div>
           <h3 class="card-title">月月慶披薩$199、炸雞$209</h3>
-          <div class="price-row"><span class="price-main">$199起</span> <span class="orig-price">（正常約$300～400）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$199起</span><span class="pbox-save">🔥 現省 $101（6.6 折）</span></div><div class="pbox-sub"><s>正常約$300～400</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:34%"></div></div></div>
           <p class="card-cond">披薩+炸雞雙優惠，聚餐平民價</p>
-          <div class="card-foot"><a class="card-link" href="https://www.ptt.cc/bbs/fastfood/M.1796893630.A.170.html" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.ptt.cc/bbs/fastfood/M.1796893630.A.170.html" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="coupon" data-source="PTT 省錢板">
+        <article class="deal-card" data-category="coupon" data-source="PTT 省錢板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🎁 免費／點數</span>
             <span class="merchant-pill">福勝亭</span>
             <span class="expiry-text">限時進行中</span>
             <span class="source-chip">PTT 省錢板</span>
           </div>
           <h3 class="card-title">買一送一雙人定食$360（免費送炸雞柳）</h3>
-          <div class="price-row"><span class="price-main">買1送1 $360</span> <span class="orig-price">（正常約$650～720）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">買1送1 $360</span><span class="pbox-save">🔥 現省 $290（5.5 折）</span></div><div class="pbox-sub"><s>正常約$650～720</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:45%"></div></div></div>
           <p class="card-cond">日式定食聚餐首選，180元湯飯無限續</p>
-          <div class="card-foot"><a class="card-link" href="https://www.ptt.cc/bbs/fastfood/M.1796366055.A.DFB.html" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.ptt.cc/bbs/fastfood/M.1796366055.A.DFB.html" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article></div>
       </section>
       <section class="deal-section" data-section="flash_sale">
@@ -330,49 +369,53 @@
           <span class="sec-count">4 則</span>
         </div>
         <div class="card-list">
-        <article class="deal-card" data-category="flash_sale" data-source="ETMall 限時下殺">
+        <article class="deal-card" data-category="flash_sale" data-source="ETMall 限時下殺" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">ETMall 東森購物</span>
             <span class="expiry-text">即時下殺</span>
             <span class="source-chip">ETMall 限時下殺</span>
           </div>
           <h3 class="card-title">Tefal特福彩盒爵士系列不沾鍋4件組含蓋鍋鏟</h3>
-          <div class="price-row"><span class="price-main">$990</span> <span class="orig-price">（市價$3,670）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$990</span><span class="pbox-save">🔥 現省 $2,680（2.7 折）</span></div><div class="pbox-sub"><s>市價$3,670</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:73%"></div></div></div>
           <p class="card-cond">28cm炒鍋+16cm湯鍋組合，新手必入，送鍋鏟</p>
-          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/2539028" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/2539028" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="flash_sale" data-source="ETMall 限時下殺">
+        <article class="deal-card" data-category="flash_sale" data-source="ETMall 限時下殺" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">ETMall 東森購物</span>
             <span class="expiry-text">即時下殺</span>
             <span class="source-chip">ETMall 限時下殺</span>
           </div>
           <h3 class="card-title">CookPower鍋寶七層壓鑄蜂巢深煎鍋28cm含蓋</h3>
-          <div class="price-row"><span class="price-main">$950</span> <span class="orig-price">（市價$3,380）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$950</span><span class="pbox-save">🔥 現省 $2,430（2.8 折）</span></div><div class="pbox-sub"><s>市價$3,380</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:72%"></div></div></div>
           <p class="card-cond">316不鏽鋼+IH電磁爐通用，新手廚具首選</p>
-          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/3386590" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/3386590" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="flash_sale" data-source="ETMall 限時下殺">
+        <article class="deal-card" data-category="flash_sale" data-source="ETMall 限時下殺" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">ETMall 東森購物</span>
             <span class="expiry-text">即時下殺</span>
             <span class="source-chip">ETMall 限時下殺</span>
           </div>
           <h3 class="card-title">decopop智能觸控玻璃氣炸鍋4.5L</h3>
-          <div class="price-row"><span class="price-main">$2,052</span> <span class="orig-price">（市價$6,980）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$2,052</span><span class="pbox-save">🔥 現省 $4,928（2.9 折）</span></div><div class="pbox-sub"><s>市價$6,980</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:71%"></div></div></div>
           <p class="card-cond">透明玻璃+智能觸控屏幕，新年廚房必備</p>
-          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/7616038" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.etmall.com.tw/i/7616038" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="flash_sale" data-source="PChome 限時瘋搶">
+        <article class="deal-card" data-category="flash_sale" data-source="PChome 限時瘋搶" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">PChome 24h</span>
             <span class="expiry-text">至12/18 20:59</span>
             <span class="source-chip">PChome 限時瘋搶</span>
           </div>
           <h3 class="card-title">7-ELEVEN隨行取大杯特選拿鐵冰24杯</h3>
-          <div class="price-row"><span class="price-main">$960</span> <span class="orig-price">（原價$1,920）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$960</span><span class="pbox-save">🔥 現省 $960（5 折）</span></div><div class="pbox-sub"><s>原價$1,920</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:50%"></div></div></div>
           <p class="card-cond">超商咖啡24杯組合，2人團購或自用囤貨</p>
-          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DBCRQ4-1900KQOEQ" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://24h.pchome.com.tw/prod/DBCRQ4-1900KQOEQ" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article></div>
       </section>
       <section class="deal-section" data-section="points">
@@ -382,90 +425,145 @@
           <span class="sec-count">3 則</span>
         </div>
         <div class="card-list">
-        <article class="deal-card" data-category="points" data-source="PTT 省錢板">
+        <article class="deal-card" data-category="points" data-source="PTT 省錢板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🎁 免費／點數</span>
             <span class="merchant-pill">GoShare</span>
             <span class="expiry-text">效期14天內用</span>
             <span class="source-chip">PTT 省錢板</span>
           </div>
           <h3 class="card-title">機車共享騎乘金$25（代碼：一起金GO盃）</h3>
-          <span class="badge-points">免費送$25騎乘金</span>
+          <div class="pbox pbox-pts"><span class="pbox-big-pts">🎁 免費送$25騎乘金</span><span class="pbox-sub-inline">零成本／高回饋</span></div>
           <p class="card-cond">輸入代碼即領，新舊用戶都能用，趕快搶</p>
-          <div class="card-foot"><a class="card-link" href="https://www.goshare.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.goshare.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="points" data-source="PTT 省錢板">
+        <article class="deal-card" data-category="points" data-source="PTT 省錢板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🎁 免費／點數</span>
             <span class="merchant-pill">熊貓 foodpanda Pro 專屬</span>
             <span class="expiry-text">12/16-12/31</span>
             <span class="source-chip">PTT 省錢板</span>
           </div>
           <h3 class="card-title">吉野家牛丼免費招待（優惠碼：吉野家請你吃）</h3>
-          <span class="badge-points">免費（$0）</span>
+          <div class="pbox pbox-pts"><span class="pbox-big-pts">🎁 免費（$0）</span><span class="pbox-sub-inline">零成本／高回饋</span></div>
           <p class="card-cond">熊貓Pro會員限定，代碼兌換指定品項免運費</p>
-          <div class="card-foot"><a class="card-link" href="https://www.foodpanda.com.tw/" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.foodpanda.com.tw/" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="points" data-source="PTT 省錢板">
+        <article class="deal-card" data-category="points" data-source="PTT 省錢板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔥 破盤半價以下</span>
             <span class="merchant-pill">LINE COFFEE</span>
             <span class="expiry-text">限時領取</span>
             <span class="source-chip">PTT 省錢板</span>
           </div>
           <h3 class="card-title">熱美式優惠券$9領取</h3>
-          <div class="price-row"><span class="price-main">$9</span> <span class="orig-price">（正常$45～55）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$9</span><span class="pbox-save">🔥 現省 $36（2 折）</span></div><div class="pbox-sub"><s>正常$45～55</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:80%"></div></div></div>
           <p class="card-cond">LINE官方帳號領券，每日1杯省$36～46</p>
-          <div class="card-foot"><a class="card-link" href="https://www.ptt.cc/bbs/Lifeismoney/M.1797393836.A.91D.html" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.ptt.cc/bbs/Lifeismoney/M.1797393836.A.91D.html" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article></div>
       </section>
       <section class="deal-section" data-section="price_drop">
         <div class="section-head">
           <span class="sec-num">05</span>
           <h2>📉 酷澎套利・電商低價</h2>
-          <span class="sec-count">4 則</span>
+          <span class="sec-count">8 則</span>
         </div>
         <div class="card-list">
-        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達">
+        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達" data-arb="1">
           <div class="card-meta">
+            <span class="act-tag">🔵 分潤導購</span>
             <span class="merchant-pill">酷澎 Coupang（Tefal特福）</span>
             <span class="expiry-text">即時監控</span>
             <span class="source-chip">酷澎套利雷達</span>
           </div>
           <h3 class="card-title">Tefal特福極巧系列鈦合金3件組</h3>
-          <div class="price-row"><span class="price-main">$699</span> <span class="orig-price">（蝦皮參考$1,099）</span></div>
+          <div class="pbox pbox-arb"><div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +$197</span><span class="pbox-pill-arb">淨利率 20.8%</span><span class="pbox-ch">零庫存分潤</span></div><div class="pbox-sub">進貨 $699 → 市場賣 $880（價差 $181）</div></div>
           <p class="card-cond">跨平台低價，蝦皮套利空間21%，千元內入手</p>
-          <div class="card-foot"><a class="card-link" href="https://www.tw.coupang.com/products/164221396434950" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.tw.coupang.com/products/164221396434950" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達">
+        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達" data-arb="1">
           <div class="card-meta">
+            <span class="act-tag">🔵 分潤導購</span>
             <span class="merchant-pill">酷澎 Coupang（NEOFLAM）</span>
             <span class="expiry-text">即時監控</span>
             <span class="source-chip">酷澎套利雷達</span>
           </div>
           <h3 class="card-title">NEOFLAM Cappu卡布30cm含蓋炒鍋</h3>
-          <div class="price-row"><span class="price-main">$1,099</span> <span class="orig-price">（蝦皮參考$1,590）</span></div>
+          <div class="pbox pbox-arb"><div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +$305</span><span class="pbox-pill-arb">淨利率 21.1%</span><span class="pbox-ch">零庫存分潤</span></div><div class="pbox-sub">進貨 $1,099 → 市場賣 $1,390（價差 $291）</div></div>
           <p class="card-cond">高客單分潤機會，21%淨利空間，短影音導購熱品</p>
-          <div class="card-foot"><a class="card-link" href="https://www.findprice.com.tw/g/neoflam%20momo" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.findprice.com.tw/g/neoflam%20momo" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達">
+        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">🔵 分潤導購</span>
             <span class="merchant-pill">酷澎 Coupang（Tefal特福）</span>
             <span class="expiry-text">即時監控</span>
             <span class="source-chip">酷澎套利雷達</span>
           </div>
           <h3 class="card-title">Tefal特福鈦升級30cm+24cm雙鍋組</h3>
-          <div class="price-row"><span class="price-main">$999</span> <span class="orig-price">（蝦皮參考$1,199）</span></div>
+          <div class="pbox pbox-pts"><span class="pbox-big-deal">$999</span> <span class="pbox-sub-inline">（蝦皮參考$1,199）</span></div>
           <p class="card-cond">千元內雙鍋組、銷量超100件，小家庭開箱導購熱選</p>
-          <div class="card-foot"><a class="card-link" href="https://tw.buy.yahoo.com/category/2_914?pcid=4387690" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://tw.buy.yahoo.com/category/2_914?pcid=4387690" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article>
-        <article class="deal-card" data-category="price_drop" data-source="PTT 省錢板">
+        <article class="deal-card" data-category="price_drop" data-source="PTT 省錢板" data-arb="0">
           <div class="card-meta">
+            <span class="act-tag">📌 精選情報</span>
             <span class="merchant-pill">蝦皮直營超市</span>
             <span class="expiry-text">限量搶購中</span>
             <span class="source-chip">PTT 省錢板</span>
           </div>
           <h3 class="card-title">GTA6 遊戲片</h3>
-          <div class="price-row"><span class="price-main">$1,720</span> <span class="orig-price">（市價約$1,980～2,000）</span></div>
+          <div class="pbox pbox-deal"><div class="pbox-top"><span class="pbox-big-deal">$1,720</span><span class="pbox-save">🔥 現省 $260（8.7 折）</span></div><div class="pbox-sub"><s>市價約$1,980～2,000</s></div><div class="pbox-bar"><div class="pbox-bar-fill" style="width:13%"></div></div></div>
           <p class="card-cond">官方直營超市限定，一帳號限購1片，出貨2～29個工作日</p>
-          <div class="card-foot"><a class="card-link" href="https://www.ppt.cc/bbs/Lifeismoney/M.1797054332.A.BE5.html" target="_blank" rel="noopener noreferrer">原連結 ↗</a></div>
+          <div class="card-foot"><a class="card-link" href="https://www.ppt.cc/bbs/Lifeismoney/M.1797054332.A.BE5.html" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
+        </article>
+        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達（SKU庫）" data-arb="1">
+          <div class="card-meta">
+            <span class="act-tag">🟢 實貨可套利</span>
+            <span class="merchant-pill">酷澎 Coupang</span>
+            <span class="expiry-text">即時監控</span>
+            <span class="source-chip">酷澎套利雷達（SKU庫）</span>
+          </div>
+          <h3 class="card-title">柳宗理 日本製 22cm 霧面不鏽鋼雙耳鍋含蓋</h3>
+          <div class="pbox pbox-arb"><div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +$571</span><span class="pbox-pill-arb">淨利率 28.7%</span><span class="pbox-ch">蝦皮方案一</span></div><div class="pbox-sub">進貨 $1,095 → 市場賣 $1,990（價差 $895）</div></div>
+          <p class="card-cond">最佳通路 蝦皮方案一，進貨 $1,095 → 市場賣 市價 $1,990。</p>
+          <div class="card-foot"><a class="card-link" href="https://www.tw.coupang.com/srp/%E6%9F%B3%E5%AE%97%E7%90%86%E9%90%B5%E9%8D%8B" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
+        </article>
+        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達（SKU庫）" data-arb="1">
+          <div class="card-meta">
+            <span class="act-tag">🔵 分潤導購</span>
+            <span class="merchant-pill">酷澎 Coupang</span>
+            <span class="expiry-text">即時監控</span>
+            <span class="source-chip">酷澎套利雷達（SKU庫）</span>
+          </div>
+          <h3 class="card-title">Tefal 特福 精銳系列 28cm 不鏽鋼小炒鍋</h3>
+          <div class="pbox pbox-arb"><div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +$259</span><span class="pbox-pill-arb">淨利率 21.8%</span><span class="pbox-ch">零庫存分潤</span></div><div class="pbox-sub">進貨 $879 → 市場賣 $1,099（價差 $220）</div></div>
+          <p class="card-cond">最佳通路 零庫存分潤，進貨 $879 → 市場賣 市價 $1,099。</p>
+          <div class="card-foot"><a class="card-link" href="https://www.tw.coupang.com/srp/tefal%E9%8D%8B" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
+        </article>
+        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達（SKU庫）" data-arb="1">
+          <div class="card-meta">
+            <span class="act-tag">🔵 分潤導購</span>
+            <span class="merchant-pill">酷澎 Coupang</span>
+            <span class="expiry-text">即時監控</span>
+            <span class="source-chip">酷澎套利雷達（SKU庫）</span>
+          </div>
+          <h3 class="card-title">Tefal 特福 極巧系列鈦合金強化不沾鍋具三件組</h3>
+          <div class="pbox pbox-arb"><div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +$197</span><span class="pbox-pill-arb">淨利率 20.8%</span><span class="pbox-ch">零庫存分潤</span></div><div class="pbox-sub">進貨 $699 → 市場賣 $880（價差 $181）</div></div>
+          <p class="card-cond">最佳通路 零庫存分潤，進貨 $699 → 市場賣 市價 $880。</p>
+          <div class="card-foot"><a class="card-link" href="https://www.tw.coupang.com/products/164221396434950" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
+        </article>
+        <article class="deal-card" data-category="price_drop" data-source="酷澎套利雷達（SKU庫）" data-arb="1">
+          <div class="card-meta">
+            <span class="act-tag">🔵 分潤導購</span>
+            <span class="merchant-pill">酷澎 Coupang</span>
+            <span class="expiry-text">即時監控</span>
+            <span class="source-chip">酷澎套利雷達（SKU庫）</span>
+          </div>
+          <h3 class="card-title">Tefal 特福 精銳不鏽鋼平底鍋 28cm 含蓋</h3>
+          <div class="pbox pbox-arb"><div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +$114</span><span class="pbox-pill-arb">淨利率 10.4%</span><span class="pbox-ch">零庫存分潤</span></div><div class="pbox-sub">進貨 $939 → 市場賣 $990（價差 $51）</div></div>
+          <p class="card-cond">最佳通路 零庫存分潤，進貨 $939 → 市場賣 市價 $990。</p>
+          <div class="card-foot"><a class="card-link" href="https://www.tw.coupang.com/srp/tefal%E9%8D%8B" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a></div>
         </article></div>
       </section></main>
     <footer class="footer">TW-DealRadar 多平台 AI 省錢懶人包</footer>

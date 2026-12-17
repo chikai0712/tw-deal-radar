@@ -220,6 +220,51 @@ class TestMultiPlatformDigest(unittest.TestCase):
         self.assertEqual(latest["competing_low_price"], float(round(ref * 0.8)))
         self.assertIn("PChome", latest["competing_low_channel"])
 
+    def test_enrich_profit_metrics_and_summary(self):
+        raw = [
+            {
+                "source_platform": "酷澎套利雷達（SKU庫）",
+                "merchant": "酷澎 Coupang",
+                "title": "測試不沾鍋套組",
+                "price_text": "$599",
+                "orig_price_text": "市價 $1,199",
+                "buy_price": 599.0,
+                "ref_price": 1199.0,
+                "spread_amount": 600.0,
+                "discount_pct": 50.0,
+                "est_net_profit": 420.0,
+                "est_net_margin_pct": 35.0,
+                "best_channel": "7-11 賣貨便",
+                "action_tag": "🟢 賣貨便可套利",
+                "url": "https://www.tw.coupang.com/products/999",
+                "popularity": 95,
+            }
+        ]
+        ai_items = [
+            {
+                "merchant": "PChome 24h",
+                "source_platform": "PChome 限時瘋搶",
+                "category": "featured",
+                "title": "行李箱特價",
+                "price_highlight": "$3,000",
+                "original_price": "原價 $12,000",
+                "badge_type": "price",
+                "expiry": "至 12/18",
+                "conditions": "限時下殺",
+                "url": "https://24h.pchome.com.tw/prod/X",
+                "score": 90,
+            }
+        ]
+        enriched = ai_editor.enrich_profit_metrics(ai_items, raw, min_arbitrage_cards=1)
+        self.assertEqual(len(enriched), 2)  # 原有 1 筆 + 自動補進高淨利套利 SKU 1 筆
+        self.assertEqual(enriched[0]["spread_amount"], 9000.0)
+        self.assertEqual(enriched[0]["discount_zh"], "2.5 折")
+        self.assertEqual(enriched[1]["est_net_profit"], 420.0)
+        summary = digest_exporter.compute_profit_summary(enriched)
+        self.assertEqual(summary["arbitrage_count"], 1)
+        self.assertEqual(summary["top_net_profit"], 420)
+        self.assertEqual(summary["top_spread_amount"], 9000)
+
 
 if __name__ == "__main__":
     unittest.main()

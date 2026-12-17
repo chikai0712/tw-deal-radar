@@ -337,6 +337,145 @@ def _balanced_sample(raw_items: list[dict[str, Any]], max_input: int) -> list[di
     return out
 
 
+def _extract_price_num(text: str) -> Optional[float]:
+    if not text:
+        return None
+    m = re.search(r"\$\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*元", str(text))
+    if not m:
+        return None
+    raw = (m.group(1) or m.group(2) or "").replace(",", "")
+    try:
+        v = float(raw)
+        return v if v > 0 else None
+    except ValueError:
+        return None
+
+
+def _discount_zh(discount_pct: Optional[float]) -> str:
+    """將省下百分比（例如 75% → 2.5 折）轉為台灣習慣的折數表示。"""
+    if discount_pct is None or discount_pct <= 0 or discount_pct >= 100:
+        return ""
+    zhe = round((100.0 - discount_pct) / 10.0, 1)
+    if zhe <= 0 or zhe >= 10:
+        return ""
+    return f"{zhe:g} 折"
+
+
+def enrich_profit_metrics(
+    items: list[dict[str, Any]],
+    raw_items: list[dict[str, Any]],
+    min_arbitrage_cards: int = 5,
+) -> list[dict[str, Any]]:
+    """將精確的價差、折數與 2026 費率精算淨利補齊到每一筆懶人包項目，並確保高淨利套利 SKU 必被收錄。"""
+    by_url: dict[str, dict[str, Any]] = {}
+    by_title: list[tuple[str, dict[str, Any]]] = []
+    radar_pool: list[dict[str, Any]] = []
+
+    for r in raw_items:
+        u = (r.get("url") or "").strip()
+        if u:
+            by_url[u] = r
+        nt = re.sub(r"\W+", "", (r.get("title") or "")).lower()
+        if nt:
+            by_title.append((nt, r))
+        if r.get("est_net_profit") is not None:
+            radar_pool.append(r)
+
+    def _find_raw(it: dict[str, Any]) -> Optional[dict[str, Any]]:
+        u = (it.get("url") or "").strip()
+        if u and u in by_url:
+            return by_url[u]
+        nt = re.sub(r"\W+", "", (it.get("title") or "")).lower()
+        if len(nt) >= 6:
+            for r_nt, r in by_title:
+                if nt[:10] in r_nt or r_nt[:10] in nt:
+                    return r
+        return None
+
+    def _fill_one(it: dict[str, Any], raw: Optional[dict[str, Any]]) -> dict[str, Any]:
+        c = dict(it)
+        buy = (raw or {}).get("buy_price") or _extract_price_num(c.get("price_highlight", ""))
+        ref = (raw or {}).get("ref_price") or _extract_price_num(c.get("original_price", ""))
+        if buy is not None and ref is not None and ref <= buy:
+            ref = None
+        spread = (raw or {}).get("spread_amount")
+        if spread is None and buy is not None and ref is not None and ref > buy:
+            spread = round(ref - buy, 1)
+        disc = (raw or {}).get("discount_pct")
+        if disc is None and buy is not None and ref is not None and ref > buy:
+            disc = round((1.0 - buy / ref) * 100.0, 1)
+
+        net_profit = (raw or {}).get("est_net_profit")
+        net_margin = (raw or {}).get("est_net_margin_pct")
+        best_ch = (raw or {}).get("best_channel") or ""
+        action_tag = (raw or {}).get("action_tag") or ""
+
+        if not action_tag:
+            low = f"{c.get('title', '')} {c.get('price_highlight', '')}".lower()
+            if net_profit is not None and net_profit >= 60 and (net_margin or 0) >= 20:
+                action_tag = "🟢 實貨可套利"
+            elif c.get("badge_type") == "points" or "免費" in low:
+                action_tag = "🎁 免費／點數"
+            elif disc is not None and disc >= 50:
+                action_tag = "🔥 破盤半價以下"
+            elif spread is not None and spread >= 500:
+                action_tag = "⚡ 明顯價差"
+            elif "買一送一" in low or "買2送2" in low or c.get("category") == "coupon":
+                action_tag = "🎟️ 買一送一／優惠券"
+            elif disc is not None and disc >= 20:
+                action_tag = "⚡ 限時下殺"
+            else:
+                action_tag = "📌 精選情報"
+
+        c["buy_price"] = round(float(buy), 1) if buy is not None else None
+        c["ref_price"] = round(float(ref), 1) if ref is not None else None
+        c["spread_amount"] = round(float(spread), 0) if spread is not None and spread > 0 else None
+        c["discount_pct"] = round(float(disc), 1) if disc is not None and disc > 0 else None
+        c["discount_zh"] = _discount_zh(c["discount_pct"])
+        c["est_net_profit"] = round(float(net_profit), 0) if net_profit is not None else None
+        c["est_net_margin_pct"] = round(float(net_margin), 1) if net_margin is not None else None
+        c["best_channel"] = best_ch
+        c["action_tag"] = action_tag
+        return c
+
+    enriched = [_fill_one(it, _find_raw(it)) for it in items]
+
+    # 確保高淨利套利 SKU（來自 2026 費率精算引擎）至少有 min_arbitrage_cards 筆出現在懶人包中
+    existing_keys = {re.sub(r"\W+", "", (it.get("title") or "")).lower()[:16] for it in enriched}
+    current_arb = sum(1 for it in enriched if (it.get("est_net_profit") or 0) >= 60)
+    if current_arb < min_arbitrage_cards and radar_pool:
+        radar_pool.sort(key=lambda r: (float(r.get("est_net_profit") or 0), float(r.get("est_net_margin_pct") or 0)), reverse=True)
+        for r in radar_pool:
+            if current_arb >= min_arbitrage_cards:
+                break
+            if float(r.get("est_net_profit") or 0) < 60:
+                continue
+            rk = re.sub(r"\W+", "", (r.get("title") or "")).lower()[:16]
+            if rk in existing_keys:
+                continue
+            existing_keys.add(rk)
+            card = _fill_one(
+                {
+                    "merchant": r.get("merchant") or "酷澎 Coupang",
+                    "source_platform": r.get("source_platform") or "酷澎套利雷達",
+                    "category": "price_drop",
+                    "title": r.get("title") or "",
+                    "price_highlight": r.get("price_text") or "",
+                    "original_price": r.get("orig_price_text") or "",
+                    "badge_type": "price",
+                    "expiry": r.get("expiry") or "即時監控",
+                    "conditions": f"最佳通路 {r.get('best_channel', '')}，進貨 {r.get('price_text', '')} → 市場賣 {r.get('orig_price_text', '')}。",
+                    "url": r.get("url") or "",
+                    "score": int(r.get("popularity") or 88),
+                },
+                r,
+            )
+            enriched.append(card)
+            current_arb += 1
+
+    return enriched
+
+
 def edit_deals_with_ai(
     raw_items: list[dict[str, Any]],
     provider: str = "auto",
@@ -377,7 +516,7 @@ def edit_deals_with_ai(
             "engine": "claude-cli",
             "model": "Claude Desktop CLI",
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": _normalize_items(parsed.get("items") or []),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
         }
 
     if prov == "codex-cli":
@@ -389,7 +528,7 @@ def edit_deals_with_ai(
             "engine": "codex-cli",
             "model": "Codex Desktop CLI",
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": _normalize_items(parsed.get("items") or []),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
         }
 
     if prov == "gemini":
@@ -402,7 +541,7 @@ def edit_deals_with_ai(
             "engine": "gemini",
             "model": model,
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": _normalize_items(parsed.get("items") or []),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
         }
 
     if prov == "openai":
@@ -415,8 +554,10 @@ def edit_deals_with_ai(
             "engine": "openai",
             "model": model,
             "editor_note": str(parsed.get("editor_note") or "").strip(),
-            "items": _normalize_items(parsed.get("items") or []),
+            "items": enrich_profit_metrics(_normalize_items(parsed.get("items") or []), raw_items),
         }
 
     print("  [AI] 使用規則引擎整理多平台情報。")
-    return analyze_with_rules(trimmed, target_pick)
+    res_r = analyze_with_rules(trimmed, target_pick)
+    res_r["items"] = enrich_profit_metrics(res_r["items"], raw_items)
+    return res_r

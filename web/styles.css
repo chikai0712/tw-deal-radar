@@ -617,3 +617,238 @@ tr:hover td {
   padding: 28px;
   color: #766a5e;
 }
+
+/* ---------------- Profit & Arbitrage Highlight Components ---------------- */
+.digest-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.dkpi {
+  background: #fbf6ec;
+  border: 1.2px solid #e4dacb;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+.dkpi span {
+  display: block;
+  font-size: 0.76rem;
+  color: #6b5e50;
+  font-weight: 600;
+}
+.dkpi strong {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #2b241d;
+}
+.dkpi-arb {
+  background: #e8f8f0;
+  border-color: #7cd4a8;
+}
+.dkpi-arb strong { color: #0f7a4b; }
+.dkpi-deal {
+  background: #fff0ed;
+  border-color: #f3b5a9;
+}
+.dkpi-deal strong { color: #c94732; }
+
+.digest-spotlight {
+  margin-top: 14px;
+}
+.dspot-head {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #2b241d;
+  margin-bottom: 8px;
+}
+.dspot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.dspot-card {
+  display: block;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 11px 13px;
+  border: 1.5px solid #dfd3c0;
+  background: #fffdf8;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.dspot-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(43, 36, 29, 0.1);
+}
+.dspot-card.arb {
+  background: linear-gradient(135deg, #e8f8f0, #f7fdf9);
+  border-color: #5bc692;
+  border-left: 5px solid #0f7a4b;
+}
+.dspot-card.deal {
+  background: linear-gradient(135deg, #fff1ee, #fffaf8);
+  border-color: #f2b4a8;
+  border-left: 5px solid #c94732;
+}
+.dspot-badge {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #0f7a4b;
+  margin-bottom: 4px;
+}
+.dspot-card.deal .dspot-badge { color: #c94732; }
+.dspot-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #2b241d;
+  line-height: 1.35;
+}
+.dspot-sub {
+  font-size: 0.78rem;
+  color: #5f5347;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.digest-sort-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 9px 11px;
+  background: #fffdf8;
+  border: 1.2px solid #dfd3c0;
+  border-radius: 11px;
+}
+.d-sort-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6b5e50;
+}
+.d-sort {
+  background: #f4eee3;
+  border: 1px solid #d6c8b4;
+  color: #2b241d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.d-sort.active {
+  background: #2b241d;
+  border-color: #2b241d;
+  color: #fff;
+}
+.d-only-arb {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f7a4b;
+  cursor: pointer;
+}
+
+.d-card-arb {
+  border: 1.5px solid #68c99a;
+}
+.d-act-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: #2b241d;
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.d-pbox {
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin: 6px 0 8px;
+}
+.d-pbox-arb {
+  background: #e8f8f0;
+  border: 1.4px solid #68c99a;
+  border-left: 4px solid #0f7a4b;
+}
+.d-pbox-deal {
+  background: #fff3f0;
+  border: 1.2px solid #f4c1b8;
+  border-left: 4px solid #c94732;
+}
+.d-pbox-pts {
+  background: #fef8e3;
+  border: 1.2px solid #ebd182;
+  border-left: 4px solid #d4a72c;
+}
+.d-pbox-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.d-pbox-big-arb {
+  color: #0f7a4b;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.d-pill-arb {
+  background: #0f7a4b;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.d-pill-ch {
+  background: #fff;
+  border: 1px solid #7cd4a8;
+  color: #0f7a4b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+.d-pbox-big-deal {
+  color: #c94732;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.d-pill-save {
+  background: #c94732;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 7px;
+}
+.d-pbox-big-pts {
+  color: #5a3e00;
+  font-size: 1rem;
+  font-weight: 900;
+}
+.d-pbox-sub {
+  font-size: 0.78rem;
+  color: #4a4037;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.d-pbox-inline {
+  font-size: 0.78rem;
+  color: #6b5e50;
+  margin-left: 6px;
+}
+.d-pbar {
+  height: 5px;
+  background: #f5dbd5;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.d-pbar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e76f51, #c94732);
+  border-radius: 999px;
+}

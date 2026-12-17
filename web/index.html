@@ -53,10 +53,23 @@
               <button class="btn secondary small" id="copyThreadsDigestBtn" type="button">🧵 複製 Threads</button>
             </div>
           </div>
+          <div class="digest-kpi-strip" id="digestKpiStrip"></div>
           <div class="digest-meta" id="digestMeta">資料載入中...</div>
           <p class="digest-editor-note" id="digestEditorNote"></p>
         </div>
 
+        <div class="digest-spotlight" id="digestSpotlight"></div>
+        <div class="digest-sort-bar" id="digestSortBar">
+          <span class="d-sort-label">排序重點：</span>
+          <button class="d-sort active" data-sort="default" type="button">🔥 綜合精選</button>
+          <button class="d-sort" data-sort="profit" type="button">💰 淨利最高</button>
+          <button class="d-sort" data-sort="spread" type="button">💵 省最多金額</button>
+          <button class="d-sort" data-sort="discount" type="button">📉 折數最低</button>
+          <label class="d-only-arb">
+            <input type="checkbox" id="digestOnlyProfitable" />
+            <span>🟢 只看有明確利潤／價差</span>
+          </label>
+        </div>
         <div class="digest-cat-tabs" id="digestCatTabs"></div>
         <div class="digest-src-chips" id="digestSrcChips"></div>
         <div class="digest-disclosure" id="digestDisclosure">本頁記錄刊出時的價格與條件，部分連結含分潤。</div>

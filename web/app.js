@@ -719,6 +719,8 @@ const DIGEST_CATS = [
 let currentDigest = null;
 let digestCatFilter = "all";
 let digestSrcFilter = "all";
+let digestSortMode = "default";
+let digestOnlyProfitable = false;
 
 function escHtml(str) {
   return String(str ?? "")
@@ -728,12 +730,151 @@ function escHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+function fmtNtd(v) {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return "";
+  return `$${Math.round(Number(v)).toLocaleString("zh-TW")}`;
+}
+
+function renderCardProfitBox(it) {
+  const netP = Number(it.est_net_profit || 0);
+  const netM = it.est_net_margin_pct;
+  const buyP = it.buy_price;
+  const refP = it.ref_price;
+  const spread = Number(it.spread_amount || 0);
+  const disc = Number(it.discount_pct || 0);
+  const zh = it.discount_zh || "";
+
+  // 1. 套利型（精算淨利 >= 60）
+  if (netP >= 60) {
+    const flow =
+      buyP && refP
+        ? `進貨 ${fmtNtd(buyP)} → 市場賣 ${fmtNtd(refP)}（價差 ${fmtNtd(refP - buyP)}）`
+        : "";
+    return `
+      <div class="d-pbox d-pbox-arb">
+        <div class="d-pbox-top">
+          <span class="d-pbox-big-arb">💰 預估淨利 +${fmtNtd(netP)}</span>
+          ${netM !== null && netM !== undefined ? `<span class="d-pill-arb">淨利率 ${Number(netM).toFixed(1)}%</span>` : ""}
+          ${it.best_channel ? `<span class="d-pill-ch">${escHtml(it.best_channel)}</span>` : ""}
+        </div>
+        ${flow ? `<div class="d-pbox-sub">${flow}</div>` : ""}
+      </div>`;
+  }
+
+  // 2. 有明確價差／折數的電商下殺
+  if (spread > 0) {
+    const pct = Math.min(95, Math.max(8, Math.round(disc)));
+    const saveBadge =
+      `🔥 現省 ${fmtNtd(spread)}` +
+      (zh ? `（${escHtml(zh)}）` : disc > 0 ? `（-${Math.round(disc)}%）` : "");
+    const origStr = it.original_price
+      ? `<s>${escHtml(it.original_price)}</s>`
+      : refP
+      ? `<s>原價 ${fmtNtd(refP)}</s>`
+      : "";
+    return `
+      <div class="d-pbox d-pbox-deal">
+        <div class="d-pbox-top">
+          <span class="d-pbox-big-deal">${escHtml(it.price_highlight || fmtNtd(buyP))}</span>
+          <span class="d-pill-save">${saveBadge}</span>
+        </div>
+        <div class="d-pbox-sub">${origStr}${disc > 0 ? ` ・ 折扣力度 ${Math.round(disc)}%` : ""}</div>
+        <div class="d-pbar"><div class="d-pbar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }
+
+  // 3. 免費／點數／買一送一
+  if (it.price_highlight) {
+    if (it.badge_type === "points") {
+      return `
+        <div class="d-pbox d-pbox-pts">
+          <span class="d-pbox-big-pts">🎁 ${escHtml(it.price_highlight)}</span>
+          <span class="d-pbox-inline">零成本／高回饋</span>
+        </div>`;
+    }
+    return `
+      <div class="d-pbox d-pbox-pts">
+        <span class="d-pbox-big-deal">${escHtml(it.price_highlight)}</span>
+        ${it.original_price ? `<span class="d-pbox-inline">（${escHtml(it.original_price)}）</span>` : ""}
+      </div>`;
+  }
+  return "";
+}
+
+function renderDigestCardHtml(it) {
+  const link = it.url
+    ? `<a class="d-link" href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a>`
+    : `<span class="d-link muted">現場活動・無網址</span>`;
+  return `
+    <article class="d-card ${(it.est_net_profit || 0) >= 60 ? "d-card-arb" : ""}">
+      <div class="d-card-meta">
+        ${it.action_tag ? `<span class="d-act-tag">${escHtml(it.action_tag)}</span>` : ""}
+        <span class="d-merchant">${escHtml(it.merchant || "精選情報")}</span>
+        <span class="d-expiry">${escHtml(it.expiry || "效期未標示")}</span>
+        <span class="d-source">${escHtml(it.source_platform || "")}</span>
+      </div>
+      <h4 class="d-title">${escHtml(it.title || "")}</h4>
+      ${renderCardProfitBox(it)}
+      ${it.conditions ? `<p class="d-cond">${escHtml(it.conditions)}</p>` : ""}
+      <div class="d-foot">${link}</div>
+    </article>`;
+}
+
 function renderDigestView(dg) {
   currentDigest = dg;
   const items = dg.items || [];
   document.getElementById("digestTitle").textContent = `📰 ${dg.title || "省錢懶人包"}`;
   document.getElementById("digestIssueBadge").textContent = dg.issue_label || dg.date || "今日刊";
   document.getElementById("digestEnginePill").textContent = dg.engine ? `AI 引擎：${dg.engine}` : "";
+
+  // Profit Summary KPI 4-tile strip
+  const ps = dg.profit_summary || {};
+  const arbCount = ps.arbitrage_count ?? items.filter((x) => (x.est_net_profit || 0) >= 60).length;
+  const topNet = ps.top_net_profit ?? Math.max(0, ...items.map((x) => Number(x.est_net_profit || 0)));
+  const topSpread = ps.top_spread_amount ?? Math.max(0, ...items.map((x) => Number(x.spread_amount || 0)));
+  const bestZh = ps.best_discount_zh || "";
+  document.getElementById("digestKpiStrip").innerHTML = `
+    <div class="dkpi dkpi-arb"><span>🟢 可套利精選</span><strong>${arbCount} 筆</strong></div>
+    <div class="dkpi dkpi-arb"><span>💰 單件最高淨利</span><strong>+${fmtNtd(topNet)}</strong></div>
+    <div class="dkpi dkpi-deal"><span>🔥 最大現省價差</span><strong>${fmtNtd(topSpread)}</strong></div>
+    <div class="dkpi dkpi-deal"><span>📉 最殺折數</span><strong>${escHtml(bestZh || "—")}</strong></div>
+  `;
+
+  // Top 3 Profit & Spread Spotlight Strip
+  const topArb = [...items]
+    .filter((x) => (x.est_net_profit || 0) >= 60)
+    .sort((a, b) => (b.est_net_profit || 0) - (a.est_net_profit || 0));
+  const topDeal = [...items]
+    .filter((x) => (x.est_net_profit || 0) < 60 && (x.spread_amount || 0) > 0)
+    .sort((a, b) => (b.spread_amount || 0) - (a.spread_amount || 0));
+  const spotlightList = [...topArb.slice(0, 2), ...topDeal.slice(0, 2)].slice(0, 3);
+  const spotEl = document.getElementById("digestSpotlight");
+  if (spotlightList.length) {
+    spotEl.innerHTML =
+      `<div class="dspot-head">⚡ 今日最大利潤／價差速報（一眼看重點）</div><div class="dspot-grid">` +
+      spotlightList
+        .map((it) => {
+          const isArb = (it.est_net_profit || 0) >= 60;
+          const headline = isArb
+            ? `💰 淨利 +${fmtNtd(it.est_net_profit)}（${Number(it.est_net_margin_pct || 0).toFixed(0)}%｜${escHtml(it.best_channel || "")}）`
+            : `🔥 現省 ${fmtNtd(it.spread_amount)}${it.discount_zh ? `（${escHtml(it.discount_zh)}）` : ""}`;
+          const sub =
+            it.buy_price && it.ref_price
+              ? `${isArb ? "進貨" : "特價"} ${fmtNtd(it.buy_price)} → ${isArb ? "市價" : "原價"} ${fmtNtd(it.ref_price)}`
+              : escHtml(it.price_highlight || "");
+          return `
+            <a class="dspot-card ${isArb ? "arb" : "deal"}" href="${escHtml(it.url || "#")}" target="_blank" rel="noopener noreferrer">
+              <div class="dspot-badge">${headline}</div>
+              <div class="dspot-title">${escHtml(it.merchant)}｜${escHtml(it.title)}</div>
+              <div class="dspot-sub">${sub}</div>
+            </a>`;
+        })
+        .join("") +
+      `</div>`;
+  } else {
+    spotEl.innerHTML = "";
+  }
+
   const stats = dg.source_stats || {};
   const statsStr = Object.entries(stats)
     .filter(([, v]) => v > 0)
@@ -790,45 +931,46 @@ function renderDigestView(dg) {
     })
   );
 
-  // Sections & warm newspaper cards
+  const passesFilters = (it) => {
+    if (digestCatFilter !== "all" && (it.category || "flash_sale") !== digestCatFilter) return false;
+    if (digestSrcFilter !== "all" && it.source_platform !== digestSrcFilter) return false;
+    if (digestOnlyProfitable && !((it.est_net_profit || 0) >= 60 || (it.spread_amount || 0) >= 200)) return false;
+    return true;
+  };
+
   const secWrap = document.getElementById("digestSections");
+  // 若選了「淨利最高 / 省最多金額 / 折數最低」，直接跨分類按數值由高到低一覽排行！
+  if (digestSortMode !== "default") {
+    const flat = items.filter(passesFilters);
+    if (digestSortMode === "profit") {
+      flat.sort((a, b) => (b.est_net_profit || -1) - (a.est_net_profit || -1) || (b.spread_amount || 0) - (a.spread_amount || 0));
+    } else if (digestSortMode === "spread") {
+      flat.sort((a, b) => (b.spread_amount || 0) - (a.spread_amount || 0) || (b.est_net_profit || 0) - (a.est_net_profit || 0));
+    } else if (digestSortMode === "discount") {
+      flat.sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0) || (b.spread_amount || 0) - (a.spread_amount || 0));
+    }
+    const labels = {
+      profit: "💰 依預估套利淨利由高到低排行",
+      spread: "💵 依現省價差金額由高到低排行",
+      discount: "📉 依折扣力度（折數最低）由高到低排行",
+    };
+    secWrap.innerHTML = flat.length
+      ? `<section class="d-section">
+          <div class="d-sec-head"><span class="d-sec-num">TOP</span><h3>${labels[digestSortMode]}</h3><span class="d-sec-cnt">${flat.length} 則</span></div>
+          <div class="d-card-grid">${flat.map(renderDigestCardHtml).join("")}</div>
+        </section>`
+      : `<div class="d-empty">目前篩選條件下無符合的情報項目。</div>`;
+    return;
+  }
+
+  // 預設分類檢視（每個分類內優先把可套利與高價差排前面）
   const blocks = [];
   for (const meta of DIGEST_CATS) {
     if (digestCatFilter !== "all" && digestCatFilter !== meta.id) continue;
-    const list = (byCat[meta.id] || []).filter(
-      (it) => digestSrcFilter === "all" || it.source_platform === digestSrcFilter
-    );
+    const list = (byCat[meta.id] || [])
+      .filter(passesFilters)
+      .sort((a, b) => (b.est_net_profit || 0) - (a.est_net_profit || 0) || (b.spread_amount || 0) - (a.spread_amount || 0));
     if (!list.length) continue;
-    const cards = list
-      .map((it) => {
-        let priceHtml = "";
-        if (it.price_highlight) {
-          if (it.badge_type === "points") {
-            priceHtml = `<span class="d-points">${escHtml(it.price_highlight)}</span>`;
-          } else {
-            const orig = it.original_price
-              ? ` <span class="d-orig">（${escHtml(it.original_price)}）</span>`
-              : "";
-            priceHtml = `<div class="d-price-row"><span class="d-price">${escHtml(it.price_highlight)}</span>${orig}</div>`;
-          }
-        }
-        const link = it.url
-          ? `<a class="d-link" href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer">原連結 ↗</a>`
-          : `<span class="d-link muted">現場活動・無網址</span>`;
-        return `
-          <article class="d-card">
-            <div class="d-card-meta">
-              <span class="d-merchant">${escHtml(it.merchant || "精選情報")}</span>
-              <span class="d-expiry">${escHtml(it.expiry || "效期未標示")}</span>
-              <span class="d-source">${escHtml(it.source_platform || "")}</span>
-            </div>
-            <h4 class="d-title">${escHtml(it.title || "")}</h4>
-            ${priceHtml}
-            ${it.conditions ? `<p class="d-cond">${escHtml(it.conditions)}</p>` : ""}
-            <div class="d-foot">${link}</div>
-          </article>`;
-      })
-      .join("");
     blocks.push(`
       <section class="d-section">
         <div class="d-sec-head">
@@ -836,7 +978,7 @@ function renderDigestView(dg) {
           <h3>${meta.emoji} ${meta.title}</h3>
           <span class="d-sec-cnt">${list.length} 則</span>
         </div>
-        <div class="d-card-grid">${cards}</div>
+        <div class="d-card-grid">${list.map(renderDigestCardHtml).join("")}</div>
       </section>`);
   }
   secWrap.innerHTML =
@@ -884,6 +1026,18 @@ async function initDigestTab() {
   });
   document.getElementById("copyThreadsDigestBtn")?.addEventListener("click", () => {
     if (currentDigest?.threads_post) navigator.clipboard.writeText(currentDigest.threads_post);
+  });
+  document.querySelectorAll("#digestSortBar .d-sort").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#digestSortBar .d-sort").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      digestSortMode = btn.dataset.sort;
+      if (currentDigest) renderDigestView(currentDigest);
+    });
+  });
+  document.getElementById("digestOnlyProfitable")?.addEventListener("change", (e) => {
+    digestOnlyProfitable = Boolean(e.target.checked);
+    if (currentDigest) renderDigestView(currentDigest);
   });
 }
 

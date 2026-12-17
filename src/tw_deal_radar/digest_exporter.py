@@ -24,23 +24,57 @@ CATEGORY_META = [
 ]
 
 
+def compute_profit_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
+    arb_items = [it for it in items if (it.get("est_net_profit") or 0) >= 60]
+    top_profit = max((float(it.get("est_net_profit") or 0) for it in items), default=0.0)
+    top_spread = max((float(it.get("spread_amount") or 0) for it in items), default=0.0)
+    best_disc = max((float(it.get("discount_pct") or 0) for it in items), default=0.0)
+    zhe = round((100.0 - best_disc) / 10.0, 1) if 0 < best_disc < 100 else None
+    return {
+        "arbitrage_count": len(arb_items),
+        "top_net_profit": int(round(top_profit)),
+        "top_spread_amount": int(round(top_spread)),
+        "best_discount_pct": round(best_disc, 1),
+        "best_discount_zh": f"{zhe:g} 折" if zhe and zhe > 0 else "",
+    }
+
+
 def build_line_digest_text(digest: dict[str, Any], share_url: str = PUBLIC_SITE_URL) -> str:
     items = digest.get("items") or []
-    top = [it for it in items if it.get("category") == "featured"] or items[:6]
+    summary = digest.get("profit_summary") or compute_profit_summary(items)
+    arb = sorted([it for it in items if (it.get("est_net_profit") or 0) >= 60],
+                 key=lambda x: float(x.get("est_net_profit") or 0), reverse=True)
+    top_spread = sorted([it for it in items if it not in arb],
+                        key=lambda x: (float(x.get("spread_amount") or 0), float(x.get("score") or 0)), reverse=True)
     lines = [
         f"🔥【{digest.get('title', '省錢懶人包')}｜{digest.get('issue_label', '')}】",
-        f"參考 {digest.get('raw_count', 0)} 則多平台情報，今日精選 {len(items)} 則！",
+        f"參考 {digest.get('raw_count', 0)} 則 → 收錄 {len(items)} 則｜"
+        f"可套利 {summary['arbitrage_count']} 筆・最高淨利 +${summary['top_net_profit']:,}・最大價差省 ${summary['top_spread_amount']:,}",
     ]
     if digest.get("editor_note"):
         lines.append(f"💡 {digest['editor_note']}")
+    if arb:
+        lines.append("")
+        lines.append("💰 今日實貨／組合套利精選：")
+        for idx, it in enumerate(arb[:3], 1):
+            np = int(it["est_net_profit"])
+            nm = it.get("est_net_margin_pct") or 0
+            ch = it.get("best_channel") or ""
+            lines.append(f"{idx}. [{it['merchant']}] {it['title']} → 淨賺 +${np:,}（{nm:.0f}%｜{ch}）")
     lines.append("")
-    lines.append("💥 今日超值精選搶先看：")
-    for idx, it in enumerate(top[:6], 1):
-        hl = f"【{it['price_highlight']}】" if it.get("price_highlight") else ""
-        exp = f"（{it['expiry']}）" if it.get("expiry") and it["expiry"] != "效期未標示" else ""
-        lines.append(f"{idx}. [{it['merchant']}] {it['title']} {hl}{exp}")
+    lines.append("💥 今日最大價差／必搶優惠：")
+    for idx, it in enumerate(top_spread[:4], 1):
+        sp = it.get("spread_amount")
+        zh = it.get("discount_zh")
+        if sp and sp > 0:
+            tag = f"【{it.get('price_highlight', '')}｜現省 ${int(sp):,}" + (f"・{zh}" if zh else "") + "】"
+        elif it.get("price_highlight"):
+            tag = f"【{it['price_highlight']}】"
+        else:
+            tag = ""
+        lines.append(f"{idx}. [{it['merchant']}] {it['title']} {tag}")
     lines.append("")
-    lines.append(f"👉 完整 {len(items)} 則懶人包＋原連結：\n{share_url}")
+    lines.append(f"👉 完整 {len(items)} 則懶人包＋利潤排行：\n{share_url}")
     lines.append("※ 本頁記錄刊出時的價格與條件，部分連結含分潤。")
     return "\n".join(lines)
 
@@ -66,13 +100,67 @@ def _esc(val: Any) -> str:
     return html.escape(str(val or ""), quote=True)
 
 
+def _render_profit_box(it: dict[str, Any]) -> str:
+    net_p = it.get("est_net_profit")
+    net_m = it.get("est_net_margin_pct")
+    best_ch = _esc(it.get("best_channel") or "")
+    buy_p = it.get("buy_price")
+    ref_p = it.get("ref_price")
+    spread = it.get("spread_amount")
+    disc = it.get("discount_pct")
+    zh = _esc(it.get("discount_zh") or "")
+    hl = _esc(it.get("price_highlight") or "")
+    orig = _esc(it.get("original_price") or "")
+
+    # 1. 套利型（精算淨利 >= 60）
+    if net_p is not None and float(net_p) >= 60:
+        margin_html = f'<span class="pbox-pill-arb">淨利率 {float(net_m):.1f}%</span>' if net_m is not None else ""
+        ch_html = f'<span class="pbox-ch">{best_ch}</span>' if best_ch else ""
+        flow_html = (
+            f'<div class="pbox-sub">進貨 ${int(buy_p):,} → 市場賣 ${int(ref_p):,}（價差 ${int(ref_p - buy_p):,}）</div>'
+            if (buy_p and ref_p) else ""
+        )
+        return (
+            '<div class="pbox pbox-arb">'
+            f'<div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +${int(net_p):,}</span>'
+            f'{margin_html}{ch_html}</div>'
+            f'{flow_html}'
+            '</div>'
+        )
+
+    # 2. 有明確價差／折數的電商特價
+    if spread is not None and float(spread) > 0:
+        pct = min(95, max(8, int(round(float(disc or 0)))))
+        disc_part = f"（{zh}）" if zh else (f"（-{int(round(float(disc)))}%）" if disc else "")
+        save_badge = f"🔥 現省 ${int(spread):,}{disc_part}"
+        orig_txt = f"<s>{orig}</s>" if orig else (f"<s>原價 ${int(ref_p):,}</s>" if ref_p else "")
+        main_p = hl or (f"${int(buy_p):,}" if buy_p else "")
+        return (
+            '<div class="pbox pbox-deal">'
+            f'<div class="pbox-top"><span class="pbox-big-deal">{main_p}</span>'
+            f'<span class="pbox-save">{save_badge}</span></div>'
+            f'<div class="pbox-sub">{orig_txt}</div>'
+            f'<div class="pbox-bar"><div class="pbox-bar-fill" style="width:{pct}%"></div></div>'
+            '</div>'
+        )
+
+    # 3. 免費／點數／買一送一
+    if hl:
+        if it.get("badge_type") == "points":
+            return f'<div class="pbox pbox-pts"><span class="pbox-big-pts">🎁 {hl}</span><span class="pbox-sub-inline">零成本／高回饋</span></div>'
+        orig_inline = f' <span class="pbox-sub-inline">（{orig}）</span>' if orig else ""
+        return f'<div class="pbox pbox-pts"><span class="pbox-big-deal">{hl}</span>{orig_inline}</div>'
+    return ""
+
+
 def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dict[str, Any]]) -> str:
-    """產出獨立手機版暖米色報紙風懶人包網頁（web/digest.html，適合公開導流 LINE/Threads）。"""
+    """產出獨立手機版暖米色報紙風懶人包網頁（web/digest.html，強調利潤與價差重點）。"""
     title = _esc(digest.get("title") or "TW-DealRadar 省錢懶人包")
     issue_label = _esc(digest.get("issue_label") or "")
     window_text = _esc(digest.get("window_text") or "")
     raw_count = int(digest.get("raw_count") or 0)
     items = digest.get("items") or []
+    summary = digest.get("profit_summary") or compute_profit_summary(items)
     editor_note = _esc(digest.get("editor_note") or "")
     disclosure = _esc(digest.get("disclosure") or "本頁記錄刊出時的價格與條件，部分連結含分潤。")
     engine_label = _esc(f"{digest.get('engine', '')} ({digest.get('model', '')})")
@@ -104,30 +192,25 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
             continue
         cards = []
         for it in cat_items:
-            hl = _esc(it.get("price_highlight") or "")
-            orig = _esc(it.get("original_price") or "")
-            price_html = ""
-            if hl:
-                if it.get("badge_type") == "points":
-                    price_html = f'<span class="badge-points">{hl}</span>'
-                else:
-                    orig_html = f' <span class="orig-price">（{orig}）</span>' if orig else ""
-                    price_html = f'<div class="price-row"><span class="price-main">{hl}</span>{orig_html}</div>'
+            pbox = _render_profit_box(it)
             url = _esc(it.get("url") or "")
             link_html = (
-                f'<a class="card-link" href="{url}" target="_blank" rel="noopener noreferrer">原連結 ↗</a>'
+                f'<a class="card-link" href="{url}" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a>'
                 if url else '<span class="card-link muted">現場活動・無網址</span>'
             )
             cond = _esc(it.get("conditions") or "")
+            tag = _esc(it.get("action_tag") or "")
+            is_arb = "1" if (it.get("est_net_profit") or 0) >= 60 else "0"
             cards.append(f"""
-        <article class="deal-card" data-category="{_esc(code)}" data-source="{_esc(it.get('source_platform', ''))}">
+        <article class="deal-card" data-category="{_esc(code)}" data-source="{_esc(it.get('source_platform', ''))}" data-arb="{is_arb}">
           <div class="card-meta">
+            {f'<span class="act-tag">{tag}</span>' if tag else ''}
             <span class="merchant-pill">{_esc(it.get('merchant', ''))}</span>
             <span class="expiry-text">{_esc(it.get('expiry', '效期未標示'))}</span>
             <span class="source-chip">{_esc(it.get('source_platform', ''))}</span>
           </div>
           <h3 class="card-title">{_esc(it.get('title', ''))}</h3>
-          {price_html}
+          {pbox}
           {f'<p class="card-cond">{cond}</p>' if cond else ''}
           <div class="card-foot">{link_html}</div>
         </article>""")
@@ -157,7 +240,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     :root {{
       --bg:#f8f3ea; --paper:#fffdf8; --ink:#2b241d; --muted:#766a5e;
       --line:#e4dacb; --accent:#c94732; --accent-soft:#fdebe7;
-      --gold:#f7d469; --gold-ink:#5a3e00;
+      --gold:#f7d469; --gold-ink:#5a3e00; --arb:#0f7a4b; --arb-bg:#e8f8f0;
     }}
     * {{ box-sizing:border-box; }}
     body {{
@@ -165,7 +248,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
       font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
       line-height:1.55;
     }}
-    .wrap {{ max-width:560px; margin:0 auto; padding:16px 14px 48px; }}
+    .wrap {{ max-width:580px; margin:0 auto; padding:16px 14px 48px; }}
     .masthead {{
       background:var(--paper); border:1.5px solid var(--ink); border-radius:16px;
       padding:16px; box-shadow:3px 3px 0 rgba(43,36,29,.12);
@@ -178,6 +261,15 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
       background:var(--gold); color:var(--gold-ink); border:1px solid #d4a72c;
       font-weight:700; font-size:13px; padding:2px 10px; border-radius:7px;
     }}
+    .kpi-strip {{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }}
+    @media (max-width:480px) {{ .kpi-strip {{ grid-template-columns:repeat(2,1fr); }} }}
+    .kpi-tile {{ background:#fbf6ec; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }}
+    .kpi-tile span {{ display:block; font-size:11px; color:var(--muted); }}
+    .kpi-tile strong {{ font-size:16px; font-weight:800; color:var(--ink); }}
+    .kpi-tile.arb {{ background:var(--arb-bg); border-color:#9de0be; }}
+    .kpi-tile.arb strong {{ color:var(--arb); }}
+    .kpi-tile.deal {{ background:var(--accent-soft); border-color:#f4b8ae; }}
+    .kpi-tile.deal strong {{ color:var(--accent); }}
     .archive-wrap {{ position:relative; }}
     .archive-btn {{
       background:#f3ece0; border:1px solid var(--line); color:var(--muted);
@@ -229,22 +321,30 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
       background:var(--paper); border:1.2px solid #d9cdbc; border-radius:14px;
       padding:13px 14px; box-shadow:0 2px 6px rgba(43,36,29,.04);
     }}
-    .card-meta {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; margin-bottom:5px; }}
+    .card-meta {{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; margin-bottom:6px; }}
+    .act-tag {{ font-size:11px; font-weight:800; background:#2b241d; color:#fff; padding:2px 7px; border-radius:6px; }}
     .merchant-pill {{ font-weight:700; }}
     .expiry-text {{ color:var(--muted); }}
     .source-chip {{
       margin-left:auto; font-size:11px; color:var(--muted);
       background:#f4eee3; padding:1px 7px; border-radius:999px;
     }}
-    .card-title {{ margin:2px 0 6px; font-size:15.5px; font-weight:700; line-height:1.4; }}
-    .price-row {{ margin:4px 0 6px; }}
-    .price-main {{ color:var(--accent); font-size:18px; font-weight:800; }}
-    .orig-price {{ color:var(--muted); font-size:13px; }}
-    .badge-points {{
-      display:inline-block; background:var(--gold); color:var(--gold-ink);
-      border:1px solid #d4a72c; font-weight:800; font-size:14px;
-      padding:2px 10px; border-radius:7px; margin:3px 0 6px;
-    }}
+    .card-title {{ margin:2px 0 8px; font-size:15.5px; font-weight:700; line-height:1.4; }}
+    .pbox {{ border-radius:10px; padding:9px 11px; margin:6px 0 8px; }}
+    .pbox-arb {{ background:var(--arb-bg); border:1.5px solid #68c99a; border-left:4px solid var(--arb); }}
+    .pbox-deal {{ background:#fff3f0; border:1.2px solid #f4c1b8; border-left:4px solid var(--accent); }}
+    .pbox-pts {{ background:#fef8e3; border:1.2px solid #ebd182; border-left:4px solid #d4a72c; }}
+    .pbox-top {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+    .pbox-big-arb {{ color:var(--arb); font-size:18px; font-weight:900; }}
+    .pbox-pill-arb {{ background:var(--arb); color:#fff; font-size:11.5px; font-weight:800; padding:2px 8px; border-radius:999px; }}
+    .pbox-ch {{ background:#fff; border:1px solid #8bd4af; color:var(--arb); font-size:11px; font-weight:700; padding:1px 7px; border-radius:6px; }}
+    .pbox-big-deal {{ color:var(--accent); font-size:18px; font-weight:900; }}
+    .pbox-save {{ background:var(--accent); color:#fff; font-size:12px; font-weight:800; padding:2px 8px; border-radius:7px; }}
+    .pbox-big-pts {{ color:var(--gold-ink); font-size:16px; font-weight:900; }}
+    .pbox-sub {{ font-size:12.5px; color:#4f463d; margin-top:4px; font-weight:600; }}
+    .pbox-sub-inline {{ font-size:12px; color:var(--muted); margin-left:6px; }}
+    .pbox-bar {{ height:5px; background:#f5dbd5; border-radius:999px; overflow:hidden; margin-top:6px; }}
+    .pbox-bar-fill {{ height:100%; background:linear-gradient(90deg,#e76f51,#c94732); border-radius:999px; }}
     .card-cond {{ margin:4px 0 8px; font-size:13px; color:#5a5046; }}
     .card-foot {{ display:flex; justify-content:space-between; padding-top:6px; border-top:1px dashed var(--line); }}
     .card-link {{ color:var(--accent); font-size:13px; font-weight:700; text-decoration:none; }}
@@ -267,6 +367,12 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
           <div class="archive-menu" id="archMenu">{arch_links}</div>
         </div>
         <span style="font-size:11px;color:var(--muted);margin-left:auto;">{engine_label}</span>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-tile arb"><span>🟢 可套利精選</span><strong>{summary['arbitrage_count']} 筆</strong></div>
+        <div class="kpi-tile arb"><span>💰 單件最高淨利</span><strong>+${summary['top_net_profit']:,}</strong></div>
+        <div class="kpi-tile deal"><span>🔥 最大現省價差</span><strong>${summary['top_spread_amount']:,}</strong></div>
+        <div class="kpi-tile deal"><span>📉 最殺折數</span><strong>{_esc(summary['best_discount_zh'] or '—')}</strong></div>
       </div>
       <div class="meta-lines">
         <div>資料區間：{window_text}</div>
@@ -353,6 +459,7 @@ def build_and_export_digest(
         "model": edited["model"],
         "editor_note": edited.get("editor_note") or "",
         "disclosure": "本頁記錄刊出時的價格與條件，部分連結含分潤。",
+        "profit_summary": compute_profit_summary(edited["items"]),
         "items": edited["items"],
     }
     digest["line_post"] = build_line_digest_text(digest)
