@@ -120,10 +120,36 @@ tw-deal-radar/
 1. 在 GitHub Repo 的 **Settings → Pages → Source** 選擇 **GitHub Actions**，推上 `main` 即自動發佈至 `https://<你的帳號>.github.io/tw-deal-radar/`。
 2. 在 **Settings → Secrets and variables → Actions** 新增 `LINE_CHANNEL_ACCESS_TOKEN` 與 `LINE_TARGET_ID`，`.github/workflows/scheduled-line-alert.yml` 將自動於台灣時間每日 **12:05 與 19:05**（酷澎 WOW 閃購時段）發送雙軌快報至您的 LINE（只有達標或突破歷史低價時才發）。
 
-## 每日發布流程（唯一寫入者：Mac）
+## Windows 排程機（取代 Mac）
+
+一次性設定（在 Windows 那台）：
+
+1. 安裝 **Git for Windows**（含 Git Credential Manager）、**Python 3.10+**（勾選 Add to PATH）、**Claude Code**（`claude` 指令要能用，並先在終端機執行一次 `claude` 完成登入）。
+2. 取得程式並安裝套件：
+   ```powershell
+   git clone https://github.com/chikai0712/tw-deal-radar.git $HOME\tw-deal-radar
+   cd $HOME\tw-deal-radar
+   py -3 -m pip install Pillow
+   ```
+3. 先手動跑一次（不推送）確認沒問題，再帶 `-Push` 跑一次確認推得上去：
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_windows_daily.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run_windows_daily.ps1 -Push
+   ```
+4. 註冊排程（每天 09:00 起每 3 小時，09/12/15/18/21）：
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install_windows_task.ps1
+   ```
+   紀錄檔在 `logs\scheduled.log`；要 24 小時不間斷改用 `-Runs 8`。排程以你的帳號執行，需保持登入（鎖定畫面可以），電腦睡眠時會被喚醒執行。
+
+> 換到 Windows 後，請停用 Mac 的 launchd 排程，避免兩台同時推送：
+> `launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.ckchiu.tw-deal-radar.daily.plist`
+
+## 每日發布流程（唯一寫入者：一台排程機）
 
 ```
-18:50  Mac launchd → scripts/run_local_daily.sh --push
+09/12/15/18/21  Windows 工作排程器 → scripts\run_windows_daily.ps1 -Push
+              （或 Mac：scripts/run_local_daily.sh --push）
         ├─ 自動切回 main（有未提交修改就中止，不動你的工作）
         ├─ build-web --sync-market --record-history --with-digest --provider claude-cli
         │     他網比價 → 價格快照 → 多平台情報 → 跨網核實 → 桌面 Claude 編輯 → 連結守門

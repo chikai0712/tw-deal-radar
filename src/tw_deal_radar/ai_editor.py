@@ -57,9 +57,24 @@ EDITOR_SYSTEM_PROMPT = """你是台灣人氣「省錢懶人包」的主編。請
 def find_desktop_cli(name: str) -> Optional[str]:
     """尋找本機桌面 AI CLI（含 Homebrew 與 NVM 路徑，確保 launchd/非互動 shell 也能找到）。"""
     found = shutil.which(name)
-    if found:
+    if found and (os.name != "nt" or found.lower().endswith(".exe")):
         return found
     home = Path.home()
+    if os.name == "nt":
+        # Windows：優先原生 .exe（Claude Code 原生安裝器放在 %USERPROFILE%\.local\bin），
+        # 再找 npm 全域安裝的 .cmd；.exe 不經 cmd.exe 轉譯，參數（空字串、JSON）最不容易被吃掉
+        appdata = os.environ.get("APPDATA", str(home / "AppData" / "Roaming"))
+        localapp = os.environ.get("LOCALAPPDATA", str(home / "AppData" / "Local"))
+        win_candidates = [
+            str(home / ".local" / "bin" / f"{name}.exe"),
+            str(Path(localapp) / "Programs" / name / f"{name}.exe"),
+            str(Path(appdata) / "npm" / f"{name}.cmd"),
+            str(Path(appdata) / "npm" / f"{name}.exe"),
+        ]
+        for path in win_candidates:
+            if os.path.isfile(path):
+                return path
+        return shutil.which(name)
     candidates = [
         f"/opt/homebrew/bin/{name}",
         f"/usr/local/bin/{name}",
@@ -113,7 +128,7 @@ def _extract_json_obj(text: str) -> dict[str, Any]:
 def _call_claude_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str, Any]:
     env = os.environ.copy()
     cli_dir = str(Path(cli_path).parent)
-    env["PATH"] = f"{cli_dir}:/opt/homebrew/bin:/usr/local/bin:{env.get('PATH', '')}"
+    env["PATH"] = os.pathsep.join([cli_dir, "/opt/homebrew/bin", "/usr/local/bin", env.get("PATH", "")])
     model = os.getenv("CLAUDE_CLI_MODEL", "haiku").strip()
     cmd = [
         cli_path,
@@ -134,6 +149,8 @@ def _call_claude_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str
         input=prompt,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=timeout,
         env=env,
     )
@@ -145,7 +162,7 @@ def _call_claude_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str
 def _call_codex_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str, Any]:
     env = os.environ.copy()
     cli_dir = str(Path(cli_path).parent)
-    env["PATH"] = f"{cli_dir}:/opt/homebrew/bin:/usr/local/bin:{env.get('PATH', '')}"
+    env["PATH"] = os.pathsep.join([cli_dir, "/opt/homebrew/bin", "/usr/local/bin", env.get("PATH", "")])
     with tempfile.NamedTemporaryFile(suffix=".txt", delete=False) as tf:
         out_path = tf.name
     try:
@@ -154,6 +171,8 @@ def _call_codex_cli(prompt: str, cli_path: str, timeout: int = 180) -> dict[str,
             input=prompt,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             env=env,
         )
