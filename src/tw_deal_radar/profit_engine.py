@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from typing import Optional
 
 from .config import (
@@ -289,9 +289,71 @@ class RoutingDecision:
     bundle_3x_shopee: Optional[ProfitResult]
     max_buy_price_shopee_20pct: float
     max_buy_price_myship_20pct: float
+    flags: list[str] = field(default_factory=list)
+
+
+# 原價超過進價 3 倍 → 視為灌水原價，不採計「原價折扣」動能
+MSRP_SUSPECT_RATIO = 3.0
+# 他網公開價比我們的進價還低 3% 以上 → 不該從這裡進貨
+CHEAPER_ELSEWHERE_RATIO = 0.97
 
 
 def classify_opportunity(
+    purchase_price: float,
+    benchmark_sell_price: float,
+    package_size_tier: str = "convenience_store",
+    is_first_order: bool = False,
+    normal_price: Optional[float] = None,
+    median_30d_price: Optional[float] = None,
+    sold_ratio: Optional[int] = None,
+    monthly_buyers: Optional[int] = None,
+    competing_low_price: Optional[float] = None,
+    is_promo_day: bool = False,
+    competing_low_channel: str = "",
+) -> RoutingDecision:
+    """雙軌決策＋資料品質守門：灌水原價不計折扣動能、他網更便宜時改判觀察並提示改從他網進貨。"""
+    flags: list[str] = []
+    msrp_suspect = bool(normal_price and purchase_price > 0 and normal_price > purchase_price * MSRP_SUSPECT_RATIO)
+    if msrp_suspect:
+        flags.append("MSRP_SUSPECT")
+
+    dec = _classify_opportunity_core(
+        purchase_price=purchase_price,
+        benchmark_sell_price=benchmark_sell_price,
+        package_size_tier=package_size_tier,
+        is_first_order=is_first_order,
+        normal_price=None if msrp_suspect else normal_price,
+        median_30d_price=median_30d_price,
+        sold_ratio=sold_ratio,
+        monthly_buyers=monthly_buyers,
+        competing_low_price=competing_low_price,
+        is_promo_day=is_promo_day,
+    )
+
+    cheaper = bool(
+        competing_low_price
+        and competing_low_price > 0
+        and competing_low_price < purchase_price * CHEAPER_ELSEWHERE_RATIO
+    )
+    if cheaper and dec.track != "EXCLUDE_FIRST_ORDER":
+        flags.append("CHEAPER_ELSEWHERE")
+        ch = (competing_low_channel or "他網").split(" (")[0]
+        gap = purchase_price - float(competing_low_price or 0)
+        dec = replace(
+            dec,
+            track="CHEAPER_ELSEWHERE",
+            badge="⚪ 他網更便宜（暫不進貨）",
+            score=round(min(dec.score, 30.0) * 0.5, 1),
+            reason=(
+                f"{ch} 公開價 NT${float(competing_low_price or 0):.0f} 比目前進價 NT${purchase_price:.0f} 便宜 NT${gap:.0f}；"
+                f"若要分潤請改推 {ch}，若要囤貨請改從 {ch} 進貨後重算。"
+            ),
+            recommended_channel=f"改推／改從 {ch} 進貨",
+        )
+    return replace(dec, flags=flags)
+
+
+def _classify_opportunity_core(
     purchase_price: float,
     benchmark_sell_price: float,
     package_size_tier: str = "convenience_store",

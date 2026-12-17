@@ -20,6 +20,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Optional
 
+from .link_guard import clean_search_keyword
 from .profit_engine import compare_channels
 
 _MULTI_UNIT_PROMO_RE = re.compile(r"(第[二2][杯件盒包碗]|買一送一|買[2二]送[2二]|買\d+送\d+|加\d+元多|多一件|半價)")
@@ -114,7 +115,7 @@ def _http_get_text(url: str, timeout: int = 8) -> str:
 
 def build_verify_query(merchant: str, title: str) -> str:
     """從商品標題抽出最適合跨網比價的精簡查詢詞（優先型號／英文品牌＋關鍵詞）。"""
-    clean = re.sub(r"[【】\[\]()（）「」《》]", " ", title or "")
+    clean = clean_search_keyword(title or "", max_len=80)
     clean = re.sub(r"(?:買一送一|任選|限時|瘋搶|特價|下殺|公司貨|原廠|官方|直營|免運|贈.+|\d+件組|\d+入|含蓋|送.+)", " ", clean)
     clean = re.sub(r"\s+", " ", clean).strip()
 
@@ -213,8 +214,10 @@ def _is_relevant_match(target_title: str, cand_title: str) -> bool:
 
 
 def _attach_search_urls(item: dict[str, Any], query: str) -> None:
+    query = clean_search_keyword(query)
     if not query:
         return
+    item["verify_query"] = query
     enc = urllib.parse.quote(query)
     item["feebee_search_url"] = f"https://feebee.com.tw/s/{enc}/"
     item["shopee_search_url"] = f"https://shopee.tw/search?keyword={enc}"

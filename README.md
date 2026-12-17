@@ -12,8 +12,9 @@
    - 🟢 **Track A（實貨套利）**：真實淨利率 ≥ 20%、單件淨利 ≥ NT$60，區分蝦皮可行與賣貨便／團購可行。
    - 🟡 **Track B（組合包套利）**：百元以下廚房耗材自動試算 3～5 件組合包，避開低客單費率陷阱。
    - 🔵 **Track C（零庫存聯盟分潤＆短影音選題）**：針對高銷量、限購、閃購但套利空間不足的商品，自動產出社群快報與 30 秒短影音腳本草稿（含合規利益揭露警語）。
-3. **300 款持久化 SKU 資料庫（SQLite）**：
-   - 內建來自前期研究整理的 **30 款黃金種子 SKU**（四大品牌鍋具＋高複購清潔耗材＋收納／親子小物），以型號／GTIN 正規化，杜絕含蓋／不含蓋與多規格混價。
+3. **60 款 SKU 資料庫（SQLite）＋每日價格快照進版控**：
+   - 內建 **60 款種子 SKU**（四大品牌鍋具＋高複購清潔耗材＋收納／親子小物），以型號／GTIN 正規化，杜絕含蓋／不含蓋與多規格混價。
+   - 每日進價與他網低價寫入 `data/price_history.csv`（跟著 Git 走），任何環境建置時回灌，30 日中位數與歷史低價才算得出來。
    - 自動追蹤歷史最低價、近 30 日中位數價格、真實降幅與評價增量。
 4. **酷澎未登入公開雙價解析器 + 瀏覽器一鍵補登**：
    - 依 PoC 驗證結果，解析酷澎公開商品頁的 `normal_price`、`wow_price`、`is_first_order`、`sold_ratio`、`monthly_buyers` 與 `review_count`。
@@ -29,7 +30,7 @@
 
 ### 1. 建立虛擬環境並安裝依賴
 ```bash
-cd /Users/LINEGO/.gemini/antigravity/scratch/tw-deal-radar
+cd ~/tw-deal-radar
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -37,7 +38,7 @@ pip install -r requirements.txt
 # playwright install chromium
 ```
 
-### 2. 初始化資料庫（匯入 30 款黃金種子 SKU）
+### 2. 初始化資料庫（匯入 60 款種子 SKU）
 ```bash
 PYTHONPATH=src python3 -m tw_deal_radar.cli init-db
 ```
@@ -72,8 +73,14 @@ PYTHONPATH=src streamlit run app/dashboard.py
 tw-deal-radar/
 ├── app/dashboard.py              # Streamlit 雙軌儀表板 & 2026 費率試算器
 ├── bookmarklet/quick_capture.js  # 瀏覽器一鍵擷取酷澎/蝦皮價格小工具
-├── data/seed_skus.json           # 30 款種子 SKU 主檔與初始基準價格
+├── data/seed_skus.json           # 60 款種子 SKU 主檔與初始基準價格
+├── data/price_history.csv        # 每日價格快照（Mac 排程寫入，進版控）
+├── data/affiliate_links.csv      # 原始網址 → 分潤短網址對照表（手動貼上）
+├── functions/api/click.js        # Cloudflare Pages Function：外連點擊統計
 ├── src/tw_deal_radar/
+│   ├── link_guard.py             # 網域白名單、錯字修正、搜尋關鍵字清理、分潤連結套用
+│   ├── price_history.py          # 每日價格快照寫入與回灌
+│   ├── og_image.py               # 每期分享預覽圖（1200×630）
 │   ├── config.py                 # 2026/12/11 蝦皮/賣貨便/團購費率設定
 │   ├── db.py                     # SQLite 資料庫與時間序列分析查詢
 │   ├── profit_engine.py          # 多通路淨利引擎、組合包反推、雙軌分流器
@@ -111,7 +118,40 @@ tw-deal-radar/
 
 ### 方式四：GitHub Pages + GitHub Actions 定時 LINE 推播
 1. 在 GitHub Repo 的 **Settings → Pages → Source** 選擇 **GitHub Actions**，推上 `main` 即自動發佈至 `https://<你的帳號>.github.io/tw-deal-radar/`。
-2. 在 **Settings → Secrets and variables → Actions** 新增 `LINE_CHANNEL_ACCESS_TOKEN` 與 `LINE_TARGET_ID`，`.github/workflows/scheduled-line-alert.yml` 將自動於台灣時間每日 **12:05 與 19:05**（酷澎 WOW 閃購時段）發送雙軌快報至您的 LINE！
+2. 在 **Settings → Secrets and variables → Actions** 新增 `LINE_CHANNEL_ACCESS_TOKEN` 與 `LINE_TARGET_ID`，`.github/workflows/scheduled-line-alert.yml` 將自動於台灣時間每日 **12:05 與 19:05**（酷澎 WOW 閃購時段）發送雙軌快報至您的 LINE（只有達標或突破歷史低價時才發）。
+
+## 每日發布流程（唯一寫入者：Mac）
+
+```
+18:50  Mac launchd → scripts/run_local_daily.sh --push
+        ├─ 自動切回 main（有未提交修改就中止，不動你的工作）
+        ├─ build-web --sync-market --record-history --with-digest --provider claude-cli
+        │     他網比價 → 價格快照 → 多平台情報 → 跨網核實 → 桌面 Claude 編輯 → 連結守門
+        └─ commit web/ + data/price_history.csv → push origin main → Cloudflare Pages 自動更新
+12:05 / 19:05  GitHub Actions：只讀 main 的資料發 LINE 推播（不 commit，不會覆蓋懶人包）
+```
+
+* 懶人包每期都有固定網址：`/d/YYYY-MM-DD.html`（LINE／Threads 文案會帶這個網址），並自動產生 `sitemap.xml`、`robots.txt` 與分享預覽圖 `og/YYYY-MM-DD.png`。
+* 不重新抓資料、只重產頁面：`PYTHONPATH=src python3 -m tw_deal_radar.cli render-pages`
+
+## 分潤連結（酷澎 Partners／蝦皮分潤）
+
+1. `PYTHONPATH=src python3 -m tw_deal_radar.cli affiliate-todo`：把還沒有分潤連結的酷澎／蝦皮／momo／Yahoo 網址補進 `data/affiliate_links.csv`。
+2. 到各平台分潤後台產生短網址，貼進 `affiliate_url` 欄位並 commit。
+3. 下次建置時，網站與懶人包的外連會自動改用分潤連結，並加上 `rel="sponsored"`。
+
+程式不存放任何分潤金鑰，也不把 Partners API 回傳寫進比價資料庫（符合「只查不存」）。
+
+## 流量與點擊統計
+
+* **瀏覽量**：Cloudflare Dashboard → Workers & Pages → tw-deal-radar → Metrics → 啟用 **Web Analytics**（免程式碼、無 cookie）。
+* **外連點擊**：前端會把點擊送到 `/api/click`。在 Pages 專案 Settings → Bindings 新增 **Analytics Engine**，變數名稱 `CLICKS`，即可用 SQL 查「哪則優惠最多人點」；未綁定時只寫到 Functions 日誌，不影響連結。
+
+## 資料品質守門
+
+* **他網更便宜**：他網公開價比進價低 3% 以上 → 改判「⚪ 他網更便宜」，不再列入套利。
+* **原價疑灌水**：原價超過進價 3 倍 → 折扣不列入評分，並標示 ⚠️。
+* **連結守門**：修正常見網域錯字（如 `ppt.cc` → `ptt.cc`）、不在白名單的網域直接移除連結、蝦皮／飛比搜尋關鍵字去掉價格日期等雜訊、同網址同標題去重。
 
 ## 執行測試
 

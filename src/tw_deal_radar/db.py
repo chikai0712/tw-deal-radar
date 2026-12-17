@@ -463,6 +463,7 @@ class DealRadarDB:
                         else None
                     ),
                     is_promo_day=is_promo_day,
+                    competing_low_channel=bench["competing_low_channel"] or "",
                 )
 
                 evaluated.append(

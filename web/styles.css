@@ -944,3 +944,19 @@ tr:hover td {
   border-radius: 6px;
 }
 .d-sub-link:hover { background: #e8dcc8; }
+
+/* 手機版懶人包摺疊 */
+.d-more-btn {
+  display: block;
+  width: 100%;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px dashed #c9b9a3;
+  border-radius: 10px;
+  background: #fffaf1;
+  color: #5a4632;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+.d-card[hidden] { display: none !important; }

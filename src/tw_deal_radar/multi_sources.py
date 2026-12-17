@@ -305,7 +305,7 @@ def fetch_radar_sku_deals(db: DealRadarDB, max_items: int = 15) -> list[dict[str
     out: list[dict[str, Any]] = []
     for item in evaluated:
         dec = item["decision"]
-        if dec.track == "WATCHLIST":
+        if dec.track in ("WATCHLIST", "CHEAPER_ELSEWHERE"):
             continue
         prod = item["product"]
         bench = item["benchmark"]

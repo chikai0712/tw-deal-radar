@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -11,11 +12,18 @@ from typing import Any, Optional
 from .ai_editor import edit_deals_with_ai
 from .config import PROJECT_ROOT
 from .db import DealRadarDB
+from .link_guard import apply_links_to_digest_items
 from .multi_sources import collect_multi_platform_deals
 from .price_verifier import verify_digest_deals
 
 DEFAULT_WEB_DIR = PROJECT_ROOT / "web"
-PUBLIC_SITE_URL = "https://tw-deal-radar.pages.dev/digest.html"
+SITE_ROOT = os.getenv("TW_DEAL_SITE_URL", "https://tw-deal-radar.pages.dev").rstrip("/")
+PUBLIC_SITE_URL = f"{SITE_ROOT}/digest.html"
+
+
+def issue_url(date_str: str) -> str:
+    """每期固定網址（分享到 LINE／Threads 後內容不會隔天變掉，也方便搜尋引擎收錄）。"""
+    return f"{SITE_ROOT}/d/{date_str}.html"
 
 CATEGORY_META = [
     ("featured", "01", "💥", "精選", "今日超值精選"),
@@ -203,7 +211,56 @@ def _render_profit_box(it: dict[str, Any]) -> str:
     return ""
 
 
-def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dict[str, Any]]) -> str:
+def _meta_description(digest: dict[str, Any]) -> str:
+    items = digest.get("items") or []
+    s = digest.get("profit_summary") or compute_profit_summary(items)
+    bits = [f"{digest.get('issue_label', '')} 台灣省錢懶人包：精選 {len(items)} 則優惠"]
+    if s.get("arbitrage_count"):
+        bits.append(f"可套利 {s['arbitrage_count']} 筆")
+    if s.get("top_spread_amount"):
+        bits.append(f"最大現省 ${int(s['top_spread_amount']):,}")
+    if s.get("best_discount_zh"):
+        bits.append(f"最殺 {s['best_discount_zh']}")
+    heads = "、".join((it.get("merchant") or "")[:8] for it in items[:4] if it.get("merchant"))
+    tail = f"。含 {heads} 等，全部先跨平台比價再收錄。" if heads else "。全部先跨平台比價再收錄。"
+    return ("｜".join(bits) + tail)[:155]
+
+
+def render_head_meta(title: str, description: str, canonical: str, og_image: str = "") -> str:
+    """SEO 與 LINE／Threads／FB 分享預覽卡片需要的 meta。"""
+    t, d, c = _esc(title), _esc(description), _esc(canonical)
+    img = _esc(og_image)
+    tags = [
+        f'<meta name="description" content="{d}" />',
+        f'<link rel="canonical" href="{c}" />',
+        '<meta property="og:type" content="article" />',
+        '<meta property="og:site_name" content="TW-DealRadar" />',
+        '<meta property="og:locale" content="zh_TW" />',
+        f'<meta property="og:title" content="{t}" />',
+        f'<meta property="og:description" content="{d}" />',
+        f'<meta property="og:url" content="{c}" />',
+        f'<meta name="twitter:card" content="{"summary_large_image" if img else "summary"}" />',
+        f'<meta name="twitter:title" content="{t}" />',
+        f'<meta name="twitter:description" content="{d}" />',
+        '<meta name="theme-color" content="#c94732" />',
+        '<link rel="manifest" href="/manifest.webmanifest" />',
+    ]
+    if img:
+        tags += [
+            f'<meta property="og:image" content="{img}" />',
+            '<meta property="og:image:width" content="1200" />',
+            '<meta property="og:image:height" content="630" />',
+            f'<meta name="twitter:image" content="{img}" />',
+        ]
+    return "\n  ".join(tags)
+
+
+def render_standalone_digest_html(
+    digest: dict[str, Any],
+    archive_list: list[dict[str, Any]],
+    canonical_url: Optional[str] = None,
+    og_image_url: str = "",
+) -> str:
     """產出獨立手機版暖米色報紙風懶人包網頁（web/digest.html，強調利潤與價差重點）。"""
     title = _esc(digest.get("title") or "TW-DealRadar 省錢懶人包")
     issue_label = _esc(digest.get("issue_label") or "")
@@ -243,9 +300,12 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
         cards = []
         for it in cat_items:
             pbox = _render_profit_box(it)
-            url = _esc(it.get("url") or "")
+            url = _esc(it.get("affiliate_url") or it.get("url") or "")
+            rel = "sponsored noopener" if it.get("affiliate_url") else "noopener noreferrer"
+            label = f"（{_esc(it['link_label'])}）" if it.get("link_label") else ""
             link_html = (
-                f'<a class="card-link" href="{url}" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a>'
+                f'<a class="card-link" href="{url}" target="_blank" rel="{rel}" data-track="digest-page" '
+                f'data-track-id="{_esc(it.get("title", ""))}">立即查看{label} ↗</a>'
                 if url else '<span class="card-link muted">現場活動・無網址</span>'
             )
             extra_links = []
@@ -290,8 +350,15 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
 
     stats_line = " · ".join(f"{_esc(k)} {v}" for k, v in source_stats.items() if v)
     arch_links = "".join(
-        f'<button type="button" class="arch-item" data-date="{_esc(a["date"])}">{_esc(a["issue_label"])}（{a["count"]} 則）</button>'
+        f'<a class="arch-item" href="/d/{_esc(a["date"])}.html">{_esc(a["issue_label"])}（{a["count"]} 則）</a>'
         for a in archive_list[:20]
+    )
+    canonical = canonical_url or issue_url(str(digest.get("date") or ""))
+    head_meta = render_head_meta(
+        f"{digest.get('title') or 'TW-DealRadar 省錢懶人包'}｜{digest.get('issue_label') or ''}",
+        _meta_description(digest),
+        canonical,
+        og_image_url,
     )
 
     return f"""<!DOCTYPE html>
@@ -300,6 +367,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}｜{issue_label}</title>
+  {head_meta}
   <style>
     :root {{
       --bg:#f8f3ea; --paper:#fffdf8; --ink:#2b241d; --muted:#766a5e;
@@ -346,7 +414,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     }}
     .archive-menu.open {{ display:block; }}
     .arch-item {{
-      display:block; width:100%; text-align:left; background:none; border:0;
+      display:block; width:100%; text-align:left; background:none; border:0; text-decoration:none;
       padding:6px 10px; font-size:13px; color:var(--ink); border-radius:6px; cursor:pointer;
     }}
     .arch-item:hover {{ background:var(--accent-soft); }}
@@ -495,6 +563,13 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
       document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); curTab = b.dataset.tab; applyFilter();
     }}));
+    document.addEventListener('click', (e) => {{
+      const a = e.target.closest && e.target.closest('a[data-track]');
+      if (!a || !navigator.sendBeacon) return;
+      try {{
+        navigator.sendBeacon('/api/click', new Blob([JSON.stringify({{kind: a.dataset.track, id: a.dataset.trackId || '', url: a.href, page: location.pathname}})], {{type: 'application/json'}}));
+      }} catch (err) {{}}
+    }}, true);
     document.querySelectorAll('.src-btn').forEach(b => b.addEventListener('click', () => {{
       document.querySelectorAll('.src-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); curSrc = b.dataset.src; applyFilter();
@@ -503,6 +578,96 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
 </body>
 </html>
 """
+
+
+def backfill_issue_pages(web_dir: Path, archive_list: list[dict[str, Any]]) -> int:
+    """替過往刊期補產 /d/YYYY-MM-DD.html（只補缺的，不覆蓋已存在的頁面）。"""
+    arch_dir = web_dir / "digest_archive"
+    issue_dir = web_dir / "d"
+    issue_dir.mkdir(parents=True, exist_ok=True)
+    made = 0
+    for a in archive_list:
+        d = a.get("date") or ""
+        out = issue_dir / f"{d}.html"
+        src = arch_dir / f"{d}.json"
+        if not d or out.exists() or not src.exists():
+            continue
+        try:
+            dg = json.loads(src.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        og = f"{SITE_ROOT}/og/{d}.png" if (web_dir / "og" / f"{d}.png").exists() else ""
+        out.write_text(render_standalone_digest_html(dg, archive_list, canonical_url=issue_url(d), og_image_url=og), encoding="utf-8")
+        made += 1
+    return made
+
+
+def write_sitemap(web_dir: Path, archive_list: list[dict[str, Any]]) -> None:
+    urls = [(f"{SITE_ROOT}/", None), (PUBLIC_SITE_URL, None)]
+    urls += [(issue_url(a["date"]), a["date"]) for a in archive_list if a.get("date")]
+    body = "".join(
+        f"  <url><loc>{html.escape(u)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for u, d in urls
+    )
+    (web_dir / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n",
+        encoding="utf-8",
+    )
+    (web_dir / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {SITE_ROOT}/sitemap.xml\n", encoding="utf-8"
+    )
+
+
+def write_og_image(digest: dict[str, Any], out_path: Path) -> Optional[Path]:
+    try:
+        from .og_image import render_digest_og_image
+    except Exception:
+        return None
+    try:
+        return render_digest_og_image(digest, out_path)
+    except Exception as err:  # 產圖失敗不應擋住懶人包發布
+        print(f"  [OG 圖] 略過：{err}")
+        return None
+
+
+def rerender_digest_pages(web_dir: Optional[Path] = None) -> dict[str, Any]:
+    """不重新抓資料：用現有 web/digest.json 重跑連結守門，重產 digest.html、/d/ 每期頁、OG 圖與 sitemap。"""
+    target_dir = Path(web_dir) if web_dir else DEFAULT_WEB_DIR
+    dg_path = target_dir / "digest.json"
+    if not dg_path.exists():
+        return {"ok": False, "reason": "web/digest.json 不存在"}
+    digest = json.loads(dg_path.read_text(encoding="utf-8"))
+    date_str = str(digest.get("date") or "")
+    link_stats = apply_links_to_digest_items(digest.get("items") or [])
+    digest["profit_summary"] = compute_profit_summary(digest.get("items") or [])
+    digest["share_url"] = issue_url(date_str)
+    digest["line_post"] = build_line_digest_text(digest, share_url=digest["share_url"])
+    digest["threads_post"] = build_threads_digest_text(digest, share_url=digest["share_url"])
+    payload = json.dumps(digest, ensure_ascii=False, indent=2)
+    dg_path.write_text(payload, encoding="utf-8")
+    arch_dir = target_dir / "digest_archive"
+    arch_dir.mkdir(parents=True, exist_ok=True)
+    if date_str:
+        (arch_dir / f"{date_str}.json").write_text(payload, encoding="utf-8")
+    idx_path = arch_dir / "index.json"
+    archive_list = json.loads(idx_path.read_text(encoding="utf-8")) if idx_path.exists() else []
+    for a in archive_list:
+        if a.get("date") == date_str:
+            a["count"] = len(digest.get("items") or [])
+
+    og_url = ""
+    og_path = write_og_image(digest, target_dir / "og" / f"{date_str}.png")
+    if og_path:
+        og_url = f"{SITE_ROOT}/og/{date_str}.png"
+        (target_dir / "og" / "latest.png").write_bytes(Path(og_path).read_bytes())
+    page_html = render_standalone_digest_html(digest, archive_list, canonical_url=issue_url(date_str), og_image_url=og_url)
+    (target_dir / "digest.html").write_text(page_html, encoding="utf-8")
+    (target_dir / "d").mkdir(parents=True, exist_ok=True)
+    (target_dir / "d" / f"{date_str}.html").write_text(page_html, encoding="utf-8")
+    idx_path.write_text(json.dumps(archive_list, ensure_ascii=False, indent=2), encoding="utf-8")
+    backfilled = backfill_issue_pages(target_dir, archive_list)
+    write_sitemap(target_dir, archive_list)
+    return {"ok": True, "date": date_str, "links": link_stats, "backfilled": backfilled, "og": bool(og_path)}
 
 
 def build_and_export_digest(
@@ -581,6 +746,14 @@ def build_and_export_digest(
             verify_stats["unverified_kept_without_msrp"] += post_stats["unverified_kept_without_msrp"]
             verify_stats["rejected_samples"] = (verify_stats["rejected_samples"] + post_stats["rejected_samples"])[:10]
 
+    # 連結守門：修網域錯字（如 ppt.cc → ptt.cc）、非白名單網域清空、清理蝦皮搜尋關鍵字、套分潤連結、去重
+    link_stats = apply_links_to_digest_items(final_items)
+    if any(link_stats.values()):
+        print(
+            f"  [連結守門] 修正 {link_stats['fixed']}｜移除可疑連結 {link_stats['dropped_links']}｜"
+            f"套用分潤 {link_stats['affiliate']}｜去重 {link_stats['deduped']}"
+        )
+
     # 跨日比對最近 3 天歷史刊期，標記「🆕 今日新上榜」
     final_items = tag_new_today(final_items, arch_dir=arch_dir, today_date=date_str, lookback_days=3)
 
@@ -600,8 +773,9 @@ def build_and_export_digest(
         "profit_summary": compute_profit_summary(final_items),
         "items": final_items,
     }
-    digest["line_post"] = build_line_digest_text(digest)
-    digest["threads_post"] = build_threads_digest_text(digest)
+    digest["share_url"] = issue_url(date_str)
+    digest["line_post"] = build_line_digest_text(digest, share_url=digest["share_url"])
+    digest["threads_post"] = build_threads_digest_text(digest, share_url=digest["share_url"])
 
     # 更新過往刊期索引
     idx_path = arch_dir / "index.json"
@@ -630,7 +804,18 @@ def build_and_export_digest(
     digest_json_path.write_text(digest_payload, encoding="utf-8")
     arch_json_path.write_text(digest_payload, encoding="utf-8")
     idx_path.write_text(json.dumps(archive_list, ensure_ascii=False, indent=2), encoding="utf-8")
-    digest_html_path.write_text(render_standalone_digest_html(digest, archive_list), encoding="utf-8")
+    og_url = ""
+    og_path = write_og_image(digest, target_dir / "og" / f"{date_str}.png")
+    if og_path:
+        og_url = f"{SITE_ROOT}/og/{date_str}.png"
+        (target_dir / "og" / "latest.png").write_bytes(Path(og_path).read_bytes())
+    page_html = render_standalone_digest_html(digest, archive_list, canonical_url=issue_url(date_str), og_image_url=og_url)
+    digest_html_path.write_text(page_html, encoding="utf-8")
+    issue_dir = target_dir / "d"
+    issue_dir.mkdir(parents=True, exist_ok=True)
+    (issue_dir / f"{date_str}.html").write_text(page_html, encoding="utf-8")
+    backfill_issue_pages(target_dir, archive_list)
+    write_sitemap(target_dir, archive_list)
 
     return {
         "digest_json": str(digest_json_path),
