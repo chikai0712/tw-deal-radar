@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import sys
 from pathlib import Path
@@ -132,10 +133,22 @@ def cmd_build_web(args: argparse.Namespace) -> int:
     res = export_web_data(db, Path(args.out) if args.out else None)
     print(f"✅ 已匯出靜態站資料：{res['output_path']}（共 {res['sku_count']} 款 SKU）")
     if getattr(args, "with_digest", False):
-        dres = build_and_export_digest(
-            db=db,
-            provider=getattr(args, "provider", "auto"),
-        )
+        err_file = Path("logs") / "last_digest_error.txt"
+        try:
+            dres = build_and_export_digest(
+                db=db,
+                provider=getattr(args, "provider", "auto"),
+            )
+        except Exception as err:  # AI 登入過期、網路中斷等：保留上一版懶人包，價格資料照常發布
+            err_file.parent.mkdir(parents=True, exist_ok=True)
+            err_file.write_text(f"{datetime.now().isoformat(timespec='seconds')} {type(err).__name__}: {err}\n", encoding="utf-8")
+            print(
+                f"⚠️ 懶人包本次未更新（保留上一版）：{type(err).__name__}: {str(err)[:200]}\n"
+                "   若是 claude-cli 登入過期，請在這台電腦執行 claude 重新登入（或改用 claude setup-token）。"
+            )
+            return 0
+        if err_file.exists():
+            err_file.unlink()
         print(
             f"✅ 已同步更新懶人包：{dres['digest_json']} & {dres['digest_html']}"
             f"（參考 {dres['raw_count']} 則 → 收錄 {dres['item_count']} 則｜引擎：{dres['engine']}）"
