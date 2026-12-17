@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional
@@ -28,8 +29,13 @@ CATEGORY_META = [
 def compute_profit_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
     arb_items = [it for it in items if (it.get("est_net_profit") or 0) >= 60]
     top_profit = max((float(it.get("est_net_profit") or 0) for it in items), default=0.0)
-    top_spread = max((float(it.get("spread_amount") or 0) for it in items), default=0.0)
-    best_disc = max((float(it.get("discount_pct") or 0) for it in items), default=0.0)
+    # 僅統計跨網核實為真低價（或 2026 精算套利）的商品價差與折數，避免第 2 杯 $10 誤算成 1.8 折
+    verified_ecom = [
+        it for it in items
+        if it.get("verification_status") == "verified_cheaper" or (it.get("est_net_profit") or 0) >= 60
+    ]
+    top_spread = max((float(it.get("spread_amount") or 0) for it in verified_ecom), default=0.0)
+    best_disc = max((float(it.get("discount_pct") or 0) for it in verified_ecom), default=0.0)
     zhe = round((100.0 - best_disc) / 10.0, 1) if 0 < best_disc < 100 else None
     return {
         "arbitrage_count": len(arb_items),
@@ -37,7 +43,41 @@ def compute_profit_summary(items: list[dict[str, Any]]) -> dict[str, Any]:
         "top_spread_amount": int(round(top_spread)),
         "best_discount_pct": round(best_disc, 1),
         "best_discount_zh": f"{zhe:g} 折" if zhe and zhe > 0 else "",
+        "new_today_count": sum(1 for it in items if it.get("is_new_today")),
     }
+
+
+def tag_new_today(items: list[dict[str, Any]], arch_dir: Path, today_date: str, lookback_days: int = 3) -> list[dict[str, Any]]:
+    """比對最近 N 天歷史刊期，標記哪些是今日全新上榜的情報（is_new_today）。"""
+    seen_urls: set[str] = set()
+    seen_titles: set[str] = set()
+    if arch_dir.exists():
+        past_files = sorted(
+            [p for p in arch_dir.glob("*.json") if p.name != "index.json" and p.stem != today_date],
+            reverse=True,
+        )[:lookback_days]
+        for pf in past_files:
+            try:
+                old_dg = json.loads(pf.read_text(encoding="utf-8"))
+                for oit in old_dg.get("items") or []:
+                    u = (oit.get("url") or "").strip()
+                    if u:
+                        seen_urls.add(u)
+                    nt = re.sub(r"\W+", "", (oit.get("title") or "")).lower()[:18]
+                    if nt:
+                        seen_titles.add(nt)
+            except Exception:
+                continue
+
+    out = []
+    for it in items:
+        c = dict(it)
+        u = (c.get("url") or "").strip()
+        nt = re.sub(r"\W+", "", (c.get("title") or "")).lower()[:18]
+        is_old = (bool(u) and u in seen_urls) or (bool(nt) and nt in seen_titles)
+        c["is_new_today"] = not is_old
+        out.append(c)
+    return out
 
 
 def build_line_digest_text(digest: dict[str, Any], share_url: str = PUBLIC_SITE_URL) -> str:
@@ -208,12 +248,25 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
                 f'<a class="card-link" href="{url}" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a>'
                 if url else '<span class="card-link muted">現場活動・無網址</span>'
             )
+            extra_links = []
+            if it.get("shopee_search_url"):
+                extra_links.append(f'<a class="card-sub-link" href="{_esc(it["shopee_search_url"])}" target="_blank" rel="noopener noreferrer">🔍 蝦皮</a>')
+            if it.get("feebee_search_url"):
+                extra_links.append(f'<a class="card-sub-link" href="{_esc(it["feebee_search_url"])}" target="_blank" rel="noopener noreferrer">🔍 飛比</a>')
+            promo_code = (it.get("promo_code") or "").strip()
+            promo_btn = (
+                f'<button type="button" class="promo-copy-btn" data-code="{_esc(promo_code)}">📋 複製代碼：{_esc(promo_code)}</button>'
+                if promo_code else ""
+            )
             cond = _esc(it.get("conditions") or "")
             tag = _esc(it.get("action_tag") or "")
+            new_badge = '<span class="new-badge">🆕 新上榜</span>' if it.get("is_new_today") else ""
             is_arb = "1" if (it.get("est_net_profit") or 0) >= 60 else "0"
+            search_hay = _esc(f"{it.get('merchant','')} {it.get('title','')} {it.get('conditions','')} {promo_code}".lower())
             cards.append(f"""
-        <article class="deal-card" data-category="{_esc(code)}" data-source="{_esc(it.get('source_platform', ''))}" data-arb="{is_arb}">
+        <article class="deal-card" data-category="{_esc(code)}" data-source="{_esc(it.get('source_platform', ''))}" data-arb="{is_arb}" data-search="{search_hay}">
           <div class="card-meta">
+            {new_badge}
             {f'<span class="act-tag">{tag}</span>' if tag else ''}
             <span class="merchant-pill">{_esc(it.get('merchant', ''))}</span>
             <span class="expiry-text">{_esc(it.get('expiry', '效期未標示'))}</span>
@@ -221,8 +274,9 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
           </div>
           <h3 class="card-title">{_esc(it.get('title', ''))}</h3>
           {pbox}
+          {promo_btn}
           {f'<p class="card-cond">{cond}</p>' if cond else ''}
-          <div class="card-foot">{link_html}</div>
+          <div class="card-foot">{link_html}<div class="foot-right">{''.join(extra_links)}</div></div>
         </article>""")
         sections.append(f"""
       <section class="deal-section" data-section="{code}">
@@ -357,7 +411,13 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     .pbox-bar-fill {{ height:100%; background:linear-gradient(90deg,#e76f51,#c94732); border-radius:999px; }}
     .pbox-comps {{ margin-top:6px; font-size:11.5px; color:#165b3a; background:rgba(15,122,75,.08); padding:4px 8px; border-radius:6px; font-weight:600; }}
     .card-cond {{ margin:4px 0 8px; font-size:13px; color:#5a5046; }}
-    .card-foot {{ display:flex; justify-content:space-between; padding-top:6px; border-top:1px dashed var(--line); }}
+    .new-badge {{ font-size:10.5px; font-weight:800; background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; padding:1px 6px; border-radius:6px; }}
+    .promo-copy-btn {{ display:inline-block; margin:2px 0 7px; background:#fff7ed; color:#9a3412; border:1.2px dashed #ea580c; border-radius:8px; padding:4px 10px; font-size:12px; font-weight:800; cursor:pointer; }}
+    .promo-copy-btn:hover {{ background:#ffedd5; }}
+    .card-foot {{ display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:6px; border-top:1px dashed var(--line); }}
+    .foot-right {{ display:flex; gap:8px; }}
+    .card-sub-link {{ color:#5a5046; font-size:12px; font-weight:700; text-decoration:none; background:#f3ece0; padding:2px 7px; border-radius:6px; }}
+    .search-box {{ width:100%; margin-top:10px; padding:8px 12px; border:1.2px solid var(--line); border-radius:10px; background:var(--paper); font-size:13px; color:var(--ink); }}
     .card-link {{ color:var(--accent); font-size:13px; font-weight:700; text-decoration:none; }}
     .card-link.muted {{ color:var(--muted); font-weight:500; }}
     .footer {{ margin-top:24px; text-align:center; font-size:11.5px; color:var(--muted); }}
@@ -393,6 +453,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
       {f'<p class="editor-note">{editor_note}</p>' if editor_note else ''}
     </header>
 
+    <input class="search-box" id="searchBox" type="search" placeholder="🔍 搜尋商品、品牌、優惠碼、信用卡..." />
     <nav class="tabs">{''.join(tabs)}</nav>
     <div class="src-bar">{''.join(src_btns)}</div>
     <div class="disclosure">{disclosure}</div>
@@ -404,19 +465,32 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     const archMenu = document.getElementById('archMenu');
     archBtn?.addEventListener('click', (e) => {{ e.stopPropagation(); archMenu.classList.toggle('open'); }});
     document.addEventListener('click', () => archMenu?.classList.remove('open'));
-    let curTab = 'all', curSrc = 'all';
+    let curTab = 'all', curSrc = 'all', curQ = '';
     function applyFilter() {{
       document.querySelectorAll('.deal-section').forEach(sec => {{
         const tabOk = curTab === 'all' || sec.dataset.section === curTab;
         let vis = 0;
         sec.querySelectorAll('.deal-card').forEach(c => {{
-          const show = tabOk && (curSrc === 'all' || c.dataset.source === curSrc);
+          const srcOk = curSrc === 'all' || c.dataset.source === curSrc;
+          const qOk = !curQ || (c.dataset.search || '').includes(curQ);
+          const show = tabOk && srcOk && qOk;
           c.classList.toggle('hidden', !show);
           if (show) vis++;
         }});
         sec.classList.toggle('hidden', vis === 0);
       }});
     }}
+    document.getElementById('searchBox')?.addEventListener('input', (e) => {{
+      curQ = (e.target.value || '').trim().toLowerCase();
+      applyFilter();
+    }});
+    document.querySelectorAll('.promo-copy-btn').forEach(btn => btn.addEventListener('click', () => {{
+      const code = btn.dataset.code || '';
+      navigator.clipboard?.writeText(code);
+      const old = btn.textContent;
+      btn.textContent = '✅ 已複製：' + code;
+      setTimeout(() => {{ btn.textContent = old; }}, 1400);
+    }}));
     document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {{
       document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); curTab = b.dataset.tab; applyFilter();
@@ -452,27 +526,63 @@ def build_and_export_digest(
     issue_label = f"{now.month}/{now.day} 刊"
 
     raw_items, source_stats = collect_multi_platform_deals(db=db, only_sources=only_sources)
-    edited = edit_deals_with_ai(
-        raw_items,
-        provider=provider,
-        max_input=max_input,
-        target_pick=target_pick,
-    )
-    final_items = edited["items"]
     verify_stats: dict[str, Any] = {
         "verified_cheaper": 0,
         "rejected_fake_or_overpriced": 0,
         "unverified_kept_without_msrp": 0,
         "rejected_samples": [],
     }
+
+    # 先對原始電商候選進行跨網比價核實，把灌水假特價在送進 AI 前就擋掉（避免主編總結提到假特價！）
+    pre_items = raw_items
+    if verify_prices and raw_items:
+        ecom_cands = [r for r in raw_items if r.get("buy_price") and float(r["buy_price"]) >= 50]
+        other_cands = [r for r in raw_items if not (r.get("buy_price") and float(r["buy_price"]) >= 50)]
+        if ecom_cands:
+            print(f"  [前置比價核實] 先對 {len(ecom_cands)} 筆電商候選跨網查驗真實市價（蝦皮/momo/Yahoo/PChome/酷澎）...")
+            verified_ecom, pre_stats = verify_digest_deals(ecom_cands, drop_fake_deals=True)
+            # 同步更新 raw_text 讓 AI 只看到跨網核實後的真實價差，不再看到灌水原價
+            for ve in verified_ecom:
+                if ve.get("verification_status") == "verified_cheaper":
+                    comps = " / ".join(f"{c['store']}${c['price']}" for c in (ve.get("market_comparisons") or [])[:3])
+                    ve["orig_price_text"] = ve.get("original_price") or ""
+                    ve["raw_text"] = (
+                        f"{ve.get('merchant','')} {ve.get('title','')} 現價 ${int(ve['buy_price']):,}，"
+                        f"跨網實測最低（比{ve.get('original_price','')}真省 ${int(ve.get('spread_amount') or 0):,}，"
+                        f"比價：{comps}）"
+                    )
+                elif ve.get("verification_status") == "unverified" and ve.get("est_net_profit") is None:
+                    ve["orig_price_text"] = ""
+                    ve["raw_text"] = f"{ve.get('merchant','')} {ve.get('title','')} 現價 ${int(ve['buy_price']):,}（尚未跨網核實他站市價）"
+            pre_items = verified_ecom + other_cands
+            verify_stats = pre_stats
+            print(
+                f"  [前置比價核實] 通過 {pre_stats['verified_cheaper']} 筆｜"
+                f"前置攔截假特價／他站更貴 {pre_stats['rejected_fake_or_overpriced']} 筆"
+            )
+
+    edited = edit_deals_with_ai(
+        pre_items,
+        provider=provider,
+        max_input=max_input,
+        target_pick=target_pick,
+    )
+    final_items = edited["items"]
+
+    # 後置補驗：針對 AI 從 PTT/媒體內文新抽出的電商單價項目再補驗一次
     if verify_prices and final_items:
-        print(f"  [比價核實] 透過飛比價格（蝦皮/momo/PChome/Yahoo/酷澎）跨網查驗 {len(final_items)} 筆商品真實市價...")
-        final_items, verify_stats = verify_digest_deals(final_items, drop_fake_deals=True)
-        print(
-            f"  [比價核實] 實測最低 {verify_stats['verified_cheaper']} 筆｜"
-            f"攔截假特價／他站更貴 {verify_stats['rejected_fake_or_overpriced']} 筆｜"
-            f"未核實不採計原價 {verify_stats['unverified_kept_without_msrp']} 筆"
-        )
+        need_post = [it for it in final_items if not it.get("verification_status")]
+        already_done = [it for it in final_items if it.get("verification_status")]
+        if need_post:
+            post_kept, post_stats = verify_digest_deals(need_post, drop_fake_deals=True)
+            final_items = already_done + post_kept
+            verify_stats["verified_cheaper"] += post_stats["verified_cheaper"]
+            verify_stats["rejected_fake_or_overpriced"] += post_stats["rejected_fake_or_overpriced"]
+            verify_stats["unverified_kept_without_msrp"] += post_stats["unverified_kept_without_msrp"]
+            verify_stats["rejected_samples"] = (verify_stats["rejected_samples"] + post_stats["rejected_samples"])[:10]
+
+    # 跨日比對最近 3 天歷史刊期，標記「🆕 今日新上榜」
+    final_items = tag_new_today(final_items, arch_dir=arch_dir, today_date=date_str, lookback_days=3)
 
     digest: dict[str, Any] = {
         "title": "TW-DealRadar 省錢懶人包",
@@ -486,7 +596,7 @@ def build_and_export_digest(
         "engine": edited["engine"],
         "model": edited["model"],
         "editor_note": edited.get("editor_note") or "",
-        "disclosure": "本頁所有電商價差皆經跨平台實測比價（蝦皮/momo/PChome/Yahoo/酷澎），絕不採計賣家灌水原價；部分連結含分潤。",
+        "disclosure": "本頁所有電商價差皆先經跨平台實測比價（蝦皮/momo/PChome/Yahoo/酷澎）後再由 AI 編輯，絕不採計賣家灌水原價；部分連結含分潤。",
         "profit_summary": compute_profit_summary(final_items),
         "items": final_items,
     }

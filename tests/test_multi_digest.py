@@ -261,10 +261,15 @@ class TestMultiPlatformDigest(unittest.TestCase):
         self.assertEqual(enriched[0]["spread_amount"], 9000.0)
         self.assertEqual(enriched[0]["discount_zh"], "2.5 折")
         self.assertEqual(enriched[1]["est_net_profit"], 420.0)
+        # 未核實商品不計入全站 top_spread_amount（只計入已精算套利 SKU 的 $600）
         summary = digest_exporter.compute_profit_summary(enriched)
         self.assertEqual(summary["arbitrage_count"], 1)
         self.assertEqual(summary["top_net_profit"], 420)
-        self.assertEqual(summary["top_spread_amount"], 9000)
+        self.assertEqual(summary["top_spread_amount"], 600)
+        # 標記為跨網核實後，才納入 top_spread_amount
+        enriched[0]["verification_status"] = "verified_cheaper"
+        summary2 = digest_exporter.compute_profit_summary(enriched)
+        self.assertEqual(summary2["top_spread_amount"], 9000)
 
     def test_price_verifier_drops_overpriced_and_recomputes_real_spread(self):
         from tw_deal_radar import price_verifier
@@ -341,6 +346,100 @@ class TestMultiPlatformDigest(unittest.TestCase):
         self.assertEqual(unver["verification_status"], "unverified")
         self.assertIsNone(unver["spread_amount"])
         self.assertEqual(unver["original_price"], "")
+
+    def test_url_grounding_and_promo_code_extraction(self):
+        raw = [
+            {
+                "source_platform": "PTT fastfood",
+                "title": "[情報] 肯德基紙包雞買一送一 代碼50550",
+                "raw_text": "限今日 22:00 前輸入代碼 50550 享買一送一",
+                "url": "https://www.ptt.cc/bbs/fastfood/M.1797000001.A.111.html",
+                "article_url": "https://www.ptt.cc/bbs/fastfood/M.1797000001.A.111.html",
+            },
+            {
+                "source_platform": "PTT Lifeismoney",
+                "title": "[情報] GoShare 騎乘金25",
+                "raw_text": "輸入優惠碼：一起金GO盃 即可領取 $25",
+                "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1797000002.A.222.html",
+                "article_url": "https://www.ptt.cc/bbs/Lifeismoney/M.1797000002.A.222.html",
+            },
+        ]
+        ai_hallucinated = [
+            {
+                "source_idx": 1,
+                "merchant": "肯德基",
+                "source_platform": "PTT fastfood",
+                "category": "coupon",
+                "title": "肯德基紙包雞買一送一（代碼50550）",
+                "price_highlight": "買一送一",
+                "original_price": "",
+                "badge_type": "percent",
+                "expiry": "今日截止",
+                "conditions": "官網輸入代碼50550",
+                "url": "https://www.kfc.com.tw/",  # AI 擅自改成首頁，必須被還原
+                "score": 90,
+            },
+            {
+                "source_idx": 2,
+                "merchant": "GoShare",
+                "source_platform": "PTT Lifeismoney",
+                "category": "points",
+                "title": "GoShare 騎乘金 $25",
+                "price_highlight": "$25",
+                "original_price": "",
+                "badge_type": "points",
+                "expiry": "效期未標示",
+                "conditions": "輸入優惠碼：一起金GO盃",
+                "url": "https://www.ppt.cc/bbs/Lifeismoney/M.1797000002.A.222.html",  # AI 錯拼 ppt.cc，必須被還原
+                "score": 85,
+            },
+        ]
+        enriched = ai_editor.enrich_profit_metrics(ai_hallucinated, raw, trimmed_items=raw, min_arbitrage_cards=0)
+        self.assertEqual(enriched[0]["url"], "https://www.ptt.cc/bbs/fastfood/M.1797000001.A.111.html")
+        self.assertEqual(enriched[0]["promo_code"], "50550")
+        self.assertEqual(enriched[1]["url"], "https://www.ptt.cc/bbs/Lifeismoney/M.1797000002.A.222.html")
+        self.assertEqual(enriched[1]["promo_code"], "一起金GO盃")
+
+    def test_second_cup_not_miscomputed_and_tag_new_today(self):
+        from tw_deal_radar import price_verifier
+
+        cup = {
+            "merchant": "7-ELEVEN",
+            "source_platform": "媒體優惠",
+            "category": "coupon",
+            "title": "7-11 咖啡第2杯$10",
+            "price_highlight": "第2杯$10",
+            "original_price": "原價$55",
+            "buy_price": 10.0,
+            "ref_price": 55.0,
+            "spread_amount": 45.0,
+            "discount_pct": 81.8,
+            "url": "https://news.example.com/711",
+        }
+        checked = price_verifier.verify_single_deal(cup)
+        self.assertEqual(checked["verification_status"], "non_ecommerce")
+        self.assertIsNone(checked["discount_pct"])
+        self.assertEqual(checked["discount_zh"], "")
+
+        summary = digest_exporter.compute_profit_summary([checked])
+        self.assertEqual(summary["best_discount_zh"], "")
+
+        # 測試跨日比對「🆕 今日新上榜」
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "2026-12-16.json").write_text(
+            json.dumps({"items": [{"title": "舊優惠商品A", "url": "https://example.com/old"}]}),
+            encoding="utf-8",
+        )
+        tagged = digest_exporter.tag_new_today(
+            [
+                {"title": "舊優惠商品A", "url": "https://example.com/old"},
+                {"title": "全新優惠商品B", "url": "https://example.com/new"},
+            ],
+            arch_dir=tmp,
+            today_date="2026-12-17",
+        )
+        self.assertFalse(tagged[0]["is_new_today"])
+        self.assertTrue(tagged[1]["is_new_today"])
 
 
 if __name__ == "__main__":

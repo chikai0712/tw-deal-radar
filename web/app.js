@@ -721,6 +721,8 @@ let digestCatFilter = "all";
 let digestSrcFilter = "all";
 let digestSortMode = "default";
 let digestOnlyProfitable = false;
+let digestOnlyNew = false;
+let digestSearchQuery = "";
 
 function escHtml(str) {
   return String(str ?? "")
@@ -822,9 +824,22 @@ function renderDigestCardHtml(it) {
   const link = it.url
     ? `<a class="d-link" href="${escHtml(it.url)}" target="_blank" rel="noopener noreferrer">立即查看／原連結 ↗</a>`
     : `<span class="d-link muted">現場活動・無網址</span>`;
+  const verifyLinks = [];
+  if (it.shopee_search_url) {
+    verifyLinks.push(`<a class="d-sub-link" href="${escHtml(it.shopee_search_url)}" target="_blank" rel="noopener noreferrer">🔍 蝦皮 ↗</a>`);
+  }
+  if (it.feebee_search_url) {
+    verifyLinks.push(`<a class="d-sub-link" href="${escHtml(it.feebee_search_url)}" target="_blank" rel="noopener noreferrer">🔍 飛比 ↗</a>`);
+  }
+  const promoCode = (it.promo_code || "").trim();
+  const promoBtn = promoCode
+    ? `<button type="button" class="d-promo-btn" data-code="${escHtml(promoCode)}">📋 複製代碼：${escHtml(promoCode)}</button>`
+    : "";
+  const newBadge = it.is_new_today ? `<span class="d-new-badge">🆕 新上榜</span>` : "";
   return `
     <article class="d-card ${(it.est_net_profit || 0) >= 60 ? "d-card-arb" : ""}">
       <div class="d-card-meta">
+        ${newBadge}
         ${it.action_tag ? `<span class="d-act-tag">${escHtml(it.action_tag)}</span>` : ""}
         <span class="d-merchant">${escHtml(it.merchant || "精選情報")}</span>
         <span class="d-expiry">${escHtml(it.expiry || "效期未標示")}</span>
@@ -832,8 +847,9 @@ function renderDigestCardHtml(it) {
       </div>
       <h4 class="d-title">${escHtml(it.title || "")}</h4>
       ${renderCardProfitBox(it)}
+      ${promoBtn}
       ${it.conditions ? `<p class="d-cond">${escHtml(it.conditions)}</p>` : ""}
-      <div class="d-foot">${link}</div>
+      <div class="d-foot">${link}<div class="d-foot-right">${verifyLinks.join("")}</div></div>
     </article>`;
 }
 
@@ -967,7 +983,12 @@ function renderDigestView(dg) {
   const passesFilters = (it) => {
     if (digestCatFilter !== "all" && (it.category || "flash_sale") !== digestCatFilter) return false;
     if (digestSrcFilter !== "all" && it.source_platform !== digestSrcFilter) return false;
-    if (digestOnlyProfitable && !((it.est_net_profit || 0) >= 60 || (it.spread_amount || 0) >= 200)) return false;
+    if (digestOnlyProfitable && !((it.est_net_profit || 0) >= 60 || (it.spread_amount || 0) >= 150)) return false;
+    if (digestOnlyNew && !it.is_new_today) return false;
+    if (digestSearchQuery) {
+      const hay = `${it.merchant || ""} ${it.title || ""} ${it.conditions || ""} ${it.promo_code || ""} ${it.source_platform || ""}`.toLowerCase();
+      if (!hay.includes(digestSearchQuery)) return false;
+    }
     return true;
   };
 
@@ -1071,6 +1092,25 @@ async function initDigestTab() {
   document.getElementById("digestOnlyProfitable")?.addEventListener("change", (e) => {
     digestOnlyProfitable = Boolean(e.target.checked);
     if (currentDigest) renderDigestView(currentDigest);
+  });
+  document.getElementById("digestOnlyNew")?.addEventListener("change", (e) => {
+    digestOnlyNew = Boolean(e.target.checked);
+    if (currentDigest) renderDigestView(currentDigest);
+  });
+  document.getElementById("digestSearchInput")?.addEventListener("input", (e) => {
+    digestSearchQuery = (e.target.value || "").trim().toLowerCase();
+    if (currentDigest) renderDigestView(currentDigest);
+  });
+  document.getElementById("digestSections")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".d-promo-btn");
+    if (!btn) return;
+    const code = btn.dataset.code || "";
+    navigator.clipboard?.writeText(code);
+    const old = btn.textContent;
+    btn.textContent = `✅ 已複製：${code}`;
+    setTimeout(() => {
+      btn.textContent = old;
+    }, 1400);
   });
 }
 

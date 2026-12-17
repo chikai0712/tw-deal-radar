@@ -260,7 +260,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="auto",
         help="AI 引擎（預設 auto：優先呼叫本機桌面 Claude/Codex CLI）",
     )
-    p_dig.add_argument("--sources", nargs="*", help="指定情報源：ptt_lifeismoney ptt_fastfood ptt_cvs pchome_onsale etmall google_news radar_skus inbox")
+    p_dig.add_argument("--sources", nargs="*", help="指定情報源：ptt_lifeismoney ptt_fastfood ptt_cvs ptt_creditcard ptt_hypermall pchome_onsale etmall google_news radar_skus inbox")
     p_dig.add_argument("--max-input", type=int, default=120, help="送交 AI 的最大候選情報數（預設 120）")
     p_dig.add_argument("--target-pick", type=int, default=26, help="目標收錄精選則數（預設 26）")
     p_dig.add_argument("--web-dir", help="自訂輸出目錄（預設 web/）")

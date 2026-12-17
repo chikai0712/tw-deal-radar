@@ -60,14 +60,19 @@
 
         <div class="digest-spotlight" id="digestSpotlight"></div>
         <div class="digest-sort-bar" id="digestSortBar">
-          <span class="d-sort-label">排序重點：</span>
+          <input type="search" id="digestSearchInput" class="d-search-input" placeholder="🔍 搜尋商品、品牌、優惠碼、信用卡..." />
+          <span class="d-sort-label">排序：</span>
           <button class="d-sort active" data-sort="default" type="button">🔥 綜合精選</button>
           <button class="d-sort" data-sort="profit" type="button">💰 淨利最高</button>
           <button class="d-sort" data-sort="spread" type="button">💵 省最多金額</button>
           <button class="d-sort" data-sort="discount" type="button">📉 折數最低</button>
           <label class="d-only-arb">
             <input type="checkbox" id="digestOnlyProfitable" />
-            <span>🟢 只看有明確利潤／價差</span>
+            <span>🟢 只看可套利／有價差</span>
+          </label>
+          <label class="d-only-new">
+            <input type="checkbox" id="digestOnlyNew" />
+            <span>🆕 只看今日新上榜</span>
           </label>
         </div>
         <div class="digest-cat-tabs" id="digestCatTabs"></div>
