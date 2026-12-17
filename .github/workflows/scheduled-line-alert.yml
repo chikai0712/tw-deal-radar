@@ -1,8 +1,8 @@
-name: Scheduled Dual-Track LINE Alert
+name: Scheduled Dual-Track LINE Alert & Web Auto-Refresh
 
 on:
   schedule:
-    # 台灣時間 (UTC+8) 每日 12:05 與 19:05（對應酷澎 WOW 限時閃購時段）
+    # 台灣時間 (UTC+8) 每日 12:05 與 19:05（對應酷澎 WOW 限時閃購與下班滑手機時段）
     - cron: "5 4 * * *"
     - cron: "5 11 * * *"
   workflow_dispatch:
@@ -15,9 +15,16 @@ on:
         description: "僅預覽訊息不實際發送至 LINE（填入 false 即實發）"
         required: false
         default: "false"
+      ai_provider:
+        description: "AI 引擎（auto / gemini / openai / rules）"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: write
 
 jobs:
-  run-alert:
+  run-alert-and-refresh:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,14 +35,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Sync Prices and Send LINE Alert
+      - name: Sync Multi-Platform Deals, Rebuild Web & Send LINE Alert
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           LINE_TARGET_ID: ${{ secrets.LINE_TARGET_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           PYTHONPATH=src python3 -m tw_deal_radar.cli init-db
           PYTHONPATH=src python3 -m tw_deal_radar.cli import-prices data/price_updates.csv
           PYTHONPATH=src python3 -m tw_deal_radar.cli sync-live --mode http --limit 10 --delay 2 || true
+          PROVIDER="${{ github.event.inputs.ai_provider }}"
+          if [ -z "$PROVIDER" ]; then PROVIDER="auto"; fi
+          PYTHONPATH=src python3 -m tw_deal_radar.cli build-web --sync-market --with-digest --provider "$PROVIDER"
           FLAGS=""
           if [ "${{ github.event.inputs.promo_day }}" = "true" ]; then
             FLAGS="$FLAGS --promo-day"
@@ -44,3 +56,15 @@ jobs:
             FLAGS="$FLAGS --dry-run"
           fi
           PYTHONPATH=src python3 -m tw_deal_radar.cli notify-test $FLAGS
+
+      - name: Commit and Push Updated Web Data (Triggers Cloudflare Pages)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data.json web/digest.json web/digest.html web/digest_archive/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): scheduled multi-platform refresh ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          else
+            echo "No changes in web artifacts"
+          fi
