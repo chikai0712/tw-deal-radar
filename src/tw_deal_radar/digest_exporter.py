@@ -11,6 +11,7 @@ from .ai_editor import edit_deals_with_ai
 from .config import PROJECT_ROOT
 from .db import DealRadarDB
 from .multi_sources import collect_multi_platform_deals
+from .price_verifier import verify_digest_deals
 
 DEFAULT_WEB_DIR = PROJECT_ROOT / "web"
 PUBLIC_SITE_URL = "https://tw-deal-radar.pages.dev/digest.html"
@@ -112,6 +113,12 @@ def _render_profit_box(it: dict[str, Any]) -> str:
     hl = _esc(it.get("price_highlight") or "")
     orig = _esc(it.get("original_price") or "")
 
+    comps = it.get("market_comparisons") or []
+    comps_html = ""
+    if comps:
+        comp_str = " · ".join(f"{_esc(x['store'])} ${int(x['price']):,}" for x in comps[:4])
+        comps_html = f'<div class="pbox-comps">✅ 跨網實測比價：{comp_str}</div>'
+
     # 1. 套利型（精算淨利 >= 60）
     if net_p is not None and float(net_p) >= 60:
         margin_html = f'<span class="pbox-pill-arb">淨利率 {float(net_m):.1f}%</span>' if net_m is not None else ""
@@ -124,16 +131,16 @@ def _render_profit_box(it: dict[str, Any]) -> str:
             '<div class="pbox pbox-arb">'
             f'<div class="pbox-top"><span class="pbox-big-arb">💰 預估淨利 +${int(net_p):,}</span>'
             f'{margin_html}{ch_html}</div>'
-            f'{flow_html}'
+            f'{flow_html}{comps_html}'
             '</div>'
         )
 
-    # 2. 有明確價差／折數的電商特價
+    # 2. 有明確價差／折數的電商特價（僅顯示經跨網核實後的真實價差）
     if spread is not None and float(spread) > 0:
         pct = min(95, max(8, int(round(float(disc or 0)))))
         disc_part = f"（{zh}）" if zh else (f"（-{int(round(float(disc)))}%）" if disc else "")
-        save_badge = f"🔥 現省 ${int(spread):,}{disc_part}"
-        orig_txt = f"<s>{orig}</s>" if orig else (f"<s>原價 ${int(ref_p):,}</s>" if ref_p else "")
+        save_badge = f"🔥 比他站省 ${int(spread):,}{disc_part}"
+        orig_txt = f"<s>{orig}</s>" if orig else (f"<s>他站最低 ${int(ref_p):,}</s>" if ref_p else "")
         main_p = hl or (f"${int(buy_p):,}" if buy_p else "")
         return (
             '<div class="pbox pbox-deal">'
@@ -141,15 +148,18 @@ def _render_profit_box(it: dict[str, Any]) -> str:
             f'<span class="pbox-save">{save_badge}</span></div>'
             f'<div class="pbox-sub">{orig_txt}</div>'
             f'<div class="pbox-bar"><div class="pbox-bar-fill" style="width:{pct}%"></div></div>'
+            f'{comps_html}'
             '</div>'
         )
 
-    # 3. 免費／點數／買一送一
+    # 3. 免費／點數／買一送一，或未核實他站市價的商品（只顯示實價，絕不吹灌水原價）
     if hl:
         if it.get("badge_type") == "points":
             return f'<div class="pbox pbox-pts"><span class="pbox-big-pts">🎁 {hl}</span><span class="pbox-sub-inline">零成本／高回饋</span></div>'
+        if it.get("verification_status") == "unverified":
+            return f'<div class="pbox pbox-pts"><span class="pbox-big-deal">{hl}</span><span class="pbox-sub-inline">尚未跨網核實他站市價（不採計賣家自訂原價）</span></div>'
         orig_inline = f' <span class="pbox-sub-inline">（{orig}）</span>' if orig else ""
-        return f'<div class="pbox pbox-pts"><span class="pbox-big-deal">{hl}</span>{orig_inline}</div>'
+        return f'<div class="pbox pbox-pts"><span class="pbox-big-deal">{hl}</span>{orig_inline}{comps_html}</div>'
     return ""
 
 
@@ -345,6 +355,7 @@ def render_standalone_digest_html(digest: dict[str, Any], archive_list: list[dic
     .pbox-sub-inline {{ font-size:12px; color:var(--muted); margin-left:6px; }}
     .pbox-bar {{ height:5px; background:#f5dbd5; border-radius:999px; overflow:hidden; margin-top:6px; }}
     .pbox-bar-fill {{ height:100%; background:linear-gradient(90deg,#e76f51,#c94732); border-radius:999px; }}
+    .pbox-comps {{ margin-top:6px; font-size:11.5px; color:#165b3a; background:rgba(15,122,75,.08); padding:4px 8px; border-radius:6px; font-weight:600; }}
     .card-cond {{ margin:4px 0 8px; font-size:13px; color:#5a5046; }}
     .card-foot {{ display:flex; justify-content:space-between; padding-top:6px; border-top:1px dashed var(--line); }}
     .card-link {{ color:var(--accent); font-size:13px; font-weight:700; text-decoration:none; }}
@@ -427,6 +438,7 @@ def build_and_export_digest(
     only_sources: Optional[list[str]] = None,
     max_input: int = 85,
     target_pick: int = 26,
+    verify_prices: bool = True,
     now: Optional[datetime] = None,
 ) -> dict[str, Any]:
     target_dir = Path(web_dir) if web_dir else DEFAULT_WEB_DIR
@@ -446,6 +458,21 @@ def build_and_export_digest(
         max_input=max_input,
         target_pick=target_pick,
     )
+    final_items = edited["items"]
+    verify_stats: dict[str, Any] = {
+        "verified_cheaper": 0,
+        "rejected_fake_or_overpriced": 0,
+        "unverified_kept_without_msrp": 0,
+        "rejected_samples": [],
+    }
+    if verify_prices and final_items:
+        print(f"  [比價核實] 透過飛比價格（蝦皮/momo/PChome/Yahoo/酷澎）跨網查驗 {len(final_items)} 筆商品真實市價...")
+        final_items, verify_stats = verify_digest_deals(final_items, drop_fake_deals=True)
+        print(
+            f"  [比價核實] 實測最低 {verify_stats['verified_cheaper']} 筆｜"
+            f"攔截假特價／他站更貴 {verify_stats['rejected_fake_or_overpriced']} 筆｜"
+            f"未核實不採計原價 {verify_stats['unverified_kept_without_msrp']} 筆"
+        )
 
     digest: dict[str, Any] = {
         "title": "TW-DealRadar 省錢懶人包",
@@ -455,12 +482,13 @@ def build_and_export_digest(
         "window_text": f"{window_start:%m/%d %H:%M} – {now:%m/%d %H:%M}",
         "raw_count": len(raw_items),
         "source_stats": source_stats,
+        "verification_stats": verify_stats,
         "engine": edited["engine"],
         "model": edited["model"],
         "editor_note": edited.get("editor_note") or "",
-        "disclosure": "本頁記錄刊出時的價格與條件，部分連結含分潤。",
-        "profit_summary": compute_profit_summary(edited["items"]),
-        "items": edited["items"],
+        "disclosure": "本頁所有電商價差皆經跨平台實測比價（蝦皮/momo/PChome/Yahoo/酷澎），絕不採計賣家灌水原價；部分連結含分潤。",
+        "profit_summary": compute_profit_summary(final_items),
+        "items": final_items,
     }
     digest["line_post"] = build_line_digest_text(digest)
     digest["threads_post"] = build_threads_digest_text(digest)

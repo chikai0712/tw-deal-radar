@@ -18,74 +18,8 @@
   "engine": "claude-cli",
   "model": "Claude Desktop CLI",
   "editor_note": "平安夜開殺！85℃咖啡3折、肯德基紙包雞最後收單、石頭掃地機砍72折，電商家電+速食優惠全滿檔，衝這一波免後悔。",
-  "disclosure": "本頁記錄刊出時的價格與條件，部分連結含分潤。",
+  "disclosure": "本頁所有電商價差皆經跨平台實測比價（蝦皮/momo/PChome/Yahoo/酷澎），絕不採計賣家灌水原價；部分連結含分潤。",
   "items": [
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "featured",
-      "title": "靠得住草本抑菌衛生棉84～224片任選",
-      "price_highlight": "$599",
-      "original_price": "原價$2,398",
-      "badge_type": "percent",
-      "expiry": "至12/18 09:59",
-      "conditions": "女性必搶消耗品，數量有限搶快",
-      "url": "https://24h.pchome.com.tw/prod/DAAB8P-1900I8S4W",
-      "score": 93,
-      "buy_price": 599.0,
-      "ref_price": 2398.0,
-      "spread_amount": 1799.0,
-      "discount_pct": 75.0,
-      "discount_zh": "2.5 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "featured",
-      "title": "石頭科技Qrevo Curv 2 Flow掃拖機器人",
-      "price_highlight": "$16,912",
-      "original_price": "原價$59,999",
-      "badge_type": "percent",
-      "expiry": "至12/18 09:59",
-      "conditions": "高階全自動掃拖機，AI導航+自動清水，居家必備",
-      "url": "https://24h.pchome.com.tw/prod/DMBL1C-A900JA04J",
-      "score": 91,
-      "buy_price": 16912.0,
-      "ref_price": 59999.0,
-      "spread_amount": 43087.0,
-      "discount_pct": 71.8,
-      "discount_zh": "2.8 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "featured",
-      "title": "LEGEND WALKER 29吋可擴充前開藍鯨行李箱",
-      "price_highlight": "$3,112",
-      "original_price": "原價$12,280",
-      "badge_type": "percent",
-      "expiry": "至12/18 14:59",
-      "conditions": "輕量前開設計、可擴充+隔層分類，年末出國首選",
-      "url": "https://24h.pchome.com.tw/prod/DIBKJG-A900HWNIK",
-      "score": 90,
-      "buy_price": 3112.0,
-      "ref_price": 12280.0,
-      "spread_amount": 9168.0,
-      "discount_pct": 74.7,
-      "discount_zh": "2.5 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
-    },
     {
       "merchant": "肯德基",
       "source_platform": "PTT 速食板",
@@ -106,7 +40,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎟️ 買一送一／優惠券"
+      "action_tag": "🎟️ 買一送一／優惠券",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "ETMall 東森購物",
@@ -114,43 +50,24 @@
       "category": "flash_sale",
       "title": "Tefal特福彩盒爵士系列不沾鍋4件組含蓋鍋鏟",
       "price_highlight": "$990",
-      "original_price": "市價$3,670",
+      "original_price": "",
       "badge_type": "percent",
       "expiry": "即時下殺",
       "conditions": "28cm炒鍋+16cm湯鍋組合，新手必入，送鍋鏟",
       "url": "https://www.etmall.com.tw/i/2539028",
       "score": 88,
       "buy_price": 990.0,
-      "ref_price": 3670.0,
-      "spread_amount": 2680.0,
-      "discount_pct": 73.0,
-      "discount_zh": "2.7 折",
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
-    },
-    {
-      "merchant": "ETMall 東森購物",
-      "source_platform": "ETMall 限時下殺",
-      "category": "featured",
-      "title": "日本SONGEN松井14L旋轉氣炸鍋烘烤爐",
-      "price_highlight": "$4,212",
-      "original_price": "市價$14,800",
-      "badge_type": "percent",
-      "expiry": "即時下殺",
-      "conditions": "上下火獨立+360旋轉籃，大容量家用必備",
-      "url": "https://www.etmall.com.tw/i/3310727",
-      "score": 88,
-      "buy_price": 4212.0,
-      "ref_price": 14800.0,
-      "spread_amount": 10588.0,
-      "discount_pct": 71.5,
-      "discount_zh": "2.9 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "⚠️ 尚未跨網核實",
+      "verify_query": "Tefal特福彩盒爵士系列不沾鍋 鍋鏟",
+      "market_comparisons": [],
+      "verification_status": "unverified"
     },
     {
       "merchant": "7-ELEVEN",
@@ -172,29 +89,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "featured",
-      "title": "海洋拉娜經典乳霜100ml",
-      "price_highlight": "$7,299",
-      "original_price": "原價$20,600",
-      "badge_type": "percent",
-      "expiry": "至12/18 14:59",
-      "conditions": "名牌保養品年終殺，65折難得一見",
-      "url": "https://24h.pchome.com.tw/prod/DDADP7-A900IIB0H",
-      "score": 87,
-      "buy_price": 7299.0,
-      "ref_price": 20600.0,
-      "spread_amount": 13301.0,
-      "discount_pct": 64.6,
-      "discount_zh": "3.5 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "🔥 破盤半價以下",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "85度C",
@@ -216,7 +113,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "🔥 破盤半價以下",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "ETMall 東森購物",
@@ -224,43 +123,24 @@
       "category": "flash_sale",
       "title": "CookPower鍋寶七層壓鑄蜂巢深煎鍋28cm含蓋",
       "price_highlight": "$950",
-      "original_price": "市價$3,380",
+      "original_price": "",
       "badge_type": "percent",
       "expiry": "即時下殺",
       "conditions": "316不鏽鋼+IH電磁爐通用，新手廚具首選",
       "url": "https://www.etmall.com.tw/i/3386590",
       "score": 86,
       "buy_price": 950.0,
-      "ref_price": 3380.0,
-      "spread_amount": 2430.0,
-      "discount_pct": 71.9,
-      "discount_zh": "2.8 折",
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
-    },
-    {
-      "merchant": "ETMall 東森購物",
-      "source_platform": "ETMall 限時下殺",
-      "category": "flash_sale",
-      "title": "decopop智能觸控玻璃氣炸鍋4.5L",
-      "price_highlight": "$2,052",
-      "original_price": "市價$6,980",
-      "badge_type": "percent",
-      "expiry": "即時下殺",
-      "conditions": "透明玻璃+智能觸控屏幕，新年廚房必備",
-      "url": "https://www.etmall.com.tw/i/7616038",
-      "score": 86,
-      "buy_price": 2052.0,
-      "ref_price": 6980.0,
-      "spread_amount": 4928.0,
-      "discount_pct": 70.6,
-      "discount_zh": "2.9 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "⚠️ 尚未跨網核實",
+      "verify_query": "CookPower鍋寶七層壓鑄蜂巢深煎鍋28",
+      "market_comparisons": [],
+      "verification_status": "unverified"
     },
     {
       "merchant": "PChome 24h",
@@ -268,21 +148,38 @@
       "category": "featured",
       "title": "Giaretti QBAR全自動義式咖啡機",
       "price_highlight": "$4,911",
-      "original_price": "原價$9,900",
+      "original_price": "他站最低(蝦皮/網拍賣家) $5,300",
       "badge_type": "percent",
       "expiry": "至12/18 14:59",
       "conditions": "全自動一鍵快手，咖啡愛好者年終必搶",
       "url": "https://24h.pchome.com.tw/prod/DMATJH-A900KGPE0",
       "score": 86,
       "buy_price": 4911.0,
-      "ref_price": 9900.0,
-      "spread_amount": 4989.0,
-      "discount_pct": 50.4,
-      "discount_zh": "5 折",
+      "ref_price": 5300.0,
+      "spread_amount": 389.0,
+      "discount_pct": 7.3,
+      "discount_zh": "比市價省 7%",
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "✅ 實測略便宜",
+      "verify_query": "Giaretti QBAR全自動義式咖啡機",
+      "market_comparisons": [
+        {
+          "store": "蝦皮/網拍賣家",
+          "price": 5300
+        },
+        {
+          "store": "蝦皮",
+          "price": 5511
+        },
+        {
+          "store": "momo",
+          "price": 6680
+        }
+      ],
+      "verification_status": "verified_cheaper",
+      "market_median_price": 5511.0
     },
     {
       "merchant": "必勝客",
@@ -304,29 +201,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "⚡ 明顯價差"
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "featured",
-      "title": "大研生醫EPA 1200頂級魚油90粒x5罐",
-      "price_highlight": "$4,912",
-      "original_price": "原價$12,600",
-      "badge_type": "percent",
-      "expiry": "至12/18 14:59",
-      "conditions": "保健食品冬季補給，5罐一次買划算",
-      "url": "https://24h.pchome.com.tw/prod/DBDF02-1900HZ71Y",
-      "score": 85,
-      "buy_price": 4912.0,
-      "ref_price": 12600.0,
-      "spread_amount": 7688.0,
-      "discount_pct": 61.0,
-      "discount_zh": "3.9 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "⚡ 明顯價差",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "漢堡王",
@@ -348,7 +225,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎟️ 買一送一／優惠券"
+      "action_tag": "🎟️ 買一送一／優惠券",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "酷澎 Coupang（Tefal特福）",
@@ -356,43 +235,38 @@
       "category": "price_drop",
       "title": "Tefal特福極巧系列鈦合金3件組",
       "price_highlight": "$699",
-      "original_price": "蝦皮參考$1,099",
+      "original_price": "他站最低(momo) $999",
       "badge_type": "percent",
       "expiry": "即時監控",
       "conditions": "跨平台低價，蝦皮套利空間21%，千元內入手",
       "url": "https://www.tw.coupang.com/products/164221396434950",
       "score": 84,
       "buy_price": 699.0,
-      "ref_price": 880.0,
-      "spread_amount": 181.0,
-      "discount_pct": 20.6,
-      "discount_zh": "7.9 折",
+      "ref_price": 999.0,
+      "spread_amount": 300.0,
+      "discount_pct": 30.0,
+      "discount_zh": "7 折",
       "est_net_profit": 197.0,
       "est_net_margin_pct": 20.8,
       "best_channel": "零庫存分潤",
-      "action_tag": "🔵 分潤導購"
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "flash_sale",
-      "title": "7-ELEVEN隨行取大杯特選拿鐵冰24杯",
-      "price_highlight": "$960",
-      "original_price": "原價$1,920",
-      "badge_type": "percent",
-      "expiry": "至12/18 20:59",
-      "conditions": "超商咖啡24杯組合，2人團購或自用囤貨",
-      "url": "https://24h.pchome.com.tw/prod/DBCRQ4-1900KQOEQ",
-      "score": 84,
-      "buy_price": 960.0,
-      "ref_price": 1920.0,
-      "spread_amount": 960.0,
-      "discount_pct": 50.0,
-      "discount_zh": "5 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "🔵 分潤導購",
+      "verify_query": "Tefal特福極巧系列鈦合金",
+      "market_comparisons": [
+        {
+          "store": "momo",
+          "price": 999
+        },
+        {
+          "store": "蝦皮/網拍賣家",
+          "price": 999
+        },
+        {
+          "store": "蝦皮",
+          "price": 1299
+        }
+      ],
+      "verification_status": "verified_cheaper",
+      "market_median_price": 999.0
     },
     {
       "merchant": "全聯",
@@ -414,7 +288,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "🔥 破盤半價以下",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "酷澎 Coupang（NEOFLAM）",
@@ -436,7 +312,10 @@
       "est_net_profit": 305.0,
       "est_net_margin_pct": 21.1,
       "best_channel": "零庫存分潤",
-      "action_tag": "🔵 分潤導購"
+      "action_tag": "🔵 分潤導購",
+      "verify_query": "NEOFLAM Cappu卡布30cm 炒鍋",
+      "market_comparisons": [],
+      "verification_status": "unverified"
     },
     {
       "merchant": "肯德基",
@@ -458,7 +337,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎟️ 買一送一／優惠券"
+      "action_tag": "🎟️ 買一送一／優惠券",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "GoShare",
@@ -480,7 +361,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎁 免費／點數"
+      "action_tag": "🎁 免費／點數",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "拿坡里",
@@ -502,7 +385,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎟️ 買一送一／優惠券"
+      "action_tag": "🎟️ 買一送一／優惠券",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "福勝亭",
@@ -524,7 +409,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎁 免費／點數"
+      "action_tag": "🎁 免費／點數",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "酷澎 Coupang（Tefal特福）",
@@ -532,21 +419,34 @@
       "category": "price_drop",
       "title": "Tefal特福鈦升級30cm+24cm雙鍋組",
       "price_highlight": "$999",
-      "original_price": "蝦皮參考$1,199",
+      "original_price": "他站最低(蝦皮/網拍賣家) $1,150",
       "badge_type": "percent",
       "expiry": "即時監控",
       "conditions": "千元內雙鍋組、銷量超100件，小家庭開箱導購熱選",
       "url": "https://tw.buy.yahoo.com/category/2_914?pcid=4387690",
       "score": 82,
       "buy_price": 999.0,
-      "ref_price": null,
-      "spread_amount": null,
-      "discount_pct": null,
-      "discount_zh": "",
+      "ref_price": 1150.0,
+      "spread_amount": 151.0,
+      "discount_pct": 13.1,
+      "discount_zh": "比市價省 13%",
       "est_net_profit": -250.0,
       "est_net_margin_pct": -31.7,
       "best_channel": "零庫存分潤",
-      "action_tag": "🔵 分潤導購"
+      "action_tag": "🔵 分潤導購",
+      "verify_query": "Tefal特福鈦升級30cm+24cm雙鍋組",
+      "market_comparisons": [
+        {
+          "store": "蝦皮/網拍賣家",
+          "price": 1150
+        },
+        {
+          "store": "momo",
+          "price": 1390
+        }
+      ],
+      "verification_status": "verified_cheaper",
+      "market_median_price": 1270.0
     },
     {
       "merchant": "熊貓 foodpanda Pro 專屬",
@@ -568,7 +468,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎁 免費／點數"
+      "action_tag": "🎁 免費／點數",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "LINE COFFEE",
@@ -590,7 +492,9 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🔥 破盤半價以下"
+      "action_tag": "🔥 破盤半價以下",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": []
     },
     {
       "merchant": "蝦皮直營超市",
@@ -598,21 +502,46 @@
       "category": "price_drop",
       "title": "GTA6 遊戲片",
       "price_highlight": "$1,720",
-      "original_price": "市價約$1,980～2,000",
+      "original_price": "他站最低(iOPEN Mall) $2,090",
       "badge_type": "price",
       "expiry": "限量搶購中",
       "conditions": "官方直營超市限定，一帳號限購1片，出貨2～29個工作日",
       "url": "https://www.ppt.cc/bbs/Lifeismoney/M.1797054332.A.BE5.html",
       "score": 80,
       "buy_price": 1720.0,
-      "ref_price": 1980.0,
-      "spread_amount": 260.0,
-      "discount_pct": 13.1,
-      "discount_zh": "8.7 折",
+      "ref_price": 2090.0,
+      "spread_amount": 370.0,
+      "discount_pct": 17.7,
+      "discount_zh": "比市價省 18%",
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "📌 精選情報"
+      "action_tag": "✅ 跨網實測最低",
+      "verify_query": "GTA6",
+      "market_comparisons": [
+        {
+          "store": "iOPEN Mall",
+          "price": 2090
+        },
+        {
+          "store": "PChome",
+          "price": 2300
+        },
+        {
+          "store": "momo",
+          "price": 2320
+        },
+        {
+          "store": "環球購物",
+          "price": 2320
+        },
+        {
+          "store": "Yahoo",
+          "price": 2320
+        }
+      ],
+      "verification_status": "verified_cheaper",
+      "market_median_price": 2320.0
     },
     {
       "merchant": "酷澎 Coupang",
@@ -620,21 +549,30 @@
       "category": "price_drop",
       "title": "柳宗理 日本製 22cm 霧面不鏽鋼雙耳鍋含蓋",
       "price_highlight": "$1,095",
-      "original_price": "市價 $1,990",
+      "original_price": "他站最低(蝦皮) $2,199",
       "badge_type": "price",
       "expiry": "即時監控",
       "conditions": "最佳通路 蝦皮方案一，進貨 $1,095 → 市場賣 市價 $1,990。",
       "url": "https://www.tw.coupang.com/srp/%E6%9F%B3%E5%AE%97%E7%90%86%E9%90%B5%E9%8D%8B",
       "score": 53,
       "buy_price": 1095.0,
-      "ref_price": 1990.0,
-      "spread_amount": 895.0,
-      "discount_pct": 45.0,
-      "discount_zh": "5.5 折",
+      "ref_price": 2199.0,
+      "spread_amount": 1104.0,
+      "discount_pct": 50.2,
+      "discount_zh": "5 折",
       "est_net_profit": 571.0,
       "est_net_margin_pct": 28.7,
       "best_channel": "蝦皮方案一",
-      "action_tag": "🟢 實貨可套利"
+      "action_tag": "🟢 實貨可套利",
+      "verify_query": "柳宗理 日本製 22cm 霧面不鏽鋼雙耳鍋",
+      "market_comparisons": [
+        {
+          "store": "蝦皮",
+          "price": 2199
+        }
+      ],
+      "verification_status": "verified_cheaper",
+      "market_median_price": 2199.0
     },
     {
       "merchant": "酷澎 Coupang",
@@ -642,43 +580,30 @@
       "category": "price_drop",
       "title": "Tefal 特福 精銳系列 28cm 不鏽鋼小炒鍋",
       "price_highlight": "$879",
-      "original_price": "市價 $1,099",
+      "original_price": "他站最低(momo) $1,299",
       "badge_type": "price",
       "expiry": "即時監控",
       "conditions": "最佳通路 零庫存分潤，進貨 $879 → 市場賣 市價 $1,099。",
       "url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
       "score": 70,
       "buy_price": 879.0,
-      "ref_price": 1099.0,
-      "spread_amount": 220.0,
-      "discount_pct": 20.0,
-      "discount_zh": "8 折",
+      "ref_price": 1299.0,
+      "spread_amount": 420.0,
+      "discount_pct": 32.3,
+      "discount_zh": "6.8 折",
       "est_net_profit": 259.0,
       "est_net_margin_pct": 21.8,
       "best_channel": "零庫存分潤",
-      "action_tag": "🔵 分潤導購"
-    },
-    {
-      "merchant": "酷澎 Coupang",
-      "source_platform": "酷澎套利雷達（SKU庫）",
-      "category": "price_drop",
-      "title": "Tefal 特福 極巧系列鈦合金強化不沾鍋具三件組",
-      "price_highlight": "$699",
-      "original_price": "市價 $880",
-      "badge_type": "price",
-      "expiry": "即時監控",
-      "conditions": "最佳通路 零庫存分潤，進貨 $699 → 市場賣 市價 $880。",
-      "url": "https://www.tw.coupang.com/products/164221396434950",
-      "score": 80,
-      "buy_price": 699.0,
-      "ref_price": 880.0,
-      "spread_amount": 181.0,
-      "discount_pct": 20.6,
-      "discount_zh": "7.9 折",
-      "est_net_profit": 197.0,
-      "est_net_margin_pct": 20.8,
-      "best_channel": "零庫存分潤",
-      "action_tag": "🔵 分潤導購"
+      "action_tag": "🔵 分潤導購",
+      "verify_query": "Tefal 特福 精銳系列 28cm 不鏽鋼",
+      "market_comparisons": [
+        {
+          "store": "momo",
+          "price": 1299
+        }
+      ],
+      "verification_status": "verified_cheaper",
+      "market_median_price": 1299.0
     },
     {
       "merchant": "酷澎 Coupang",
@@ -686,30 +611,235 @@
       "category": "price_drop",
       "title": "Tefal 特福 精銳不鏽鋼平底鍋 28cm 含蓋",
       "price_highlight": "$939",
-      "original_price": "市價 $990",
+      "original_price": "他站最低(全聯) $1,099",
       "badge_type": "price",
       "expiry": "即時監控",
       "conditions": "最佳通路 零庫存分潤，進貨 $939 → 市場賣 市價 $990。",
       "url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
       "score": 69,
       "buy_price": 939.0,
-      "ref_price": 990.0,
-      "spread_amount": 51.0,
-      "discount_pct": 5.2,
-      "discount_zh": "9.5 折",
+      "ref_price": 1099.0,
+      "spread_amount": 160.0,
+      "discount_pct": 14.6,
+      "discount_zh": "比市價省 15%",
       "est_net_profit": 114.0,
       "est_net_margin_pct": 10.4,
       "best_channel": "零庫存分潤",
-      "action_tag": "🔵 分潤導購"
+      "action_tag": "🔵 分潤導購",
+      "verify_query": "Tefal 特福 精銳不鏽鋼平底鍋 28cm",
+      "market_comparisons": [
+        {
+          "store": "全聯",
+          "price": 1099
+        },
+        {
+          "store": "momo",
+          "price": 1299
+        }
+      ],
+      "verification_status": "verified_cheaper",
+      "market_median_price": 1199.0
     }
   ],
-  "line_post": "🔥【TW-DealRadar 省錢懶人包｜12/17 刊】\n參考 134 則 → 收錄 31 則｜可套利 6 筆・最高淨利 +$571・最大價差省 $43,087\n💡 平安夜開殺！85℃咖啡3折、肯德基紙包雞最後收單、石頭掃地機砍72折，電商家電+速食優惠全滿檔，衝這一波免後悔。\n\n💰 今日實貨／組合套利精選：\n1. [酷澎 Coupang] 柳宗理 日本製 22cm 霧面不鏽鋼雙耳鍋含蓋 → 淨賺 +$571（29%｜蝦皮方案一）\n2. [酷澎 Coupang（NEOFLAM）] NEOFLAM Cappu卡布30cm含蓋炒鍋 → 淨賺 +$305（21%｜零庫存分潤）\n3. [酷澎 Coupang] Tefal 特福 精銳系列 28cm 不鏽鋼小炒鍋 → 淨賺 +$259（22%｜零庫存分潤）\n\n💥 今日最大價差／必搶優惠：\n1. [PChome 24h] 石頭科技Qrevo Curv 2 Flow掃拖機器人 【$16,912｜現省 $43,087・2.8 折】\n2. [PChome 24h] 海洋拉娜經典乳霜100ml 【$7,299｜現省 $13,301・3.5 折】\n3. [ETMall 東森購物] 日本SONGEN松井14L旋轉氣炸鍋烘烤爐 【$4,212｜現省 $10,588・2.9 折】\n4. [PChome 24h] LEGEND WALKER 29吋可擴充前開藍鯨行李箱 【$3,112｜現省 $9,168・2.5 折】\n\n👉 完整 31 則懶人包＋利潤排行：\nhttps://tw-deal-radar.pages.dev/digest.html\n※ 本頁記錄刊出時的價格與條件，部分連結含分潤。",
-  "threads_post": "12/17 刊 省錢懶人包出刊！\n今天從 134 則多平台情報幫大家精選 31 則真正划算的：\n\n・PChome 24h：靠得住草本抑菌衛生棉84～224片任選 → $599\n・PChome 24h：石頭科技Qrevo Curv 2 Flow掃拖機器人 → $16,912\n・PChome 24h：LEGEND WALKER 29吋可擴充前開藍鯨行李箱 → $3,112\n・ETMall 東森購物：日本SONGEN松井14L旋轉氣炸鍋烘烤爐 → $4,212\n\n完整版跟原連結在這裡 👉 https://tw-deal-radar.pages.dev/digest.html\n#省錢情報 #台灣優惠 #懶人包 #酷澎 #超商優惠",
+  "line_post": "🔥【TW-DealRadar 省錢懶人包｜12/17 刊】\n參考 134 則 → 收錄 22 則｜可套利 5 筆・最高淨利 +$571・最大價差省 $1,104\n💡 平安夜開殺！85℃咖啡3折、肯德基紙包雞最後收單、石頭掃地機砍72折，電商家電+速食優惠全滿檔，衝這一波免後悔。\n\n💰 今日實貨／組合套利精選：\n1. [酷澎 Coupang] 柳宗理 日本製 22cm 霧面不鏽鋼雙耳鍋含蓋 → 淨賺 +$571（29%｜蝦皮方案一）\n2. [酷澎 Coupang（NEOFLAM）] NEOFLAM Cappu卡布30cm含蓋炒鍋 → 淨賺 +$305（21%｜零庫存分潤）\n3. [酷澎 Coupang] Tefal 特福 精銳系列 28cm 不鏽鋼小炒鍋 → 淨賺 +$259（22%｜零庫存分潤）\n\n💥 今日最大價差／必搶優惠：\n1. [必勝客] 2個指定大比薩送2小比薩+點心4份$690起 【$690起｜現省 $510・5.8 折】\n2. [PChome 24h] Giaretti QBAR全自動義式咖啡機 【$4,911｜現省 $389・比市價省 7%】\n3. [蝦皮直營超市] GTA6 遊戲片 【$1,720｜現省 $370・比市價省 18%】\n4. [福勝亭] 買一送一雙人定食$360（免費送炸雞柳） 【買1送1 $360｜現省 $290・5.5 折】\n\n👉 完整 22 則懶人包＋利潤排行：\nhttps://tw-deal-radar.pages.dev/digest.html\n※ 本頁記錄刊出時的價格與條件，部分連結含分潤。",
+  "threads_post": "12/17 刊 省錢懶人包出刊！\n今天從 134 則多平台情報幫大家精選 22 則真正划算的：\n\n・PChome 24h：Giaretti QBAR全自動義式咖啡機 → $4,911\n\n完整版跟原連結在這裡 👉 https://tw-deal-radar.pages.dev/digest.html\n#省錢情報 #台灣優惠 #懶人包 #酷澎 #超商優惠",
   "profit_summary": {
-    "arbitrage_count": 6,
+    "arbitrage_count": 5,
     "top_net_profit": 571,
-    "top_spread_amount": 43087,
+    "top_spread_amount": 1104,
     "best_discount_pct": 81.8,
     "best_discount_zh": "1.8 折"
+  },
+  "verification_stats": {
+    "verified_cheaper": 7,
+    "rejected_fake_or_overpriced": 9,
+    "unverified_kept_without_msrp": 3,
+    "rejected_samples": [
+      {
+        "merchant": "PChome 24h",
+        "title": "靠得住草本抑菌衛生棉84～224片任選",
+        "listed_price": 599.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "iOPEN Mall",
+          "price": 370
+        },
+        "comparisons": [
+          {
+            "store": "iOPEN Mall",
+            "price": 370
+          },
+          {
+            "store": "momo",
+            "price": 399
+          },
+          {
+            "store": "蝦皮",
+            "price": 399
+          }
+        ]
+      },
+      {
+        "merchant": "PChome 24h",
+        "title": "石頭科技Qrevo Curv 2 Flow掃拖機器人",
+        "listed_price": 16912.0,
+        "status": "market_parity",
+        "cheaper_elsewhere": null,
+        "comparisons": [
+          {
+            "store": "蝦皮/網拍賣家",
+            "price": 17000
+          },
+          {
+            "store": "酷澎",
+            "price": 17699
+          },
+          {
+            "store": "比比昂",
+            "price": 17883
+          }
+        ]
+      },
+      {
+        "merchant": "PChome 24h",
+        "title": "LEGEND WALKER 29吋可擴充前開藍鯨行李箱",
+        "listed_price": 3112.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "蝦皮/網拍賣家",
+          "price": 2500
+        },
+        "comparisons": [
+          {
+            "store": "蝦皮/網拍賣家",
+            "price": 2500
+          },
+          {
+            "store": "Yahoo",
+            "price": 3699
+          }
+        ]
+      },
+      {
+        "merchant": "ETMall 東森購物",
+        "title": "日本SONGEN松井14L旋轉氣炸鍋烘烤爐",
+        "listed_price": 4212.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "PChome",
+          "price": 4023
+        },
+        "comparisons": [
+          {
+            "store": "PChome",
+            "price": 4023
+          },
+          {
+            "store": "環球購物",
+            "price": 4180
+          },
+          {
+            "store": "蝦皮",
+            "price": 4280
+          }
+        ]
+      },
+      {
+        "merchant": "PChome 24h",
+        "title": "海洋拉娜經典乳霜100ml",
+        "listed_price": 7299.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "iOPEN Mall",
+          "price": 3780
+        },
+        "comparisons": [
+          {
+            "store": "iOPEN Mall",
+            "price": 3780
+          },
+          {
+            "store": "樂天",
+            "price": 6653
+          },
+          {
+            "store": "環球購物",
+            "price": 7155
+          }
+        ]
+      },
+      {
+        "merchant": "ETMall 東森購物",
+        "title": "decopop智能觸控玻璃氣炸鍋4.5L",
+        "listed_price": 2052.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "蝦皮",
+          "price": 1880
+        },
+        "comparisons": [
+          {
+            "store": "蝦皮",
+            "price": 1880
+          },
+          {
+            "store": "momo",
+            "price": 2280
+          },
+          {
+            "store": "Yahoo",
+            "price": 2280
+          }
+        ]
+      },
+      {
+        "merchant": "PChome 24h",
+        "title": "大研生醫EPA 1200頂級魚油90粒x5罐",
+        "listed_price": 4912.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "蝦皮",
+          "price": 2511
+        },
+        "comparisons": [
+          {
+            "store": "蝦皮",
+            "price": 2511
+          },
+          {
+            "store": "momo",
+            "price": 2599
+          },
+          {
+            "store": "樂天",
+            "price": 2660
+          }
+        ]
+      },
+      {
+        "merchant": "PChome 24h",
+        "title": "7-ELEVEN隨行取大杯特選拿鐵冰24杯",
+        "listed_price": 960.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "Yahoo",
+          "price": 495
+        },
+        "comparisons": [
+          {
+            "store": "Yahoo",
+            "price": 495
+          },
+          {
+            "store": "KKday",
+            "price": 500
+          },
+          {
+            "store": "蝦皮",
+            "price": 500
+          }
+        ]
+      }
+    ]
   }
 }

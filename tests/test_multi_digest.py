@@ -176,6 +176,7 @@ class TestMultiPlatformDigest(unittest.TestCase):
                 db=db,
                 web_dir=tmp / "web",
                 provider="rules",
+                verify_prices=False,
                 now=datetime(2026, 12, 17, 19, 0),
             )
         self.assertEqual(res["engine"], "rules")
@@ -264,6 +265,82 @@ class TestMultiPlatformDigest(unittest.TestCase):
         self.assertEqual(summary["arbitrage_count"], 1)
         self.assertEqual(summary["top_net_profit"], 420)
         self.assertEqual(summary["top_spread_amount"], 9000)
+
+    def test_price_verifier_drops_overpriced_and_recomputes_real_spread(self):
+        from tw_deal_radar import price_verifier
+
+        items = [
+            {
+                "merchant": "PChome 24h",
+                "source_platform": "PChome 限時瘋搶",
+                "category": "featured",
+                "title": "石頭科技 Qrevo Curv 2 Flow 掃拖機器人",
+                "price_highlight": "$16,912",
+                "original_price": "原價$59,999",
+                "buy_price": 16912.0,
+                "ref_price": 59999.0,
+                "spread_amount": 43087.0,
+                "discount_pct": 71.8,
+                "url": "https://24h.pchome.com.tw/prod/1",
+            },
+            {
+                "merchant": "PChome 24h",
+                "source_platform": "PChome 限時瘋搶",
+                "category": "featured",
+                "title": "海洋拉娜經典乳霜 100ml",
+                "price_highlight": "$7,299",
+                "original_price": "原價$20,600",
+                "buy_price": 7299.0,
+                "ref_price": 20600.0,
+                "spread_amount": 13301.0,
+                "discount_pct": 64.6,
+                "url": "https://24h.pchome.com.tw/prod/2",
+            },
+            {
+                "merchant": "ETMall 東森",
+                "source_platform": "ETMall 限時下殺",
+                "category": "flash_sale",
+                "title": "獨家冷門特價商品XYZ999",
+                "price_highlight": "$999",
+                "original_price": "原價$3,999",
+                "buy_price": 999.0,
+                "ref_price": 3999.0,
+                "spread_amount": 3000.0,
+                "discount_pct": 75.0,
+                "url": "https://www.etmall.com.tw/i/999",
+            },
+        ]
+
+        def fake_feebee(query, min_price, max_price, timeout=8):
+            if "Qrevo" in query:
+                return [
+                    {"store": "momo", "price": 15912.0, "title": "Roborock 石頭科技 Qrevo Curv 2 Flow 掃拖機器人"},
+                    {"store": "蝦皮", "price": 16800.0, "title": "石頭科技 Qrevo Curv 2 Flow 掃拖機器人"},
+                ]
+            if "海洋拉娜" in query:
+                return [
+                    {"store": "蝦皮", "price": 11900.0, "title": "海洋拉娜 經典乳霜 100ml 公司貨"},
+                    {"store": "momo", "price": 12500.0, "title": "海洋拉娜 經典乳霜 100ml"},
+                ]
+            return []
+
+        with mock.patch.object(price_verifier, "fetch_feebee_prices", fake_feebee):
+            kept, stats = price_verifier.verify_digest_deals(items, drop_fake_deals=True, max_workers=1)
+
+        # 1) 石頭 $16,912 因 momo $15,912 更便宜 → 自動剔除
+        self.assertEqual(stats["rejected_fake_or_overpriced"], 1)
+        self.assertEqual(len(kept), 2)
+        # 2) 海洋拉娜改以「蝦皮實測 $11,900」重算真實價差 $4,601，而非灌水原價 $20,600
+        lamer = kept[0]
+        self.assertEqual(lamer["verification_status"], "verified_cheaper")
+        self.assertEqual(lamer["ref_price"], 11900.0)
+        self.assertEqual(lamer["spread_amount"], 4601.0)
+        self.assertEqual(len(lamer["market_comparisons"]), 2)
+        # 3) 查無他站比價的冷門品 → 清空灌水原價與假現省金額
+        unver = kept[1]
+        self.assertEqual(unver["verification_status"], "unverified")
+        self.assertIsNone(unver["spread_amount"])
+        self.assertEqual(unver["original_price"], "")
 
 
 if __name__ == "__main__":
