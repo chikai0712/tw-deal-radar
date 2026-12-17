@@ -743,6 +743,13 @@ function renderCardProfitBox(it) {
   const spread = Number(it.spread_amount || 0);
   const disc = Number(it.discount_pct || 0);
   const zh = it.discount_zh || "";
+  const comps = Array.isArray(it.market_comparisons) ? it.market_comparisons : [];
+  const compsHtml = comps.length
+    ? `<div class="d-pbox-comps">✅ 跨網實測比價（含蝦皮/momo）：${comps
+        .slice(0, 4)
+        .map((c) => `${escHtml(c.store)} ${fmtNtd(c.price)}`)
+        .join(" · ")}</div>`
+    : "";
 
   // 1. 套利型（精算淨利 >= 60）
   if (netP >= 60) {
@@ -758,19 +765,20 @@ function renderCardProfitBox(it) {
           ${it.best_channel ? `<span class="d-pill-ch">${escHtml(it.best_channel)}</span>` : ""}
         </div>
         ${flow ? `<div class="d-pbox-sub">${flow}</div>` : ""}
+        ${compsHtml}
       </div>`;
   }
 
-  // 2. 有明確價差／折數的電商下殺
+  // 2. 經跨網核實、確實比他站便宜的電商下殺
   if (spread > 0) {
     const pct = Math.min(95, Math.max(8, Math.round(disc)));
     const saveBadge =
-      `🔥 現省 ${fmtNtd(spread)}` +
+      `🔥 比他站省 ${fmtNtd(spread)}` +
       (zh ? `（${escHtml(zh)}）` : disc > 0 ? `（-${Math.round(disc)}%）` : "");
     const origStr = it.original_price
       ? `<s>${escHtml(it.original_price)}</s>`
       : refP
-      ? `<s>原價 ${fmtNtd(refP)}</s>`
+      ? `<s>他站最低 ${fmtNtd(refP)}</s>`
       : "";
     return `
       <div class="d-pbox d-pbox-deal">
@@ -778,12 +786,13 @@ function renderCardProfitBox(it) {
           <span class="d-pbox-big-deal">${escHtml(it.price_highlight || fmtNtd(buyP))}</span>
           <span class="d-pill-save">${saveBadge}</span>
         </div>
-        <div class="d-pbox-sub">${origStr}${disc > 0 ? ` ・ 折扣力度 ${Math.round(disc)}%` : ""}</div>
+        <div class="d-pbox-sub">${origStr}${disc > 0 ? ` ・ 實測比他站低 ${Math.round(disc)}%` : ""}</div>
         <div class="d-pbar"><div class="d-pbar-fill" style="width:${pct}%"></div></div>
+        ${compsHtml}
       </div>`;
   }
 
-  // 3. 免費／點數／買一送一
+  // 3. 免費／點數／買一送一，或尚未核實他站市價的商品（不採計賣家灌水原價）
   if (it.price_highlight) {
     if (it.badge_type === "points") {
       return `
@@ -792,10 +801,18 @@ function renderCardProfitBox(it) {
           <span class="d-pbox-inline">零成本／高回饋</span>
         </div>`;
     }
+    if (it.verification_status === "unverified") {
+      return `
+        <div class="d-pbox d-pbox-pts">
+          <span class="d-pbox-big-deal">${escHtml(it.price_highlight)}</span>
+          <span class="d-pbox-inline">尚未查到他站同款報價（已移除賣家自稱原價防誤導）</span>
+        </div>`;
+    }
     return `
       <div class="d-pbox d-pbox-pts">
         <span class="d-pbox-big-deal">${escHtml(it.price_highlight)}</span>
         ${it.original_price ? `<span class="d-pbox-inline">（${escHtml(it.original_price)}）</span>` : ""}
+        ${compsHtml}
       </div>`;
   }
   return "";
@@ -880,10 +897,26 @@ function renderDigestView(dg) {
     .filter(([, v]) => v > 0)
     .map(([k, v]) => `${k} ${v}`)
     .join(" · ");
+  const vs = dg.verification_stats || {};
+  let shieldHtml = "";
+  if (vs.verified_cheaper || vs.rejected_fake_or_overpriced) {
+    const rejList = (vs.rejected_samples || [])
+      .map((r) => {
+        const cStr = (r.comparisons || []).slice(0, 2).map((x) => `${escHtml(x.store)} ${fmtNtd(x.price)}`).join(" / ");
+        return `<li><strong>${escHtml(r.merchant)}</strong> ${escHtml(r.title)}（標價 ${fmtNtd(r.listed_price)} → 他站：${cStr}）</li>`;
+      })
+      .join("");
+    shieldHtml = `
+      <details class="d-verify-shield">
+        <summary>🛡️ 跨網防灌水核實（蝦皮/momo/Yahoo/酷澎）：已驗證 <strong>${vs.verified_cheaper || 0}</strong> 筆確實低於市價 ｜ 已自動剔除 <strong>${vs.rejected_fake_or_overpriced || 0}</strong> 筆灌水原價／他站更貴商品（點此看被攔截清單）</summary>
+        ${rejList ? `<ul>${rejList}</ul>` : ""}
+      </details>`;
+  }
   document.getElementById("digestMeta").innerHTML =
     `資料區間：<strong>${escHtml(dg.window_text || "")}</strong> ｜ ` +
     `參考 <strong>${dg.raw_count || 0}</strong> 則情報・本期收錄 <strong>${items.length}</strong> 則` +
-    (statsStr ? `<div class="digest-stats-line">來源分布：${escHtml(statsStr)}</div>` : "");
+    (statsStr ? `<div class="digest-stats-line">來源分布：${escHtml(statsStr)}</div>` : "") +
+    shieldHtml;
   const noteEl = document.getElementById("digestEditorNote");
   noteEl.textContent = dg.editor_note || "";
   noteEl.style.display = dg.editor_note ? "block" : "none";

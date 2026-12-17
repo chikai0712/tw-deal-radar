@@ -852,3 +852,33 @@ tr:hover td {
   background: linear-gradient(90deg, #e76f51, #c94732);
   border-radius: 999px;
 }
+.d-pbox-comps, .pbox-comps {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: #165b3a;
+  background: rgba(15, 122, 75, 0.08);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.d-verify-shield {
+  margin-top: 8px;
+  padding: 7px 10px;
+  background: #edf7f1;
+  border: 1px solid #96d6b4;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: #165b3a;
+}
+.d-verify-shield summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.d-verify-shield ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+  color: #4a4037;
+}
+.d-verify-shield li {
+  margin: 3px 0;
+}

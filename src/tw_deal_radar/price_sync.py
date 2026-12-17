@@ -357,6 +357,13 @@ def sync_competing_market_prices(
             cands.extend(_search_etmall_candidates(query))
         except Exception:
             pass
+        try:
+            from .price_verifier import fetch_feebee_prices
+            for fb in fetch_feebee_prices(query, min_price=int(ref_price * 0.45), max_price=int(ref_price * 1.85), timeout=6):
+                if fb["store"] != "酷澎":
+                    cands.append({"channel": fb["store"], "name": fb["title"], "price": fb["price"]})
+        except Exception:
+            pass
         best = _pick_best_market_match(cands, brand, name, model_no, ref_price)
         if not best and len(_norm_token(model_no)) >= 4:
             alt_query = f"{brand_short} {name[:12]}".strip()
