@@ -24,39 +24,71 @@
   </header>
 
   <main class="container">
-    <div class="alert-banner">
-      <strong>⚠️ 2026/12/11 台灣蝦皮費率警示：</strong>
-      系統預設為「免運方案二（每單固定 NT$65）」，客單低於 NT$1,000 商品請務必切至「方案一（6.5%）」，或改走 <strong>7-11 賣貨便 / LINE 團購</strong> 與 <strong>3 件組套利</strong>。
-    </div>
-
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-label">監控 SKU 總數</span>
-        <strong class="kpi-value" id="kpiTotal">-</strong>
-      </div>
-      <div class="kpi-card accent-green">
-        <span class="kpi-label">🟢/🟡 實貨＆3件組套利</span>
-        <strong class="kpi-value" id="kpiTrackAB">-</strong>
-      </div>
-      <div class="kpi-card accent-blue">
-        <span class="kpi-label">🔵 零庫存分潤＆短影音</span>
-        <strong class="kpi-value" id="kpiTrackC">-</strong>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">⚪ 觀察名單（待降價）</span>
-        <strong class="kpi-value" id="kpiWatch">-</strong>
-      </div>
-    </section>
-
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="overview">🏆 雙軌 TOP20 榜單</button>
+      <button class="tab-btn active" data-tab="digest">📰 每日省錢懶人包</button>
+      <button class="tab-btn" data-tab="overview">🏆 雙軌 TOP20 榜單</button>
       <button class="tab-btn" data-tab="calculator">🧮 2026 四通路試算器</button>
       <button class="tab-btn" data-tab="database">📦 SKU 資料庫＆快速補登</button>
       <button class="tab-btn" data-tab="content">🎬 Track C 分潤文案＆短影音</button>
     </nav>
 
+    <!-- Tab 0: Multi-Platform Daily Digest -->
+    <section id="tab-digest" class="tab-panel active">
+      <div class="digest-shell">
+        <div class="digest-masthead">
+          <div class="digest-mast-top">
+            <div>
+              <h2 id="digestTitle">📰 TW-DealRadar 省錢懶人包</h2>
+              <div class="digest-issue-row">
+                <span class="digest-issue-badge" id="digestIssueBadge">載入中...</span>
+                <select id="digestArchiveSelect" class="digest-archive-select" aria-label="過往刊期">
+                  <option value="">最新一期</option>
+                </select>
+                <span class="digest-engine-pill" id="digestEnginePill"></span>
+              </div>
+            </div>
+            <div class="digest-actions">
+              <a class="btn secondary small" href="digest.html" target="_blank" rel="noopener noreferrer">📱 獨立分享頁 ↗</a>
+              <button class="btn primary small" id="copyLineDigestBtn" type="button">📋 複製 LINE 推播</button>
+              <button class="btn secondary small" id="copyThreadsDigestBtn" type="button">🧵 複製 Threads</button>
+            </div>
+          </div>
+          <div class="digest-meta" id="digestMeta">資料載入中...</div>
+          <p class="digest-editor-note" id="digestEditorNote"></p>
+        </div>
+
+        <div class="digest-cat-tabs" id="digestCatTabs"></div>
+        <div class="digest-src-chips" id="digestSrcChips"></div>
+        <div class="digest-disclosure" id="digestDisclosure">本頁記錄刊出時的價格與條件，部分連結含分潤。</div>
+        <div id="digestSections" class="digest-sections"></div>
+      </div>
+    </section>
+
     <!-- Tab 1: Overview -->
-    <section id="tab-overview" class="tab-panel active">
+    <section id="tab-overview" class="tab-panel">
+      <div class="alert-banner">
+        <strong>⚠️ 2026/12/11 台灣蝦皮費率警示：</strong>
+        系統預設為「免運方案二（每單固定 NT$65）」，客單低於 NT$1,000 商品請務必切至「方案一（6.5%）」，或改走 <strong>7-11 賣貨便 / LINE 團購</strong> 與 <strong>3 件組套利</strong>。
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">監控 SKU 總數</span>
+          <strong class="kpi-value" id="kpiTotal">-</strong>
+        </div>
+        <div class="kpi-card accent-green">
+          <span class="kpi-label">🟢/🟡 實貨＆3件組套利</span>
+          <strong class="kpi-value" id="kpiTrackAB">-</strong>
+        </div>
+        <div class="kpi-card accent-blue">
+          <span class="kpi-label">🔵 零庫存分潤＆短影音</span>
+          <strong class="kpi-value" id="kpiTrackC">-</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">⚪ 觀察名單（待降價）</span>
+          <strong class="kpi-value" id="kpiWatch">-</strong>
+        </div>
+      </section>
       <div class="filter-bar">
         <input type="search" id="searchInput" placeholder="搜尋品牌、型號、商品名稱（例如：B266S393、3M、畢耶）..." />
         <select id="categoryFilter">

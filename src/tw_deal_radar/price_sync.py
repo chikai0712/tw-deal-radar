@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import concurrent.futures
 import csv
+import json
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
@@ -225,4 +230,188 @@ def sync_live_coupang_products(
         "blocked_by_waf": blocked,
         "failed": failed,
         "details": results,
+    }
+
+
+def _norm_token(text: str) -> str:
+    return re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", (text or "").lower())
+
+
+def _parse_num_safe(val: Any) -> Optional[float]:
+    if val is None:
+        return None
+    s = re.sub(r"[^\d.]", "", str(val))
+    try:
+        return float(s) if s else None
+    except ValueError:
+        return None
+
+
+def _search_pchome_candidates(query: str, timeout: int = 6) -> list[dict[str, Any]]:
+    url = "https://ecshweb.pchome.com.tw/search/v4.3/all/results?" + urllib.parse.urlencode(
+        {"q": query, "page": 1, "pageCount": 10}
+    )
+    status, text = _fetch_html_urllib(url, timeout=timeout)
+    if status != 200 or not text:
+        return []
+    data = json.loads(text)
+    out = []
+    for p in data.get("Prods") or []:
+        price = _parse_num_safe(p.get("Price"))
+        name = (p.get("Name") or "").strip()
+        if price and price > 0 and name:
+            out.append({"channel": "PChome", "name": name, "price": price})
+    return out
+
+
+def _search_etmall_candidates(query: str, timeout: int = 6) -> list[dict[str, Any]]:
+    url = "https://www.etmall.com.tw/Search/Get?" + urllib.parse.urlencode({"Keyword": query, "Page": 0})
+    status, text = _fetch_html_urllib(url, timeout=timeout)
+    if status != 200 or not text:
+        return []
+    data = json.loads(text)
+    prods = ((data.get("SearchProductResult") or {}).get("products")) or []
+    out = []
+    for p in prods[:12]:
+        if p.get("advertisementId"):
+            continue
+        price = _parse_num_safe(p.get("finalPrice"))
+        name = (p.get("title") or "").strip()
+        if price and price > 0 and name:
+            out.append({"channel": "ETMall", "name": name, "price": price})
+    return out
+
+
+def _pick_best_market_match(
+    candidates: list[dict[str, Any]],
+    brand: str,
+    name: str,
+    model_no: str,
+    ref_price: float,
+) -> Optional[dict[str, Any]]:
+    if not candidates or ref_price <= 0:
+        return None
+    lo, hi = ref_price * 0.45, ref_price * 1.85
+    brand_tokens = [t for t in re.split(r"[\s/（）()]+", brand.lower()) if len(t) >= 2]
+    model_norm = _norm_token(model_no)
+    name_cjk = re.findall(r"[\u4e00-\u9fff]{2,}", name)
+    name_tokens = [t.lower() for t in name_cjk[:3]]
+
+    exact_model: list[dict[str, Any]] = []
+    fuzzy_brand: list[dict[str, Any]] = []
+    for c in candidates:
+        p = float(c["price"])
+        if not (lo <= p <= hi):
+            continue
+        cn_low = c["name"].lower()
+        cn_norm = _norm_token(c["name"])
+        if model_norm and len(model_norm) >= 4 and model_norm in cn_norm:
+            exact_model.append(c)
+            continue
+        brand_hit = not brand_tokens or any(bt in cn_low for bt in brand_tokens)
+        name_hit = not name_tokens or any(nt in cn_low for nt in name_tokens)
+        if brand_hit and name_hit:
+            fuzzy_brand.append(c)
+
+    pool = exact_model or fuzzy_brand
+    if not pool:
+        return None
+    return min(pool, key=lambda x: x["price"])
+
+
+def sync_competing_market_prices(
+    db: DealRadarDB,
+    limit: int = 60,
+    delay_seconds: float = 0.1,
+    max_workers: int = 4,
+) -> dict[str, Any]:
+    """透過公開無 WAF 的 PChome 24h 與 ETMall 搜尋 API，自動更新 60 款 SKU 的他網公開低價。"""
+    products = db.list_products(active_only=True)[: max(1, limit)]
+    today_tag = datetime.now().strftime("%m/%d")
+    tasks: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    skipped = 0
+    for prod in products:
+        bench = db.get_latest_benchmark(prod["sku_id"])
+        if not bench or not bench.get("benchmark_price"):
+            skipped += 1
+            continue
+        tasks.append((prod, bench))
+
+    def _query_one(pair: tuple[dict[str, Any], dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any], Optional[dict[str, Any]]]:
+        prod, bench = pair
+        ref_price = float(bench["benchmark_price"])
+        brand = (prod.get("brand") or "").strip()
+        name = (prod.get("name") or "").strip()
+        model_no = (prod.get("model_no") or "").strip()
+        brand_short = brand.split()[0] if brand else ""
+        query = f"{brand_short} {model_no}".strip() if len(_norm_token(model_no)) >= 4 else f"{brand_short} {name[:14]}".strip()
+        if delay_seconds > 0:
+            time.sleep(delay_seconds)
+
+        cands: list[dict[str, Any]] = []
+        try:
+            cands.extend(_search_pchome_candidates(query))
+        except Exception:
+            pass
+        try:
+            cands.extend(_search_etmall_candidates(query))
+        except Exception:
+            pass
+        best = _pick_best_market_match(cands, brand, name, model_no, ref_price)
+        if not best and len(_norm_token(model_no)) >= 4:
+            alt_query = f"{brand_short} {name[:12]}".strip()
+            alt_cands: list[dict[str, Any]] = []
+            try:
+                alt_cands.extend(_search_pchome_candidates(alt_query))
+            except Exception:
+                pass
+            try:
+                alt_cands.extend(_search_etmall_candidates(alt_query))
+            except Exception:
+                pass
+            best = _pick_best_market_match(alt_cands, brand, name, "", ref_price)
+        return prod, bench, best
+
+    updated = 0
+    matched_pchome = 0
+    matched_etmall = 0
+    details: list[dict[str, Any]] = []
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, max_workers)) as pool:
+        for prod, bench, best in pool.map(_query_one, tasks):
+            if not best:
+                skipped += 1
+                continue
+            ch = best["channel"]
+            if ch == "PChome":
+                matched_pchome += 1
+            else:
+                matched_etmall += 1
+            old_notes = re.sub(r"\s*｜即時他網低價\(.*?\)", "", (bench.get("notes") or "")).strip()
+            new_note = f"{old_notes}｜即時他網低價({ch} ${int(best['price']):,} @ {today_tag})".lstrip("｜")
+            db.add_benchmark(
+                sku_id=prod["sku_id"],
+                benchmark_price=float(bench["benchmark_price"]),
+                channel=bench.get("channel") or "shopee",
+                competing_low_price=float(best["price"]),
+                competing_low_channel=f"{ch} ({today_tag})",
+                monthly_sold_est=bench.get("monthly_sold_est"),
+                verified=bool(bench.get("verified", 0)),
+                notes=new_note,
+            )
+            updated += 1
+            details.append({
+                "sku_id": prod["sku_id"],
+                "channel": ch,
+                "competing_low_price": best["price"],
+                "matched_title": best["name"][:48],
+            })
+
+    return {
+        "attempted": len(products),
+        "updated": updated,
+        "matched_pchome": matched_pchome,
+        "matched_etmall": matched_etmall,
+        "skipped": skipped,
+        "details": details[:15],
     }

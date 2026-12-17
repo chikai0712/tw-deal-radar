@@ -7,10 +7,12 @@ from pathlib import Path
 
 from .coupang_parser import fetch_coupang_public_page
 from .db import DealRadarDB
+from .digest_exporter import build_and_export_digest
 from .notifier_line import format_line_alert_text, send_line_push_message
 from .price_sync import (
     DEFAULT_PRICE_UPDATES_CSV,
     import_prices_from_csv,
+    sync_competing_market_prices,
     sync_live_coupang_products,
 )
 from .profit_engine import compare_channels
@@ -109,8 +111,64 @@ def cmd_build_web(args: argparse.Namespace) -> int:
     db.seed_from_json()
     if DEFAULT_PRICE_UPDATES_CSV.exists():
         import_prices_from_csv(db, DEFAULT_PRICE_UPDATES_CSV)
+    if getattr(args, "sync_market", False):
+        mres = sync_competing_market_prices(db, limit=getattr(args, "market_limit", 60))
+        print(
+            f"✅ 已即時同步他網低價（PChome {mres['matched_pchome']} / ETMall {mres['matched_etmall']}）："
+            f"更新 {mres['updated']}/{mres['attempted']} 款 SKU"
+        )
     res = export_web_data(db, Path(args.out) if args.out else None)
     print(f"✅ 已匯出靜態站資料：{res['output_path']}（共 {res['sku_count']} 款 SKU）")
+    if getattr(args, "with_digest", False):
+        dres = build_and_export_digest(
+            db=db,
+            provider=getattr(args, "provider", "auto"),
+        )
+        print(
+            f"✅ 已同步更新懶人包：{dres['digest_json']} & {dres['digest_html']}"
+            f"（參考 {dres['raw_count']} 則 → 收錄 {dres['item_count']} 則｜引擎：{dres['engine']}）"
+        )
+    return 0
+
+
+def cmd_sync_market(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    db.seed_from_json()
+    if DEFAULT_PRICE_UPDATES_CSV.exists():
+        import_prices_from_csv(db, DEFAULT_PRICE_UPDATES_CSV)
+    res = sync_competing_market_prices(db, limit=args.limit, delay_seconds=args.delay)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    if args.rebuild_web:
+        web_res = export_web_data(db)
+        print(f"✅ 已同步更新靜態站：{web_res['output_path']}（共 {web_res['sku_count']} 款 SKU）")
+    return 0
+
+
+def cmd_build_digest(args: argparse.Namespace) -> int:
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    db.seed_from_json()
+    if DEFAULT_PRICE_UPDATES_CSV.exists():
+        import_prices_from_csv(db, DEFAULT_PRICE_UPDATES_CSV)
+    res = build_and_export_digest(
+        db=db,
+        web_dir=Path(args.web_dir) if args.web_dir else None,
+        provider=args.provider,
+        only_sources=args.sources,
+        max_input=args.max_input,
+        target_pick=args.target_pick,
+    )
+    print(
+        f"✅ 已產出多平台省錢懶人包（引擎：{res['engine']} / {res['model']}）\n"
+        f"   參考 {res['raw_count']} 則 → 收錄 {res['item_count']} 則\n"
+        f"   JSON：{res['digest_json']}\n"
+        f"   手機特刊：{res['digest_html']}"
+    )
+    if args.notify:
+        resp = send_line_push_message(text=res["line_post"], dry_run=args.dry_run)
+        if args.dry_run:
+            print("\n=== LINE 懶人包推播預覽 ===\n" + res["line_post"])
+        else:
+            print(json.dumps(resp, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -151,7 +209,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_rep = sub.add_parser("report", help="產出全庫雙軌評估排行榜")
     p_rep.add_argument("--top", type=int, default=20, help="顯示前 N 筆（預設 20）")
-    p_rep.add_argument("--promo-day", action="store_true", help="以蝦皮大促日 (+4%) 模式試算")
+    p_rep.add_argument("--promo-day", action="store_true", help="以蝦皮大促日 (+4%%) 模式試算")
     p_rep.set_defaults(func=cmd_report)
 
     p_calc = sub.add_parser("calc", help="單品／組合包 2026 四通路即時試算")
@@ -164,7 +222,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="convenience_store",
         help="材積包材等級",
     )
-    p_calc.add_argument("--promo-day", action="store_true", help="蝦皮大促日 (+4%)")
+    p_calc.add_argument("--promo-day", action="store_true", help="蝦皮大促日 (+4%%)")
     p_calc.set_defaults(func=cmd_calc)
 
     p_url = sub.add_parser("check-url", help="使用 Playwright 測試抓取單一酷澎公開商品頁雙價")
@@ -173,12 +231,42 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_line = sub.add_parser("notify-test", help="預覽或發送 LINE Messaging API 雙軌快報")
     p_line.add_argument("--dry-run", action="store_true", help="僅在終端機預覽訊息，不實際發送")
-    p_line.add_argument("--promo-day", action="store_true", help="以蝦皮大促日 (+4%) 模式試算")
+    p_line.add_argument("--promo-day", action="store_true", help="以蝦皮大促日 (+4%%) 模式試算")
     p_line.set_defaults(func=cmd_notify_test)
 
     p_web = sub.add_parser("build-web", help="匯出 web/data.json 供 Cloudflare Pages / Netlify / GitHub Pages 部署")
     p_web.add_argument("--out", help="自訂輸出 JSON 路徑（預設 web/data.json）")
+    p_web.add_argument("--sync-market", action="store_true", help="先以 PChome / ETMall 即時刷新 60 款 SKU 他網公開低價")
+    p_web.add_argument("--market-limit", type=int, default=60, help="最多同步幾款 SKU（預設 60）")
+    p_web.add_argument("--with-digest", action="store_true", help="同步抓取多平台情報並產出 web/digest.json 與 web/digest.html")
+    p_web.add_argument(
+        "--provider",
+        choices=["auto", "claude-cli", "codex-cli", "gemini", "openai", "rules"],
+        default="auto",
+        help="搭配 --with-digest 時使用的 AI 引擎（預設 auto：優先本機桌面 Claude/Codex CLI）",
+    )
     p_web.set_defaults(func=cmd_build_web)
+
+    p_mkt = sub.add_parser("sync-market", help="透過 PChome / ETMall 公開 API 即時更新 60 款 SKU 他網公開低價")
+    p_mkt.add_argument("--limit", type=int, default=60, help="最多同步幾款 SKU（預設 60）")
+    p_mkt.add_argument("--delay", type=float, default=0.25, help="每款查詢間隔秒數（預設 0.25）")
+    p_mkt.add_argument("--rebuild-web", action="store_true", help="更新後同步重建 web/data.json")
+    p_mkt.set_defaults(func=cmd_sync_market)
+
+    p_dig = sub.add_parser("build-digest", help="蒐集多平台優惠並呼叫桌面 AI／雲端 API 產出每日省錢懶人包")
+    p_dig.add_argument(
+        "--provider",
+        choices=["auto", "claude-cli", "codex-cli", "gemini", "openai", "rules"],
+        default="auto",
+        help="AI 引擎（預設 auto：優先呼叫本機桌面 Claude/Codex CLI）",
+    )
+    p_dig.add_argument("--sources", nargs="*", help="指定情報源：ptt_lifeismoney ptt_fastfood ptt_cvs pchome_onsale etmall google_news radar_skus inbox")
+    p_dig.add_argument("--max-input", type=int, default=120, help="送交 AI 的最大候選情報數（預設 120）")
+    p_dig.add_argument("--target-pick", type=int, default=26, help="目標收錄精選則數（預設 26）")
+    p_dig.add_argument("--web-dir", help="自訂輸出目錄（預設 web/）")
+    p_dig.add_argument("--notify", action="store_true", help="同時透過 LINE Messaging API 推播本期懶人包")
+    p_dig.add_argument("--dry-run", action="store_true", help="搭配 --notify 僅預覽不實發")
+    p_dig.set_defaults(func=cmd_build_digest)
 
     p_imp = sub.add_parser("import-prices", help="從 CSV 批次匯入最新實測價格與蝦皮成交基準")
     p_imp.add_argument("csv", nargs="?", help="CSV 路徑（預設 data/price_updates.csv）")

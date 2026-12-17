@@ -325,6 +325,14 @@ class DealRadarDB:
         with self._connect() as conn:
             return [dict(row) for row in conn.execute(query).fetchall()]
 
+    def get_latest_benchmark(self, sku_id: str) -> Optional[dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM shopee_benchmarks WHERE sku_id = ? ORDER BY verified_at DESC, rowid DESC LIMIT 1",
+                (sku_id,),
+            ).fetchone()
+            return dict(row) if row else None
+
     def get_sku_history(self, sku_id: str, limit: int = 90) -> list[dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute(

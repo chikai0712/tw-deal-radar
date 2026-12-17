@@ -393,3 +393,227 @@ tr:hover td {
   font-size: 0.82rem;
   text-align: center;
 }
+
+/* ---------------- Warm Newspaper Daily Digest Theme ---------------- */
+.digest-shell {
+  background: #f8f3ea;
+  color: #2b241d;
+  border-radius: 16px;
+  padding: 18px;
+  border: 1.5px solid #dfd3c0;
+}
+.digest-masthead {
+  background: #fffdf8;
+  border: 1.5px solid #2b241d;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 3px 3px 0 rgba(43, 36, 29, 0.12);
+}
+.digest-mast-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.digest-masthead h2 {
+  margin: 0;
+  color: #2b241d;
+  font-size: 1.35rem;
+}
+.digest-issue-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.digest-issue-badge {
+  background: #f7d469;
+  color: #5a3e00;
+  border: 1px solid #d4a72c;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 2px 10px;
+  border-radius: 7px;
+}
+.digest-archive-select {
+  background: #f3ece0 !important;
+  color: #2b241d !important;
+  border: 1px solid #d6c8b4 !important;
+  font-size: 0.8rem;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.digest-engine-pill {
+  font-size: 0.76rem;
+  color: #6b5e50;
+  background: #f2ebe0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.digest-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.digest-meta {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: #6e6256;
+}
+.digest-meta strong { color: #2b241d; }
+.digest-stats-line {
+  font-size: 0.78rem;
+  margin-top: 3px;
+}
+.digest-editor-note {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  background: #fbf6ec;
+  border-left: 3px solid #c94732;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  color: #3f3429;
+}
+.digest-cat-tabs, .digest-src-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.d-tab {
+  background: #fffdf8;
+  border: 1.5px solid #dfd3c0;
+  color: #2b241d;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.d-tab.active {
+  background: #fdebe7;
+  border-color: #c94732;
+  color: #c94732;
+}
+.d-src {
+  background: transparent;
+  border: 1px solid #d6c8b4;
+  color: #6e6256;
+  font-size: 0.76rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.d-src.active {
+  background: #2b241d;
+  border-color: #2b241d;
+  color: #fff;
+}
+.digest-disclosure {
+  font-size: 0.78rem;
+  color: #7a6d60;
+  margin: 10px 2px 14px;
+}
+.d-section { margin-bottom: 20px; }
+.d-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.d-sec-num {
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 1.5px solid #2b241d;
+  border-radius: 6px;
+  padding: 1px 7px;
+  background: #fffdf8;
+}
+.d-sec-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #2b241d;
+}
+.d-sec-cnt {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: #766a5e;
+}
+.d-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.d-card {
+  background: #fffdf8;
+  border: 1.2px solid #d9cdbc;
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 6px rgba(43, 36, 29, 0.04);
+}
+.d-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  margin-bottom: 5px;
+}
+.d-merchant { font-weight: 800; color: #2b241d; }
+.d-expiry { color: #766a5e; }
+.d-source {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #766a5e;
+  background: #f4eee3;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.d-title {
+  margin: 2px 0 6px;
+  font-size: 0.98rem;
+  line-height: 1.4;
+  color: #2b241d;
+}
+.d-price-row { margin: 2px 0 6px; }
+.d-price { color: #c94732; font-size: 1.15rem; font-weight: 800; }
+.d-orig { color: #766a5e; font-size: 0.82rem; }
+.d-points {
+  display: inline-block;
+  align-self: flex-start;
+  background: #f7d469;
+  color: #5a3e00;
+  border: 1px solid #d4a72c;
+  font-weight: 800;
+  font-size: 0.86rem;
+  padding: 2px 10px;
+  border-radius: 7px;
+  margin: 2px 0 6px;
+}
+.d-cond {
+  margin: 4px 0 10px;
+  font-size: 0.83rem;
+  color: #5a5046;
+  flex: 1;
+}
+.d-foot {
+  padding-top: 7px;
+  border-top: 1px dashed #e4dacb;
+}
+.d-link {
+  color: #c94732;
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.d-link:hover { text-decoration: underline; }
+.d-link.muted { color: #8c7f72; font-weight: 500; }
+.d-empty {
+  text-align: center;
+  padding: 28px;
+  color: #766a5e;
+}
