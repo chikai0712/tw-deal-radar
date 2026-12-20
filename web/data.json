@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T12:01:17+08:00",
+  "generated_at": "2026-12-20T15:01:16+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -92,7 +92,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/20)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 19,
+      "snapshot_count": 20,
       "history_30d": [
         [
           "2026-12-17",
@@ -433,11 +433,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 149.0,
-      "competing_low_price": 170.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_price": 199.0,
+      "competing_low_channel": "PChome (12/20)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(ETMall $170 @ 12/20)",
+      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(PChome $199 @ 12/20)",
       "median_30d_price": 119.0,
       "all_time_low_price": 119.0,
       "snapshot_count": 4,
@@ -460,7 +460,7 @@
         [
           "2026-12-20",
           119.0,
-          170.0
+          199.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -672,7 +672,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/20)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 19,
+      "snapshot_count": 20,
       "history_30d": [
         [
           "2026-12-17",
@@ -723,14 +723,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 120.0,
-      "competing_low_channel": "小三美日",
+      "competing_low_price": 99.0,
+      "competing_low_channel": "ETMall (12/20)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/20)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 19,
+      "snapshot_count": 20,
       "history_30d": [
         [
           "2026-12-17",
@@ -750,7 +750,7 @@
         [
           "2026-12-20",
           99.0,
-          120.0
+          99.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -904,7 +904,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $759 @ 12/20)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 19,
+      "snapshot_count": 20,
       "history_30d": [
         [
           "2026-12-17",
@@ -1651,11 +1651,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1999.0,
-      "competing_low_price": 1999.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_price": 3599.0,
+      "competing_low_channel": "PChome (12/20)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(ETMall $1,999 @ 12/20)",
+      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(PChome $3,599 @ 12/20)",
       "median_30d_price": 1442.0,
       "all_time_low_price": 1442.0,
       "snapshot_count": 4,
@@ -1678,7 +1678,7 @@
         [
           "2026-12-20",
           1442.0,
-          1999.0
+          3599.0
         ]
       ],
       "initial_track": "TRACK_A_MYSHIP",
@@ -2182,7 +2182,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 19,
+      "snapshot_count": 20,
       "history_30d": [
         [
           "2026-12-17",
@@ -2475,11 +2475,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1199.0,
-      "competing_low_price": 799.0,
+      "competing_low_price": 649.0,
       "competing_low_channel": "PChome (12/20)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "千元內雙鍋組合，累計銷量超過100件，適合小家庭開箱導購｜即時他網低價(PChome $799 @ 12/20)",
+      "notes": "千元內雙鍋組合，累計銷量超過100件，適合小家庭開箱導購｜即時他網低價(PChome $649 @ 12/20)",
       "median_30d_price": 999.0,
       "all_time_low_price": 999.0,
       "snapshot_count": 4,
@@ -2502,7 +2502,7 @@
         [
           "2026-12-20",
           999.0,
-          799.0
+          649.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
