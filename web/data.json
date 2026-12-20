@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T15:01:16+08:00",
+  "generated_at": "2026-12-20T18:01:17+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -92,7 +92,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/20)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 20,
+      "snapshot_count": 21,
       "history_30d": [
         [
           "2026-12-17",
@@ -433,11 +433,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 149.0,
-      "competing_low_price": 199.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_price": 170.0,
+      "competing_low_channel": "ETMall (12/20)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(PChome $199 @ 12/20)",
+      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(ETMall $170 @ 12/20)",
       "median_30d_price": 119.0,
       "all_time_low_price": 119.0,
       "snapshot_count": 4,
@@ -460,7 +460,7 @@
         [
           "2026-12-20",
           119.0,
-          199.0
+          170.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -672,7 +672,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/20)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 20,
+      "snapshot_count": 21,
       "history_30d": [
         [
           "2026-12-17",
@@ -723,14 +723,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 99.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_price": 120.0,
+      "competing_low_channel": "小三美日",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/20)",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 20,
+      "snapshot_count": 21,
       "history_30d": [
         [
           "2026-12-17",
@@ -750,7 +750,7 @@
         [
           "2026-12-20",
           99.0,
-          99.0
+          120.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -839,11 +839,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 219.0,
-      "competing_low_price": 229.0,
+      "competing_low_price": 245.0,
       "competing_low_channel": "蝦皮 (12/20)",
       "monthly_sold_est": 40,
       "verified": false,
-      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $229 @ 12/20)",
+      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $245 @ 12/20)",
       "median_30d_price": 105.0,
       "all_time_low_price": 105.0,
       "snapshot_count": 4,
@@ -866,7 +866,7 @@
         [
           "2026-12-20",
           105.0,
-          229.0
+          245.0
         ]
       ],
       "initial_track": "TRACK_B_BUNDLE",
@@ -904,7 +904,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $759 @ 12/20)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 20,
+      "snapshot_count": 21,
       "history_30d": [
         [
           "2026-12-17",
@@ -1535,11 +1535,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 899.0,
-      "competing_low_price": 759.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_price": 899.0,
+      "competing_low_channel": "PChome (12/20)",
       "monthly_sold_est": 40,
       "verified": false,
-      "notes": "蝦皮特福商城926、Yahoo 810；務必核對是否含蓋，不可與含蓋款混算｜即時他網低價(ETMall $759 @ 12/20)",
+      "notes": "蝦皮特福商城926、Yahoo 810；務必核對是否含蓋，不可與含蓋款混算｜即時他網低價(PChome $899 @ 12/20)",
       "median_30d_price": 499.0,
       "all_time_low_price": 499.0,
       "snapshot_count": 4,
@@ -1562,11 +1562,11 @@
         [
           "2026-12-20",
           499.0,
-          759.0
+          899.0
         ]
       ],
-      "initial_track": "TRACK_A_MYSHIP",
-      "initial_score": 37.2,
+      "initial_track": "TRACK_A_SHOPEE",
+      "initial_score": 35.7,
       "quality_flags": []
     },
     {
@@ -2182,7 +2182,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 20,
+      "snapshot_count": 21,
       "history_30d": [
         [
           "2026-12-17",
@@ -2770,10 +2770,10 @@
       "review_count": null,
       "benchmark_price": 2699.0,
       "competing_low_price": 2366.0,
-      "competing_low_channel": "蝦皮 (12/20)",
+      "competing_low_channel": "蝦皮/網拍賣家 (12/20)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮 $2,366 @ 12/20)",
+      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮/網拍賣家 $2,366 @ 12/20)",
       "median_30d_price": 1899.0,
       "all_time_low_price": 1899.0,
       "snapshot_count": 4,
