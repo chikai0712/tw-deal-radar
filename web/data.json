@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T15:01:17+08:00",
+  "generated_at": "2026-12-21T21:01:22+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -97,7 +97,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/21)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 26,
+      "snapshot_count": 27,
       "history_30d": [
         [
           "2026-12-17",
@@ -727,7 +727,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/21)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 26,
+      "snapshot_count": 27,
       "history_30d": [
         [
           "2026-12-17",
@@ -783,14 +783,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 99.0,
-      "competing_low_channel": "ETMall (12/21)",
+      "competing_low_price": 120.0,
+      "competing_low_channel": "小三美日",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/21)",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 26,
+      "snapshot_count": 27,
       "history_30d": [
         [
           "2026-12-17",
@@ -815,7 +815,7 @@
         [
           "2026-12-21",
           99.0,
-          99.0
+          120.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -886,69 +886,6 @@
       "quality_flags": []
     },
     {
-      "sku_id": "DAILYLIKE-LADLE",
-      "gtin_ean": "",
-      "brand": "Dailylike",
-      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
-      "model_no": "DL-LADLE-21",
-      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
-      "category": "kids_kitchen",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/",
-      "source_url": "https://www.tw.coupang.com/",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 90.0,
-      "normal_price": 139.0,
-      "wow_price": 105.0,
-      "effective_buy_price": 105.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 219.0,
-      "competing_low_price": 229.0,
-      "competing_low_channel": "蝦皮 (12/21)",
-      "monthly_sold_est": 40,
-      "verified": false,
-      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $229 @ 12/21)",
-      "median_30d_price": 105.0,
-      "all_time_low_price": 105.0,
-      "snapshot_count": 5,
-      "history_30d": [
-        [
-          "2026-12-17",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-18",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-19",
-          105.0,
-          245.0
-        ],
-        [
-          "2026-12-20",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-21",
-          105.0,
-          229.0
-        ]
-      ],
-      "initial_track": "TRACK_B_BUNDLE",
-      "initial_score": 50.5,
-      "quality_flags": []
-    },
-    {
       "sku_id": "TEFAL-JAZZ-30-DEEP",
       "gtin_ean": "",
       "brand": "Tefal 特福",
@@ -979,7 +916,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $759 @ 12/21)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 26,
+      "snapshot_count": 27,
       "history_30d": [
         [
           "2026-12-17",
@@ -1072,6 +1009,69 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 47.9,
+      "quality_flags": []
+    },
+    {
+      "sku_id": "DAILYLIKE-LADLE",
+      "gtin_ean": "",
+      "brand": "Dailylike",
+      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
+      "model_no": "DL-LADLE-21",
+      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
+      "category": "kids_kitchen",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/",
+      "source_url": "https://www.tw.coupang.com/",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 90.0,
+      "normal_price": 139.0,
+      "wow_price": 105.0,
+      "effective_buy_price": 105.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 219.0,
+      "competing_low_price": 199.0,
+      "competing_low_channel": "蝦皮 (12/21)",
+      "monthly_sold_est": 40,
+      "verified": false,
+      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $199 @ 12/21)",
+      "median_30d_price": 105.0,
+      "all_time_low_price": 105.0,
+      "snapshot_count": 5,
+      "history_30d": [
+        [
+          "2026-12-17",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-18",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-19",
+          105.0,
+          245.0
+        ],
+        [
+          "2026-12-20",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-21",
+          105.0,
+          199.0
+        ]
+      ],
+      "initial_track": "TRACK_B_BUNDLE",
+      "initial_score": 45.9,
       "quality_flags": []
     },
     {
@@ -2304,7 +2304,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 26,
+      "snapshot_count": 27,
       "history_30d": [
         [
           "2026-12-17",
@@ -3637,11 +3637,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 999.0,
-      "competing_low_price": 1223.0,
-      "competing_low_channel": "PChome (12/21)",
+      "competing_low_price": 759.0,
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(PChome $1,223 @ 12/21)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(ETMall $759 @ 12/21)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
       "snapshot_count": 5,
@@ -3669,12 +3669,14 @@
         [
           "2026-12-21",
           990.0,
-          1223.0
+          759.0
         ]
       ],
-      "initial_track": "WATCHLIST",
+      "initial_track": "CHEAPER_ELSEWHERE",
       "initial_score": 0.0,
-      "quality_flags": []
+      "quality_flags": [
+        "CHEAPER_ELSEWHERE"
+      ]
     },
     {
       "sku_id": "TEFAL-P0051953",
