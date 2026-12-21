@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T09:01:23+08:00",
+  "generated_at": "2026-12-21T12:01:23+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -97,7 +97,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/21)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 24,
+      "snapshot_count": 25,
       "history_30d": [
         [
           "2026-12-17",
@@ -727,7 +727,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/21)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 24,
+      "snapshot_count": 25,
       "history_30d": [
         [
           "2026-12-17",
@@ -790,7 +790,7 @@
       "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/21)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 24,
+      "snapshot_count": 25,
       "history_30d": [
         [
           "2026-12-17",
@@ -979,7 +979,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $759 @ 12/21)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 24,
+      "snapshot_count": 25,
       "history_30d": [
         [
           "2026-12-17",
@@ -1768,69 +1768,6 @@
       "quality_flags": []
     },
     {
-      "sku_id": "TEFAL-P0051953",
-      "gtin_ean": "",
-      "brand": "Tefal 特福",
-      "name": "精悍巧變精靈 28cm 小炒鍋",
-      "model_no": "P0051953",
-      "spec_normalized": "28cm可拆柄小炒鍋",
-      "category": "cookware",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
-      "source_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 1199.0,
-      "normal_price": 1442.0,
-      "wow_price": 1442.0,
-      "effective_buy_price": 1442.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 1999.0,
-      "competing_low_price": 1999.0,
-      "competing_low_channel": "ETMall (12/21)",
-      "monthly_sold_est": 20,
-      "verified": false,
-      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(ETMall $1,999 @ 12/21)",
-      "median_30d_price": 1442.0,
-      "all_time_low_price": 1442.0,
-      "snapshot_count": 5,
-      "history_30d": [
-        [
-          "2026-12-17",
-          1442.0,
-          1999.0
-        ],
-        [
-          "2026-12-18",
-          1442.0,
-          1699.0
-        ],
-        [
-          "2026-12-19",
-          1442.0,
-          1499.0
-        ],
-        [
-          "2026-12-20",
-          1442.0,
-          3599.0
-        ],
-        [
-          "2026-12-21",
-          1442.0,
-          1999.0
-        ]
-      ],
-      "initial_track": "TRACK_A_MYSHIP",
-      "initial_score": 32.6,
-      "quality_flags": []
-    },
-    {
       "sku_id": "DEBUYER-CHOC-28-BLUE",
       "gtin_ean": "",
       "brand": "de Buyer 畢耶",
@@ -2367,7 +2304,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 24,
+      "snapshot_count": 25,
       "history_30d": [
         [
           "2026-12-17",
@@ -2490,11 +2427,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1299.0,
-      "competing_low_price": 719.0,
+      "competing_low_price": 649.0,
       "competing_low_channel": "PChome (12/21)",
       "monthly_sold_est": 200,
       "verified": true,
-      "notes": "Yahoo累計銷量200+、70則評價，極具品牌熱度，適合雙鍋組影音評比｜即時他網低價(PChome $719 @ 12/21)",
+      "notes": "Yahoo累計銷量200+、70則評價，極具品牌熱度，適合雙鍋組影音評比｜即時他網低價(PChome $649 @ 12/21)",
       "median_30d_price": 1111.0,
       "all_time_low_price": 1111.0,
       "snapshot_count": 5,
@@ -2522,7 +2459,7 @@
         [
           "2026-12-21",
           1111.0,
-          719.0
+          649.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -3571,11 +3508,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 4299.0,
-      "competing_low_price": 2790.0,
-      "competing_low_channel": "iOPEN Mall (12/21)",
+      "competing_low_price": 3383.0,
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": 60,
       "verified": true,
-      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(iOPEN Mall $2,790 @ 12/21)",
+      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(ETMall $3,383 @ 12/21)",
       "median_30d_price": 3999.0,
       "all_time_low_price": 3999.0,
       "snapshot_count": 5,
@@ -3603,7 +3540,7 @@
         [
           "2026-12-21",
           3999.0,
-          2790.0
+          3383.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -3740,6 +3677,69 @@
       "quality_flags": [
         "CHEAPER_ELSEWHERE"
       ]
+    },
+    {
+      "sku_id": "TEFAL-P0051953",
+      "gtin_ean": "",
+      "brand": "Tefal 特福",
+      "name": "精悍巧變精靈 28cm 小炒鍋",
+      "model_no": "P0051953",
+      "spec_normalized": "28cm可拆柄小炒鍋",
+      "category": "cookware",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
+      "source_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 1199.0,
+      "normal_price": 1442.0,
+      "wow_price": 1442.0,
+      "effective_buy_price": 1442.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 1999.0,
+      "competing_low_price": 1439.0,
+      "competing_low_channel": "PChome (12/21)",
+      "monthly_sold_est": 20,
+      "verified": false,
+      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(PChome $1,439 @ 12/21)",
+      "median_30d_price": 1442.0,
+      "all_time_low_price": 1442.0,
+      "snapshot_count": 5,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1442.0,
+          1999.0
+        ],
+        [
+          "2026-12-18",
+          1442.0,
+          1699.0
+        ],
+        [
+          "2026-12-19",
+          1442.0,
+          1499.0
+        ],
+        [
+          "2026-12-20",
+          1442.0,
+          3599.0
+        ],
+        [
+          "2026-12-21",
+          1442.0,
+          1439.0
+        ]
+      ],
+      "initial_track": "WATCHLIST",
+      "initial_score": 0.0,
+      "quality_flags": []
     },
     {
       "sku_id": "TEFAL-CY601870",
