@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T12:01:23+08:00",
+  "generated_at": "2026-12-21T15:01:17+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -97,7 +97,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/21)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 25,
+      "snapshot_count": 26,
       "history_30d": [
         [
           "2026-12-17",
@@ -727,7 +727,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/21)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 25,
+      "snapshot_count": 26,
       "history_30d": [
         [
           "2026-12-17",
@@ -790,7 +790,7 @@
       "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/21)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 25,
+      "snapshot_count": 26,
       "history_30d": [
         [
           "2026-12-17",
@@ -979,7 +979,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $759 @ 12/21)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 25,
+      "snapshot_count": 26,
       "history_30d": [
         [
           "2026-12-17",
@@ -2304,7 +2304,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 25,
+      "snapshot_count": 26,
       "history_30d": [
         [
           "2026-12-17",
@@ -3637,11 +3637,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 999.0,
-      "competing_low_price": 759.0,
-      "competing_low_channel": "ETMall (12/21)",
+      "competing_low_price": 1223.0,
+      "competing_low_channel": "PChome (12/21)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(ETMall $759 @ 12/21)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(PChome $1,223 @ 12/21)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
       "snapshot_count": 5,
@@ -3669,14 +3669,12 @@
         [
           "2026-12-21",
           990.0,
-          759.0
+          1223.0
         ]
       ],
-      "initial_track": "CHEAPER_ELSEWHERE",
+      "initial_track": "WATCHLIST",
       "initial_score": 0.0,
-      "quality_flags": [
-        "CHEAPER_ELSEWHERE"
-      ]
+      "quality_flags": []
     },
     {
       "sku_id": "TEFAL-P0051953",
