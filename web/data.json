@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T21:01:18+08:00",
+  "generated_at": "2026-12-21T09:01:23+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -28,13 +28,13 @@
       "review_count": null,
       "benchmark_price": 1990.0,
       "competing_low_price": 1090.0,
-      "competing_low_channel": "iOPEN Mall (12/20)",
+      "competing_low_channel": "iOPEN Mall (12/21)",
       "monthly_sold_est": 25,
       "verified": false,
-      "notes": "若酷澎再現1095非首購價，無論走蝦皮或賣貨便皆具頂級套利空間！｜即時他網低價(iOPEN Mall $1,090 @ 12/20)",
+      "notes": "若酷澎再現1095非首購價，無論走蝦皮或賣貨便皆具頂級套利空間！｜即時他網低價(iOPEN Mall $1,090 @ 12/21)",
       "median_30d_price": 1095.0,
       "all_time_low_price": 1095.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -53,6 +53,11 @@
         ],
         [
           "2026-12-20",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-21",
           1095.0,
           1090.0
         ]
@@ -86,13 +91,13 @@
       "review_count": 1317,
       "benchmark_price": 1099.0,
       "competing_low_price": 849.0,
-      "competing_low_channel": "蝦皮/網拍賣家 (12/20)",
+      "competing_low_channel": "蝦皮/網拍賣家 (12/21)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/20)",
+      "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/21)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 22,
+      "snapshot_count": 24,
       "history_30d": [
         [
           "2026-12-17",
@@ -111,6 +116,11 @@
         ],
         [
           "2026-12-20",
+          699.0,
+          849.0
+        ],
+        [
+          "2026-12-21",
           699.0,
           849.0
         ]
@@ -150,7 +160,7 @@
       "notes": "跨平台進貨範例：不限酷澎，momo獨家鍋組亦具進貨與分潤潛力",
       "median_30d_price": 1099.0,
       "all_time_low_price": 1099.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -169,6 +179,11 @@
         ],
         [
           "2026-12-20",
+          1099.0,
+          1390.0
+        ],
+        [
+          "2026-12-21",
           1099.0,
           1390.0
         ]
@@ -202,13 +217,13 @@
       "review_count": null,
       "benchmark_price": 269.0,
       "competing_low_price": 220.0,
-      "competing_low_channel": "蝦皮/網拍賣家 (12/20)",
+      "competing_low_channel": "蝦皮/網拍賣家 (12/21)",
       "monthly_sold_est": 60,
       "verified": false,
-      "notes": "「3秒完整剝玉米」短影音爆款題材，轉賣貨便或分潤轉換率極高｜即時他網低價(蝦皮/網拍賣家 $220 @ 12/20)",
+      "notes": "「3秒完整剝玉米」短影音爆款題材，轉賣貨便或分潤轉換率極高｜即時他網低價(蝦皮/網拍賣家 $220 @ 12/21)",
       "median_30d_price": 149.0,
       "all_time_low_price": 149.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -227,6 +242,11 @@
         ],
         [
           "2026-12-20",
+          149.0,
+          220.0
+        ],
+        [
+          "2026-12-21",
           149.0,
           220.0
         ]
@@ -260,13 +280,13 @@
       "review_count": null,
       "benchmark_price": 1350.0,
       "competing_low_price": 1099.0,
-      "competing_low_channel": "全聯 (12/20)",
+      "competing_low_channel": "全聯 (12/21)",
       "monthly_sold_est": 25,
       "verified": false,
-      "notes": "價格波動大(939~1250)，需核對Yahoo 990與momo 1099是否含蓋｜即時他網低價(全聯 $1,099 @ 12/20)",
+      "notes": "價格波動大(939~1250)，需核對Yahoo 990與momo 1099是否含蓋｜即時他網低價(全聯 $1,099 @ 12/21)",
       "median_30d_price": 939.0,
       "all_time_low_price": 939.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -285,6 +305,11 @@
         ],
         [
           "2026-12-20",
+          939.0,
+          1099.0
+        ],
+        [
+          "2026-12-21",
           939.0,
           1099.0
         ]
@@ -324,7 +349,7 @@
       "notes": "體積大運費不划算，嚴禁囤貨寄蝦皮，僅適合酷澎分潤(24h跨品帶單神物)",
       "median_30d_price": 69.0,
       "all_time_low_price": 69.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -343,6 +368,11 @@
         ],
         [
           "2026-12-20",
+          69.0,
+          85.0
+        ],
+        [
+          "2026-12-21",
           69.0,
           85.0
         ]
@@ -382,7 +412,7 @@
       "notes": "單價極低適合當廚房清潔組湊單品或5組打包賣249元｜即時他網低價(ETMall $89 @ 12/19)",
       "median_30d_price": 35.0,
       "all_time_low_price": 35.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -401,6 +431,11 @@
         ],
         [
           "2026-12-20",
+          35.0,
+          89.0
+        ],
+        [
+          "2026-12-21",
           35.0,
           89.0
         ]
@@ -433,14 +468,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 149.0,
-      "competing_low_price": 170.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_price": 152.0,
+      "competing_low_channel": "PChome (12/21)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(ETMall $170 @ 12/20)",
+      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(PChome $152 @ 12/21)",
       "median_30d_price": 119.0,
       "all_time_low_price": 119.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -461,6 +496,11 @@
           "2026-12-20",
           119.0,
           170.0
+        ],
+        [
+          "2026-12-21",
+          119.0,
+          152.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -498,7 +538,7 @@
       "notes": "家庭高認知度經典湯鍋，適合分潤導購",
       "median_30d_price": 1999.0,
       "all_time_low_price": 1999.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -517,6 +557,11 @@
         ],
         [
           "2026-12-20",
+          1999.0,
+          1999.0
+        ],
+        [
+          "2026-12-21",
           1999.0,
           1999.0
         ]
@@ -556,7 +601,7 @@
       "notes": "單支成本僅4元，適合搭衣櫃收納開箱拍分潤短影音或2組賣379元",
       "median_30d_price": 120.0,
       "all_time_low_price": 120.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -575,6 +620,11 @@
         ],
         [
           "2026-12-20",
+          120.0,
+          189.0
+        ],
+        [
+          "2026-12-21",
           120.0,
           189.0
         ]
@@ -614,7 +664,7 @@
       "notes": "抽取式廚房紙巾極適合酷澎分潤跨品導購",
       "median_30d_price": 120.0,
       "all_time_low_price": 120.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -633,6 +683,11 @@
         ],
         [
           "2026-12-20",
+          120.0,
+          145.0
+        ],
+        [
+          "2026-12-21",
           120.0,
           145.0
         ]
@@ -666,13 +721,13 @@
       "review_count": 56,
       "benchmark_price": 649.0,
       "competing_low_price": 599.0,
-      "competing_low_channel": "博客來 (12/20)",
+      "competing_low_channel": "博客來 (12/21)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/20)",
+      "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/21)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 22,
+      "snapshot_count": 24,
       "history_30d": [
         [
           "2026-12-17",
@@ -691,6 +746,11 @@
         ],
         [
           "2026-12-20",
+          579.0,
+          599.0
+        ],
+        [
+          "2026-12-21",
           579.0,
           599.0
         ]
@@ -723,14 +783,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 120.0,
-      "competing_low_channel": "小三美日",
+      "competing_low_price": 99.0,
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/21)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 22,
+      "snapshot_count": 24,
       "history_30d": [
         [
           "2026-12-17",
@@ -751,6 +811,11 @@
           "2026-12-20",
           99.0,
           120.0
+        ],
+        [
+          "2026-12-21",
+          99.0,
+          99.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -788,7 +853,7 @@
       "notes": "進貨成本極低(46元3入)，適合3組打包售299或租屋改造短影音",
       "median_30d_price": 46.0,
       "all_time_low_price": 46.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -807,6 +872,11 @@
         ],
         [
           "2026-12-20",
+          46.0,
+          99.0
+        ],
+        [
+          "2026-12-21",
           46.0,
           99.0
         ]
@@ -839,14 +909,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 219.0,
-      "competing_low_price": 329.0,
-      "competing_low_channel": "蝦皮 (12/20)",
+      "competing_low_price": 229.0,
+      "competing_low_channel": "蝦皮 (12/21)",
       "monthly_sold_est": 40,
       "verified": false,
-      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $329 @ 12/20)",
+      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $229 @ 12/21)",
       "median_30d_price": 105.0,
       "all_time_low_price": 105.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -867,6 +937,11 @@
           "2026-12-20",
           105.0,
           329.0
+        ],
+        [
+          "2026-12-21",
+          105.0,
+          229.0
         ]
       ],
       "initial_track": "TRACK_B_BUNDLE",
@@ -898,13 +973,13 @@
       "review_count": 37,
       "benchmark_price": 699.0,
       "competing_low_price": 759.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $759 @ 12/20)",
+      "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $759 @ 12/21)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 22,
+      "snapshot_count": 24,
       "history_30d": [
         [
           "2026-12-17",
@@ -923,6 +998,11 @@
         ],
         [
           "2026-12-20",
+          616.0,
+          759.0
+        ],
+        [
+          "2026-12-21",
           616.0,
           759.0
         ]
@@ -962,7 +1042,7 @@
       "notes": "高顏值韓系餐桌小物，適合3入組套利或搭鍋具影音導購",
       "median_30d_price": 65.0,
       "all_time_low_price": 65.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -981,6 +1061,11 @@
         ],
         [
           "2026-12-20",
+          65.0,
+          129.0
+        ],
+        [
+          "2026-12-21",
           65.0,
           129.0
         ]
@@ -1014,13 +1099,13 @@
       "review_count": null,
       "benchmark_price": 899.0,
       "competing_low_price": 1265.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": 35,
       "verified": false,
-      "notes": "台灣製316不鏽鋼高CP值話題，適合影音開箱比較；498需核對是否為28cm｜即時他網低價(ETMall $1,265 @ 12/20)",
+      "notes": "台灣製316不鏽鋼高CP值話題，適合影音開箱比較；498需核對是否為28cm｜即時他網低價(ETMall $1,265 @ 12/21)",
       "median_30d_price": 498.0,
       "all_time_low_price": 498.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1039,6 +1124,11 @@
         ],
         [
           "2026-12-20",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-21",
           498.0,
           1265.0
         ]
@@ -1072,13 +1162,13 @@
       "review_count": null,
       "benchmark_price": 1390.0,
       "competing_low_price": 1259.0,
-      "competing_low_channel": "全聯 (12/20)",
+      "competing_low_channel": "全聯 (12/21)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "飛比限時價879具潛在價差，待實測蝦皮同型號E3351934成交價｜即時他網低價(全聯 $1,259 @ 12/20)",
+      "notes": "飛比限時價879具潛在價差，待實測蝦皮同型號E3351934成交價｜即時他網低價(全聯 $1,259 @ 12/21)",
       "median_30d_price": 879.0,
       "all_time_low_price": 879.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1097,6 +1187,11 @@
         ],
         [
           "2026-12-20",
+          879.0,
+          1259.0
+        ],
+        [
+          "2026-12-21",
           879.0,
           1259.0
         ]
@@ -1136,7 +1231,7 @@
       "notes": "千元內法國品牌不沾鍋，20cm可超商寄件，532元若屬實將成高優先套利",
       "median_30d_price": 809.0,
       "all_time_low_price": 809.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1155,6 +1250,11 @@
         ],
         [
           "2026-12-20",
+          809.0,
+          1280.0
+        ],
+        [
+          "2026-12-21",
           809.0,
           1280.0
         ]
@@ -1194,7 +1294,7 @@
       "notes": "知名收納品牌辨識度高，衛浴改造短影音表現佳",
       "median_30d_price": 92.0,
       "all_time_low_price": 92.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1213,6 +1313,11 @@
         ],
         [
           "2026-12-20",
+          92.0,
+          189.0
+        ],
+        [
+          "2026-12-21",
           92.0,
           189.0
         ]
@@ -1252,7 +1357,7 @@
       "notes": "蝦皮標價8980、Yahoo 7184；高單價流通慢，務必先確認酷澎即時庫存與日代價再小量試單",
       "median_30d_price": 4050.0,
       "all_time_low_price": 4050.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1271,6 +1376,11 @@
         ],
         [
           "2026-12-20",
+          4050.0,
+          5980.0
+        ],
+        [
+          "2026-12-21",
           4050.0,
           5980.0
         ]
@@ -1310,7 +1420,7 @@
       "notes": "適合咖啡角收納短影音導購或3件組販售",
       "median_30d_price": 57.0,
       "all_time_low_price": 57.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1329,6 +1439,11 @@
         ],
         [
           "2026-12-20",
+          57.0,
+          119.0
+        ],
+        [
+          "2026-12-21",
           57.0,
           119.0
         ]
@@ -1368,7 +1483,7 @@
       "notes": "母嬰消耗品高複購，適合搭配小獅王吸管組做新手爸媽必買組合",
       "median_30d_price": 102.0,
       "all_time_low_price": 102.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1387,6 +1502,11 @@
         ],
         [
           "2026-12-20",
+          102.0,
+          179.0
+        ],
+        [
+          "2026-12-21",
           102.0,
           179.0
         ]
@@ -1420,13 +1540,13 @@
       "review_count": null,
       "benchmark_price": 2490.0,
       "competing_low_price": 1748.0,
-      "competing_low_channel": "iOPEN Mall (12/20)",
+      "competing_low_channel": "iOPEN Mall (12/21)",
       "monthly_sold_est": 10,
       "verified": false,
-      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(iOPEN Mall $1,748 @ 12/20)",
+      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(iOPEN Mall $1,748 @ 12/21)",
       "median_30d_price": 1299.0,
       "all_time_low_price": 1299.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1445,6 +1565,11 @@
         ],
         [
           "2026-12-20",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-21",
           1299.0,
           1748.0
         ]
@@ -1484,7 +1609,7 @@
       "notes": "短影音視覺展示效果極佳（小廚房空間改造）",
       "median_30d_price": 88.0,
       "all_time_low_price": 88.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1503,6 +1628,11 @@
         ],
         [
           "2026-12-20",
+          88.0,
+          169.0
+        ],
+        [
+          "2026-12-21",
           88.0,
           169.0
         ]
@@ -1536,13 +1666,13 @@
       "review_count": null,
       "benchmark_price": 899.0,
       "competing_low_price": 759.0,
-      "competing_low_channel": "ETMall (12/20)",
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": 40,
       "verified": false,
-      "notes": "蝦皮特福商城926、Yahoo 810；務必核對是否含蓋，不可與含蓋款混算｜即時他網低價(ETMall $759 @ 12/20)",
+      "notes": "蝦皮特福商城926、Yahoo 810；務必核對是否含蓋，不可與含蓋款混算｜即時他網低價(ETMall $759 @ 12/21)",
       "median_30d_price": 499.0,
       "all_time_low_price": 499.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1561,6 +1691,11 @@
         ],
         [
           "2026-12-20",
+          499.0,
+          759.0
+        ],
+        [
+          "2026-12-21",
           499.0,
           759.0
         ]
@@ -1600,7 +1735,7 @@
       "notes": "日本百元廚房便利小物，極適合作為短影音爆品選題",
       "median_30d_price": 55.0,
       "all_time_low_price": 55.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1619,6 +1754,11 @@
         ],
         [
           "2026-12-20",
+          55.0,
+          99.0
+        ],
+        [
+          "2026-12-21",
           55.0,
           99.0
         ]
@@ -1651,14 +1791,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1999.0,
-      "competing_low_price": 3599.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_price": 1999.0,
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(PChome $3,599 @ 12/20)",
+      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(ETMall $1,999 @ 12/21)",
       "median_30d_price": 1442.0,
       "all_time_low_price": 1442.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1679,6 +1819,11 @@
           "2026-12-20",
           1442.0,
           3599.0
+        ],
+        [
+          "2026-12-21",
+          1442.0,
+          1999.0
         ]
       ],
       "initial_track": "TRACK_A_MYSHIP",
@@ -1716,7 +1861,7 @@
       "notes": "需確認對應尺寸與非首購價，勿將20cm紅柄低價混入",
       "median_30d_price": 1213.0,
       "all_time_low_price": 1213.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1735,6 +1880,11 @@
         ],
         [
           "2026-12-20",
+          1213.0,
+          1719.0
+        ],
+        [
+          "2026-12-21",
           1213.0,
           1719.0
         ]
@@ -1774,7 +1924,7 @@
       "notes": "評價從247穩定成長至384、月購300+；適合拆成20入組搭收納小物或直接分潤",
       "median_30d_price": 54.0,
       "all_time_low_price": 54.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1793,6 +1943,11 @@
         ],
         [
           "2026-12-20",
+          54.0,
+          99.0
+        ],
+        [
+          "2026-12-21",
           54.0,
           99.0
         ]
@@ -1832,7 +1987,7 @@
       "notes": "單售客單價低，若確認非首購49元，極適合做3盒組(299元)套利或爆款分潤",
       "median_30d_price": 49.0,
       "all_time_low_price": 49.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1851,6 +2006,11 @@
         ],
         [
           "2026-12-20",
+          49.0,
+          89.0
+        ],
+        [
+          "2026-12-21",
           49.0,
           89.0
         ]
@@ -1886,13 +2046,13 @@
       "review_count": null,
       "benchmark_price": 1599.0,
       "competing_low_price": 1480.0,
-      "competing_low_channel": "環球購物 (12/20)",
+      "competing_low_channel": "環球購物 (12/21)",
       "monthly_sold_est": 25,
       "verified": false,
-      "notes": "32cm炒鍋體積較大，僅可走宅配，包材費需抓45元以上｜即時他網低價(環球購物 $1,480 @ 12/20)",
+      "notes": "32cm炒鍋體積較大，僅可走宅配，包材費需抓45元以上｜即時他網低價(環球購物 $1,480 @ 12/21)",
       "median_30d_price": 1100.0,
       "all_time_low_price": 1100.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1911,6 +2071,11 @@
         ],
         [
           "2026-12-20",
+          1100.0,
+          1480.0
+        ],
+        [
+          "2026-12-21",
           1100.0,
           1480.0
         ]
@@ -1950,7 +2115,7 @@
       "notes": "幼兒園開學必備剛需，極適合媽媽社團/賣貨便團購",
       "median_30d_price": 135.0,
       "all_time_low_price": 135.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -1969,6 +2134,11 @@
         ],
         [
           "2026-12-20",
+          135.0,
+          229.0
+        ],
+        [
+          "2026-12-21",
           135.0,
           229.0
         ]
@@ -2008,7 +2178,7 @@
       "notes": "畢耶品牌溢價高，可搭配 price.shhwa.cc 觀察 PChome/momo 歷史低點",
       "median_30d_price": 1780.0,
       "all_time_low_price": 1780.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2027,6 +2197,11 @@
         ],
         [
           "2026-12-20",
+          1780.0,
+          2389.0
+        ],
+        [
+          "2026-12-21",
           1780.0,
           2389.0
         ]
@@ -2066,7 +2241,7 @@
       "notes": "待核對蝦皮同型號 L8274S04 真實成交紀錄",
       "median_30d_price": 1779.0,
       "all_time_low_price": 1779.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2085,6 +2260,11 @@
         ],
         [
           "2026-12-20",
+          1779.0,
+          2290.0
+        ],
+        [
+          "2026-12-21",
           1779.0,
           2290.0
         ]
@@ -2118,13 +2298,13 @@
       "review_count": null,
       "benchmark_price": 580.0,
       "competing_low_price": 469.0,
-      "competing_low_channel": "蝦皮 (12/20)",
+      "competing_low_channel": "蝦皮 (12/21)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "日本燕三條質感料理小物，賣貨便/社團團購毛利漂亮且畫面療癒｜即時他網低價(蝦皮 $469 @ 12/20)",
+      "notes": "日本燕三條質感料理小物，賣貨便/社團團購毛利漂亮且畫面療癒｜即時他網低價(蝦皮 $469 @ 12/21)",
       "median_30d_price": 366.0,
       "all_time_low_price": 366.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2143,6 +2323,11 @@
         ],
         [
           "2026-12-20",
+          366.0,
+          469.0
+        ],
+        [
+          "2026-12-21",
           366.0,
           469.0
         ]
@@ -2182,7 +2367,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 22,
+      "snapshot_count": 24,
       "history_30d": [
         [
           "2026-12-17",
@@ -2201,6 +2386,11 @@
         ],
         [
           "2026-12-20",
+          145.0,
+          137.0
+        ],
+        [
+          "2026-12-21",
           145.0,
           137.0
         ]
@@ -2235,14 +2425,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1399.0,
-      "competing_low_price": 699.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_price": 990.0,
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(PChome $699 @ 12/20)",
+      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(ETMall $990 @ 12/21)",
       "median_30d_price": 1111.0,
       "all_time_low_price": 1111.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2263,6 +2453,11 @@
           "2026-12-20",
           1111.0,
           699.0
+        ],
+        [
+          "2026-12-21",
+          1111.0,
+          990.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -2295,14 +2490,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1299.0,
-      "competing_low_price": 649.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_price": 719.0,
+      "competing_low_channel": "PChome (12/21)",
       "monthly_sold_est": 200,
       "verified": true,
-      "notes": "Yahoo累計銷量200+、70則評價，極具品牌熱度，適合雙鍋組影音評比｜即時他網低價(PChome $649 @ 12/20)",
+      "notes": "Yahoo累計銷量200+、70則評價，極具品牌熱度，適合雙鍋組影音評比｜即時他網低價(PChome $719 @ 12/21)",
       "median_30d_price": 1111.0,
       "all_time_low_price": 1111.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2323,6 +2518,11 @@
           "2026-12-20",
           1111.0,
           649.0
+        ],
+        [
+          "2026-12-21",
+          1111.0,
+          719.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -2356,13 +2556,13 @@
       "review_count": null,
       "benchmark_price": 990.0,
       "competing_low_price": 854.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_channel": "PChome (12/21)",
       "monthly_sold_est": 150,
       "verified": true,
-      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(PChome $854 @ 12/20)",
+      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(PChome $854 @ 12/21)",
       "median_30d_price": 899.0,
       "all_time_low_price": 899.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2381,6 +2581,11 @@
         ],
         [
           "2026-12-20",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-21",
           899.0,
           854.0
         ]
@@ -2415,14 +2620,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 699.0,
-      "competing_low_price": 355.0,
-      "competing_low_channel": "locknlock (12/20)",
+      "competing_low_price": 400.0,
+      "competing_low_channel": "樂天 (12/21)",
       "monthly_sold_est": 120,
       "verified": true,
-      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(locknlock $355 @ 12/20)",
+      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(樂天 $400 @ 12/21)",
       "median_30d_price": 599.0,
       "all_time_low_price": 599.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2443,6 +2648,11 @@
           "2026-12-20",
           599.0,
           355.0
+        ],
+        [
+          "2026-12-21",
+          599.0,
+          400.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -2475,14 +2685,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1199.0,
-      "competing_low_price": 799.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_price": 719.0,
+      "competing_low_channel": "PChome (12/21)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "千元內雙鍋組合，累計銷量超過100件，適合小家庭開箱導購｜即時他網低價(PChome $799 @ 12/20)",
+      "notes": "千元內雙鍋組合，累計銷量超過100件，適合小家庭開箱導購｜即時他網低價(PChome $719 @ 12/21)",
       "median_30d_price": 999.0,
       "all_time_low_price": 999.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2503,6 +2713,11 @@
           "2026-12-20",
           999.0,
           799.0
+        ],
+        [
+          "2026-12-21",
+          999.0,
+          719.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -2536,13 +2751,13 @@
       "review_count": null,
       "benchmark_price": 5999.0,
       "competing_low_price": 3142.0,
-      "competing_low_channel": "樂天 (12/20)",
+      "competing_low_channel": "樂天 (12/21)",
       "monthly_sold_est": 60,
       "verified": true,
-      "notes": "高客單指標商品，單筆分潤收益高，不囤貨只做內容導購｜即時他網低價(樂天 $3,142 @ 12/20)",
+      "notes": "高客單指標商品，單筆分潤收益高，不囤貨只做內容導購｜即時他網低價(樂天 $3,142 @ 12/21)",
       "median_30d_price": 5712.0,
       "all_time_low_price": 5712.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2561,6 +2776,11 @@
         ],
         [
           "2026-12-20",
+          5712.0,
+          3142.0
+        ],
+        [
+          "2026-12-21",
           5712.0,
           3142.0
         ]
@@ -2602,7 +2822,7 @@
       "notes": "高回購日用品，適合賣貨便團購或酷澎分潤",
       "median_30d_price": 126.0,
       "all_time_low_price": 126.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2621,6 +2841,11 @@
         ],
         [
           "2026-12-20",
+          126.0,
+          189.0
+        ],
+        [
+          "2026-12-21",
           126.0,
           189.0
         ]
@@ -2654,13 +2879,13 @@
       "review_count": null,
       "benchmark_price": 219.0,
       "competing_low_price": 159.0,
-      "competing_low_channel": "蝦皮/網拍賣家 (12/20)",
+      "competing_low_channel": "蝦皮/網拍賣家 (12/21)",
       "monthly_sold_est": 60,
       "verified": false,
-      "notes": "台灣製304親子賣點強，可與嘟酷熊隔熱碗做成開學餐具組｜即時他網低價(蝦皮/網拍賣家 $159 @ 12/20)",
+      "notes": "台灣製304親子賣點強，可與嘟酷熊隔熱碗做成開學餐具組｜即時他網低價(蝦皮/網拍賣家 $159 @ 12/21)",
       "median_30d_price": 111.0,
       "all_time_low_price": 111.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2679,6 +2904,11 @@
         ],
         [
           "2026-12-20",
+          111.0,
+          159.0
+        ],
+        [
+          "2026-12-21",
           111.0,
           159.0
         ]
@@ -2718,7 +2948,7 @@
       "notes": "具329筆評價，適合與妙潔做密封保鮮實測對比",
       "median_30d_price": 162.0,
       "all_time_low_price": 162.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2737,6 +2967,11 @@
         ],
         [
           "2026-12-20",
+          162.0,
+          225.0
+        ],
+        [
+          "2026-12-21",
           162.0,
           225.0
         ]
@@ -2770,13 +3005,13 @@
       "review_count": null,
       "benchmark_price": 2699.0,
       "competing_low_price": 2366.0,
-      "competing_low_channel": "蝦皮/網拍賣家 (12/20)",
+      "competing_low_channel": "蝦皮/網拍賣家 (12/21)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮/網拍賣家 $2,366 @ 12/20)",
+      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮/網拍賣家 $2,366 @ 12/21)",
       "median_30d_price": 1899.0,
       "all_time_low_price": 1899.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2795,6 +3030,11 @@
         ],
         [
           "2026-12-20",
+          1899.0,
+          2366.0
+        ],
+        [
+          "2026-12-21",
           1899.0,
           2366.0
         ]
@@ -2834,7 +3074,7 @@
       "notes": "極輕量消耗品，建議與菜瓜布/抹布組成廚房清潔3件組賣299元",
       "median_30d_price": 69.0,
       "all_time_low_price": 69.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2853,6 +3093,11 @@
         ],
         [
           "2026-12-20",
+          69.0,
+          99.0
+        ],
+        [
+          "2026-12-21",
           69.0,
           99.0
         ]
@@ -2892,7 +3137,7 @@
       "notes": "高頻消耗品、重量極輕，親子社群分潤轉換率極高",
       "median_30d_price": 117.0,
       "all_time_low_price": 117.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2911,6 +3156,11 @@
         ],
         [
           "2026-12-20",
+          117.0,
+          155.0
+        ],
+        [
+          "2026-12-21",
           117.0,
           155.0
         ]
@@ -2950,7 +3200,7 @@
       "notes": "消耗品回購率高，適合搭配濾水網與抹布做清潔耗材組",
       "median_30d_price": 130.0,
       "all_time_low_price": 130.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -2969,6 +3219,11 @@
         ],
         [
           "2026-12-20",
+          130.0,
+          149.0
+        ],
+        [
+          "2026-12-21",
           130.0,
           149.0
         ]
@@ -3008,7 +3263,7 @@
       "notes": "可與特福不沾鍋具影音連動（教學不傷塗層海綿選擇）",
       "median_30d_price": 130.0,
       "all_time_low_price": 130.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3027,6 +3282,11 @@
         ],
         [
           "2026-12-20",
+          130.0,
+          149.0
+        ],
+        [
+          "2026-12-21",
           130.0,
           149.0
         ]
@@ -3066,7 +3326,7 @@
       "notes": "畢耶指標經典款，監控五折警報與 price.shhwa.cc 歷史低價",
       "median_30d_price": 2942.0,
       "all_time_low_price": 2942.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3085,6 +3345,11 @@
         ],
         [
           "2026-12-20",
+          2942.0,
+          3280.0
+        ],
+        [
+          "2026-12-21",
           2942.0,
           3280.0
         ]
@@ -3124,7 +3389,7 @@
       "notes": "法國入門鐵鍋代表，適合「蜂蠟 vs 藍鐵」比較型影音分潤",
       "median_30d_price": 1496.0,
       "all_time_low_price": 1496.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3143,6 +3408,11 @@
         ],
         [
           "2026-12-20",
+          1496.0,
+          1500.0
+        ],
+        [
+          "2026-12-21",
           1496.0,
           1500.0
         ]
@@ -3182,7 +3452,7 @@
       "notes": "蝦皮單盒42元，4盒144進貨價差不足；適合冰箱收納影音導購",
       "median_30d_price": 144.0,
       "all_time_low_price": 144.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3201,6 +3471,11 @@
         ],
         [
           "2026-12-20",
+          144.0,
+          156.0
+        ],
+        [
+          "2026-12-21",
           144.0,
           156.0
         ]
@@ -3240,7 +3515,7 @@
       "notes": "Yahoo NEOFLAM品牌熱銷第1名，適合顏值廚具開箱與分潤導購",
       "median_30d_price": 2990.0,
       "all_time_low_price": 2990.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3259,6 +3534,11 @@
         ],
         [
           "2026-12-20",
+          2990.0,
+          2990.0
+        ],
+        [
+          "2026-12-21",
           2990.0,
           2990.0
         ]
@@ -3291,14 +3571,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 4299.0,
-      "competing_low_price": 2166.0,
-      "competing_low_channel": "樂天 (12/20)",
+      "competing_low_price": 2790.0,
+      "competing_low_channel": "iOPEN Mall (12/21)",
       "monthly_sold_est": 60,
       "verified": true,
-      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(樂天 $2,166 @ 12/20)",
+      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(iOPEN Mall $2,790 @ 12/21)",
       "median_30d_price": 3999.0,
       "all_time_low_price": 3999.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3319,6 +3599,11 @@
           "2026-12-20",
           3999.0,
           2166.0
+        ],
+        [
+          "2026-12-21",
+          3999.0,
+          2790.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -3352,14 +3637,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 2690.0,
-      "competing_low_price": 2249.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_price": 2399.0,
+      "competing_low_channel": "momo (12/21)",
       "monthly_sold_est": 25,
       "verified": false,
-      "notes": "可拆把手露營/小廚房收納剛需，適合跟特福巧變精靈做對比短影音｜即時他網低價(PChome $2,249 @ 12/20)",
+      "notes": "可拆把手露營/小廚房收納剛需，適合跟特福巧變精靈做對比短影音｜即時他網低價(momo $2,399 @ 12/21)",
       "median_30d_price": 2099.0,
       "all_time_low_price": 2099.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3380,6 +3665,11 @@
           "2026-12-20",
           2099.0,
           2249.0
+        ],
+        [
+          "2026-12-21",
+          2099.0,
+          2399.0
         ]
       ],
       "initial_track": "WATCHLIST",
@@ -3410,14 +3700,14 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 999.0,
-      "competing_low_price": 1359.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_price": 759.0,
+      "competing_low_channel": "ETMall (12/21)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(PChome $1,359 @ 12/20)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(ETMall $759 @ 12/21)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3438,11 +3728,18 @@
           "2026-12-20",
           990.0,
           1359.0
+        ],
+        [
+          "2026-12-21",
+          990.0,
+          759.0
         ]
       ],
-      "initial_track": "WATCHLIST",
+      "initial_track": "CHEAPER_ELSEWHERE",
       "initial_score": 0.0,
-      "quality_flags": []
+      "quality_flags": [
+        "CHEAPER_ELSEWHERE"
+      ]
     },
     {
       "sku_id": "TEFAL-CY601870",
@@ -3469,13 +3766,13 @@
       "review_count": null,
       "benchmark_price": 2980.0,
       "competing_low_price": 2180.0,
-      "competing_low_channel": "PChome (12/20)",
+      "competing_low_channel": "PChome (12/21)",
       "monthly_sold_est": 15,
       "verified": false,
-      "notes": "高單價小家電，價差僅249元不適合轉售，適合高佣金分潤導購｜即時他網低價(PChome $2,180 @ 12/20)",
+      "notes": "高單價小家電，價差僅249元不適合轉售，適合高佣金分潤導購｜即時他網低價(PChome $2,180 @ 12/21)",
       "median_30d_price": 2731.0,
       "all_time_low_price": 2731.0,
-      "snapshot_count": 4,
+      "snapshot_count": 5,
       "history_30d": [
         [
           "2026-12-17",
@@ -3494,6 +3791,11 @@
         ],
         [
           "2026-12-20",
+          2731.0,
+          2180.0
+        ],
+        [
+          "2026-12-21",
           2731.0,
           2180.0
         ]
