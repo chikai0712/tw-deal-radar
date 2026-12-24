@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T12:01:24+08:00",
+  "generated_at": "2026-12-24T15:01:26+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -112,7 +112,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮/網拍賣家 $849 @ 12/24)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 42,
+      "snapshot_count": 43,
       "history_30d": [
         [
           "2026-12-17",
@@ -892,7 +892,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/24)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 42,
+      "snapshot_count": 43,
       "history_30d": [
         [
           "2026-12-17",
@@ -970,7 +970,7 @@
       "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 42,
+      "snapshot_count": 43,
       "history_30d": [
         [
           "2026-12-17",
@@ -1096,84 +1096,6 @@
       "quality_flags": []
     },
     {
-      "sku_id": "DAILYLIKE-LADLE",
-      "gtin_ean": "",
-      "brand": "Dailylike",
-      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
-      "model_no": "DL-LADLE-21",
-      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
-      "category": "kids_kitchen",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/",
-      "source_url": "https://www.tw.coupang.com/",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 90.0,
-      "normal_price": 139.0,
-      "wow_price": 105.0,
-      "effective_buy_price": 105.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 219.0,
-      "competing_low_price": 229.0,
-      "competing_low_channel": "蝦皮 (12/24)",
-      "monthly_sold_est": 40,
-      "verified": false,
-      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $229 @ 12/24)",
-      "median_30d_price": 105.0,
-      "all_time_low_price": 105.0,
-      "snapshot_count": 8,
-      "history_30d": [
-        [
-          "2026-12-17",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-18",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-19",
-          105.0,
-          245.0
-        ],
-        [
-          "2026-12-20",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-21",
-          105.0,
-          199.0
-        ],
-        [
-          "2026-12-22",
-          105.0,
-          199.0
-        ],
-        [
-          "2026-12-23",
-          105.0,
-          229.0
-        ],
-        [
-          "2026-12-24",
-          105.0,
-          229.0
-        ]
-      ],
-      "initial_track": "TRACK_B_BUNDLE",
-      "initial_score": 50.5,
-      "quality_flags": []
-    },
-    {
       "sku_id": "TEFAL-JAZZ-30-DEEP",
       "gtin_ean": "",
       "brand": "Tefal 特福",
@@ -1204,7 +1126,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 12/24)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 42,
+      "snapshot_count": 43,
       "history_30d": [
         [
           "2026-12-17",
@@ -2922,7 +2844,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 42,
+      "snapshot_count": 43,
       "history_30d": [
         [
           "2026-12-17",
@@ -3132,6 +3054,86 @@
       ]
     },
     {
+      "sku_id": "DAILYLIKE-LADLE",
+      "gtin_ean": "",
+      "brand": "Dailylike",
+      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
+      "model_no": "DL-LADLE-21",
+      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
+      "category": "kids_kitchen",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/",
+      "source_url": "https://www.tw.coupang.com/",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 90.0,
+      "normal_price": 139.0,
+      "wow_price": 105.0,
+      "effective_buy_price": 105.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 219.0,
+      "competing_low_price": 99.0,
+      "competing_low_channel": "蝦皮 (12/24)",
+      "monthly_sold_est": 40,
+      "verified": false,
+      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $99 @ 12/24)",
+      "median_30d_price": 105.0,
+      "all_time_low_price": 105.0,
+      "snapshot_count": 8,
+      "history_30d": [
+        [
+          "2026-12-17",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-18",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-19",
+          105.0,
+          245.0
+        ],
+        [
+          "2026-12-20",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-21",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-22",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-23",
+          105.0,
+          229.0
+        ],
+        [
+          "2026-12-24",
+          105.0,
+          99.0
+        ]
+      ],
+      "initial_track": "CHEAPER_ELSEWHERE",
+      "initial_score": 15.0,
+      "quality_flags": [
+        "CHEAPER_ELSEWHERE"
+      ]
+    },
+    {
       "sku_id": "GUOBAO-CAST-22",
       "gtin_ean": "",
       "brand": "鍋寶",
@@ -3235,11 +3237,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 699.0,
-      "competing_low_price": 365.0,
-      "competing_low_channel": "PChome (12/24)",
+      "competing_low_price": 355.0,
+      "competing_low_channel": "locknlock (12/24)",
       "monthly_sold_est": 120,
       "verified": true,
-      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(PChome $365 @ 12/24)",
+      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(locknlock $355 @ 12/24)",
       "median_30d_price": 599.0,
       "all_time_low_price": 599.0,
       "snapshot_count": 8,
@@ -3282,7 +3284,7 @@
         [
           "2026-12-24",
           599.0,
-          365.0
+          355.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
