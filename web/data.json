@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T12:01:20+08:00",
+  "generated_at": "2026-12-25T15:01:22+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -117,7 +117,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 12/25)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 48,
+      "snapshot_count": 49,
       "history_30d": [
         [
           "2026-12-17",
@@ -276,11 +276,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1399.0,
-      "competing_low_price": 2199.0,
+      "competing_low_price": 1111.0,
       "competing_low_channel": "PChome (12/25)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(PChome $2,199 @ 12/25)",
+      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(PChome $1,111 @ 12/25)",
       "median_30d_price": 1111.0,
       "all_time_low_price": 1111.0,
       "snapshot_count": 9,
@@ -328,7 +328,7 @@
         [
           "2026-12-25",
           1111.0,
-          2199.0
+          1111.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1113,7 +1113,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/25)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 48,
+      "snapshot_count": 49,
       "history_30d": [
         [
           "2026-12-17",
@@ -1189,14 +1189,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 120.0,
-      "competing_low_channel": "小三美日",
+      "competing_low_price": 99.0,
+      "competing_low_channel": "ETMall (12/25)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/25)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 48,
+      "snapshot_count": 49,
       "history_30d": [
         [
           "2026-12-17",
@@ -1241,7 +1241,7 @@
         [
           "2026-12-25",
           99.0,
-          120.0
+          99.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1362,7 +1362,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 12/25)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 48,
+      "snapshot_count": 49,
       "history_30d": [
         [
           "2026-12-17",
@@ -1830,6 +1830,89 @@
       "quality_flags": []
     },
     {
+      "sku_id": "YANAGI-086189",
+      "gtin_ean": "",
+      "brand": "柳宗理",
+      "name": "雙網紋單手鐵鍋 18cm 附蓋",
+      "model_no": "086189",
+      "spec_normalized": "18cm雙網紋單柄鐵鍋(含蓋)",
+      "category": "cookware",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/products/169688583602176",
+      "source_url": "https://www.tw.coupang.com/products/169688583602176",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 1299.0,
+      "normal_price": 1299.0,
+      "wow_price": 1299.0,
+      "effective_buy_price": 1299.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 2490.0,
+      "competing_low_price": 2244.0,
+      "competing_low_channel": "樂天 (12/25)",
+      "monthly_sold_est": 10,
+      "verified": false,
+      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(樂天 $2,244 @ 12/25)",
+      "median_30d_price": 1299.0,
+      "all_time_low_price": 1299.0,
+      "snapshot_count": 9,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-18",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-19",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-20",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-21",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-22",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-23",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-24",
+          1299.0,
+          3042.0
+        ],
+        [
+          "2026-12-25",
+          1299.0,
+          2244.0
+        ]
+      ],
+      "initial_track": "TRACK_A_SHOPEE",
+      "initial_score": 41.8,
+      "quality_flags": []
+    },
+    {
       "sku_id": "YANAGI-041501",
       "gtin_ean": "",
       "brand": "柳宗理",
@@ -2159,89 +2242,6 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 37.6,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "YANAGI-086189",
-      "gtin_ean": "",
-      "brand": "柳宗理",
-      "name": "雙網紋單手鐵鍋 18cm 附蓋",
-      "model_no": "086189",
-      "spec_normalized": "18cm雙網紋單柄鐵鍋(含蓋)",
-      "category": "cookware",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/products/169688583602176",
-      "source_url": "https://www.tw.coupang.com/products/169688583602176",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 1299.0,
-      "normal_price": 1299.0,
-      "wow_price": 1299.0,
-      "effective_buy_price": 1299.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 2490.0,
-      "competing_low_price": 1944.0,
-      "competing_low_channel": "樂天 (12/25)",
-      "monthly_sold_est": 10,
-      "verified": false,
-      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(樂天 $1,944 @ 12/25)",
-      "median_30d_price": 1299.0,
-      "all_time_low_price": 1299.0,
-      "snapshot_count": 9,
-      "history_30d": [
-        [
-          "2026-12-17",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-18",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-19",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-20",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-21",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-22",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-23",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-24",
-          1299.0,
-          3042.0
-        ],
-        [
-          "2026-12-25",
-          1299.0,
-          1944.0
-        ]
-      ],
-      "initial_track": "TRACK_A_SHOPEE",
-      "initial_score": 33.6,
       "quality_flags": []
     },
     {
@@ -3190,7 +3190,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 48,
+      "snapshot_count": 49,
       "history_30d": [
         [
           "2026-12-17",
