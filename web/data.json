@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T09:01:22+08:00",
+  "generated_at": "2026-12-25T12:01:20+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -117,7 +117,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 12/25)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 47,
+      "snapshot_count": 48,
       "history_30d": [
         [
           "2026-12-17",
@@ -253,89 +253,6 @@
       "quality_flags": []
     },
     {
-      "sku_id": "GUOBAO-CAST-22",
-      "gtin_ean": "",
-      "brand": "鍋寶",
-      "name": "鑽石琺瑯鑄鐵鍋 22cm",
-      "model_no": "GUOBAO-22",
-      "spec_normalized": "22cm琺瑯鑄鐵鍋",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
-      "source_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
-      "source_platform": "yahoo",
-      "source_label": "Yahoo",
-      "affiliate_url": "",
-      "target_buy_price": 599.0,
-      "normal_price": 1290.0,
-      "wow_price": 899.0,
-      "effective_buy_price": 899.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 990.0,
-      "competing_low_price": 899.0,
-      "competing_low_channel": "PChome (12/25)",
-      "monthly_sold_est": 150,
-      "verified": true,
-      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(PChome $899 @ 12/25)",
-      "median_30d_price": 899.0,
-      "all_time_low_price": 899.0,
-      "snapshot_count": 9,
-      "history_30d": [
-        [
-          "2026-12-17",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-18",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-19",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-20",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-21",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-22",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-23",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-24",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-25",
-          899.0,
-          899.0
-        ]
-      ],
-      "initial_track": "TRACK_C_AFFILIATE",
-      "initial_score": 74.2,
-      "quality_flags": []
-    },
-    {
       "sku_id": "TEFAL-FRENCH-5SET",
       "gtin_ean": "",
       "brand": "Tefal 特福",
@@ -359,11 +276,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1399.0,
-      "competing_low_price": 1111.0,
+      "competing_low_price": 2199.0,
       "competing_low_channel": "PChome (12/25)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(PChome $1,111 @ 12/25)",
+      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(PChome $2,199 @ 12/25)",
       "median_30d_price": 1111.0,
       "all_time_low_price": 1111.0,
       "snapshot_count": 9,
@@ -411,7 +328,7 @@
         [
           "2026-12-25",
           1111.0,
-          1111.0
+          2199.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1196,7 +1113,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/25)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 47,
+      "snapshot_count": 48,
       "history_30d": [
         [
           "2026-12-17",
@@ -1272,14 +1189,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 99.0,
-      "competing_low_channel": "ETMall (12/25)",
+      "competing_low_price": 120.0,
+      "competing_low_channel": "小三美日",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/25)",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 47,
+      "snapshot_count": 48,
       "history_30d": [
         [
           "2026-12-17",
@@ -1324,7 +1241,7 @@
         [
           "2026-12-25",
           99.0,
-          99.0
+          120.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1445,7 +1362,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 12/25)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 47,
+      "snapshot_count": 48,
       "history_30d": [
         [
           "2026-12-17",
@@ -1578,6 +1495,89 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 47.9,
+      "quality_flags": []
+    },
+    {
+      "sku_id": "PERFECT-316-28-NOLID",
+      "gtin_ean": "",
+      "brand": "PERFECT 理想",
+      "name": "金緻 316 七層平底鍋 28cm 無蓋",
+      "model_no": "PERFECT-316-28",
+      "spec_normalized": "台灣製316七層複合金28cm無蓋",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
+      "source_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 450.0,
+      "normal_price": 699.0,
+      "wow_price": 498.0,
+      "effective_buy_price": 498.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 899.0,
+      "competing_low_price": 1265.0,
+      "competing_low_channel": "ETMall (12/25)",
+      "monthly_sold_est": 35,
+      "verified": false,
+      "notes": "台灣製316不鏽鋼高CP值話題，適合影音開箱比較；498需核對是否為28cm｜即時他網低價(ETMall $1,265 @ 12/25)",
+      "median_30d_price": 498.0,
+      "all_time_low_price": 498.0,
+      "snapshot_count": 9,
+      "history_30d": [
+        [
+          "2026-12-17",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-18",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-19",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-20",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-21",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-22",
+          498.0,
+          551.0
+        ],
+        [
+          "2026-12-23",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-24",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-25",
+          498.0,
+          1265.0
+        ]
+      ],
+      "initial_track": "TRACK_A_SHOPEE",
+      "initial_score": 45.9,
       "quality_flags": []
     },
     {
@@ -2162,6 +2162,89 @@
       "quality_flags": []
     },
     {
+      "sku_id": "YANAGI-086189",
+      "gtin_ean": "",
+      "brand": "柳宗理",
+      "name": "雙網紋單手鐵鍋 18cm 附蓋",
+      "model_no": "086189",
+      "spec_normalized": "18cm雙網紋單柄鐵鍋(含蓋)",
+      "category": "cookware",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/products/169688583602176",
+      "source_url": "https://www.tw.coupang.com/products/169688583602176",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 1299.0,
+      "normal_price": 1299.0,
+      "wow_price": 1299.0,
+      "effective_buy_price": 1299.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 2490.0,
+      "competing_low_price": 1944.0,
+      "competing_low_channel": "樂天 (12/25)",
+      "monthly_sold_est": 10,
+      "verified": false,
+      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(樂天 $1,944 @ 12/25)",
+      "median_30d_price": 1299.0,
+      "all_time_low_price": 1299.0,
+      "snapshot_count": 9,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-18",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-19",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-20",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-21",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-22",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-23",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-24",
+          1299.0,
+          3042.0
+        ],
+        [
+          "2026-12-25",
+          1299.0,
+          1944.0
+        ]
+      ],
+      "initial_track": "TRACK_A_SHOPEE",
+      "initial_score": 33.6,
+      "quality_flags": []
+    },
+    {
       "sku_id": "TEFAL-JAZZ-28-NOLID",
       "gtin_ean": "",
       "brand": "Tefal 特福",
@@ -2491,89 +2574,6 @@
       ],
       "initial_track": "TRACK_A_MYSHIP",
       "initial_score": 32.1,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "YANAGI-086189",
-      "gtin_ean": "",
-      "brand": "柳宗理",
-      "name": "雙網紋單手鐵鍋 18cm 附蓋",
-      "model_no": "086189",
-      "spec_normalized": "18cm雙網紋單柄鐵鍋(含蓋)",
-      "category": "cookware",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/products/169688583602176",
-      "source_url": "https://www.tw.coupang.com/products/169688583602176",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 1299.0,
-      "normal_price": 1299.0,
-      "wow_price": 1299.0,
-      "effective_buy_price": 1299.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 2490.0,
-      "competing_low_price": 1890.0,
-      "competing_low_channel": "蝦皮 (12/25)",
-      "monthly_sold_est": 10,
-      "verified": false,
-      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(蝦皮 $1,890 @ 12/25)",
-      "median_30d_price": 1299.0,
-      "all_time_low_price": 1299.0,
-      "snapshot_count": 9,
-      "history_30d": [
-        [
-          "2026-12-17",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-18",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-19",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-20",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-21",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-22",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-23",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-24",
-          1299.0,
-          3042.0
-        ],
-        [
-          "2026-12-25",
-          1299.0,
-          1890.0
-        ]
-      ],
-      "initial_track": "TRACK_A_SHOPEE",
-      "initial_score": 31.9,
       "quality_flags": []
     },
     {
@@ -3190,7 +3190,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 47,
+      "snapshot_count": 48,
       "history_30d": [
         [
           "2026-12-17",
@@ -3330,6 +3330,91 @@
       ]
     },
     {
+      "sku_id": "GUOBAO-CAST-22",
+      "gtin_ean": "",
+      "brand": "鍋寶",
+      "name": "鑽石琺瑯鑄鐵鍋 22cm",
+      "model_no": "GUOBAO-22",
+      "spec_normalized": "22cm琺瑯鑄鐵鍋",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+      "source_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+      "source_platform": "yahoo",
+      "source_label": "Yahoo",
+      "affiliate_url": "",
+      "target_buy_price": 599.0,
+      "normal_price": 1290.0,
+      "wow_price": 899.0,
+      "effective_buy_price": 899.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 990.0,
+      "competing_low_price": 855.0,
+      "competing_low_channel": "ETMall (12/25)",
+      "monthly_sold_est": 150,
+      "verified": true,
+      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(ETMall $855 @ 12/25)",
+      "median_30d_price": 899.0,
+      "all_time_low_price": 899.0,
+      "snapshot_count": 9,
+      "history_30d": [
+        [
+          "2026-12-17",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-18",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-19",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-20",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-21",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-22",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-23",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-24",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-25",
+          899.0,
+          855.0
+        ]
+      ],
+      "initial_track": "CHEAPER_ELSEWHERE",
+      "initial_score": 15.0,
+      "quality_flags": [
+        "CHEAPER_ELSEWHERE"
+      ]
+    },
+    {
       "sku_id": "LOCKNLOCK-1040-3P",
       "gtin_ean": "",
       "brand": "樂扣樂扣 LocknLock",
@@ -3406,91 +3491,6 @@
           "2026-12-25",
           599.0,
           355.0
-        ]
-      ],
-      "initial_track": "CHEAPER_ELSEWHERE",
-      "initial_score": 15.0,
-      "quality_flags": [
-        "CHEAPER_ELSEWHERE"
-      ]
-    },
-    {
-      "sku_id": "PERFECT-316-28-NOLID",
-      "gtin_ean": "",
-      "brand": "PERFECT 理想",
-      "name": "金緻 316 七層平底鍋 28cm 無蓋",
-      "model_no": "PERFECT-316-28",
-      "spec_normalized": "台灣製316七層複合金28cm無蓋",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
-      "source_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 450.0,
-      "normal_price": 699.0,
-      "wow_price": 498.0,
-      "effective_buy_price": 498.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 899.0,
-      "competing_low_price": 408.0,
-      "competing_low_channel": "PChome (12/25)",
-      "monthly_sold_est": 35,
-      "verified": false,
-      "notes": "台灣製316不鏽鋼高CP值話題，適合影音開箱比較；498需核對是否為28cm｜即時他網低價(PChome $408 @ 12/25)",
-      "median_30d_price": 498.0,
-      "all_time_low_price": 498.0,
-      "snapshot_count": 9,
-      "history_30d": [
-        [
-          "2026-12-17",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-18",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-19",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-20",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-21",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-22",
-          498.0,
-          551.0
-        ],
-        [
-          "2026-12-23",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-24",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-25",
-          498.0,
-          408.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -4858,11 +4858,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 999.0,
-      "competing_low_price": 699.0,
-      "competing_low_channel": "ETMall (12/25)",
+      "competing_low_price": 1359.0,
+      "competing_low_channel": "PChome (12/25)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(ETMall $699 @ 12/25)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(PChome $1,359 @ 12/25)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
       "snapshot_count": 9,
@@ -4910,14 +4910,12 @@
         [
           "2026-12-25",
           990.0,
-          699.0
+          1359.0
         ]
       ],
-      "initial_track": "CHEAPER_ELSEWHERE",
+      "initial_track": "WATCHLIST",
       "initial_score": 0.0,
-      "quality_flags": [
-        "CHEAPER_ELSEWHERE"
-      ]
+      "quality_flags": []
     },
     {
       "sku_id": "TEFAL-CY601870",
