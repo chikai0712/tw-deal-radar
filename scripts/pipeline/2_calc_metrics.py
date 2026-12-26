@@ -81,6 +81,11 @@ def _score_item(item: dict[str, Any]) -> float:
     score += min(15.0, max(0.0, disc_pct) * 0.6)
     score += min(15.0, max(0.0, est_comm) / 5.0)
     score += min(15.0, max(0.0, push) * 0.2)
+    # 通過核實且已套用專屬分潤追蹤鏈的商品適度加權，優先浮上 Top 30（絕不放行假特價）
+    if item.get("affiliate_applied") and status == "verified_cheaper":
+        score += 12.0
+    elif item.get("affiliate_applied") and status != "overpriced":
+        score += 4.0
     return round(score, 2)
 
 

@@ -19,7 +19,110 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tw_deal_radar.db import DealRadarDB
 from tw_deal_radar.multi_sources import collect_multi_platform_deals
+from tw_deal_radar.platform_scrapers import search_momo, search_shopee, search_yahoo
 from tw_deal_radar.price_sync import DEFAULT_PRICE_UPDATES_CSV, import_prices_from_csv
+
+DEFAULT_AFFILIATE_KEYWORDS: tuple[str, ...] = (
+    "特福不沾鍋",
+    "洗衣球",
+    "氣炸鍋",
+    "除濕機",
+    "吹風機",
+)
+DEFAULT_KEYWORDS_FILE = ROOT / "data" / "affiliate_keywords.txt"
+DEFAULT_AFFILIATE_PLATFORMS: tuple[str, ...] = ("yahoo", "momo", "shopee")
+
+_PLATFORM_MERCHANT_LABEL: dict[str, str] = {
+    "Yahoo": "Yahoo 購物",
+    "momo": "momo 購物網",
+    "Shopee": "蝦皮購物",
+}
+
+
+def _load_keywords(cli_keywords: list[str] | None, keywords_file: Path = DEFAULT_KEYWORDS_FILE) -> list[str]:
+    if cli_keywords:
+        return [k.strip() for k in cli_keywords if k.strip()]
+    if keywords_file.exists():
+        lines = [
+            ln.strip()
+            for ln in keywords_file.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        ]
+        if lines:
+            return lines
+    return list(DEFAULT_AFFILIATE_KEYWORDS)
+
+
+def fetch_affiliate_platform_deals(
+    keywords: list[str],
+    *,
+    platforms: tuple[str, ...] = DEFAULT_AFFILIATE_PLATFORMS,
+    per_keyword_limit: int = 6,
+    delay: float = 0.25,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """從已開通分潤的平台（Yahoo / momo / Shopee API）抓取候選商品；單一平台被拒(403)自動略過不中斷。"""
+    dispatch = {
+        "yahoo": lambda kw: search_yahoo(kw, pages=1, delay=0),
+        "momo": lambda kw: search_momo(kw, pages=1, delay=0),
+        "shopee": lambda kw: search_shopee(kw, pages=1, limit=20, delay=0),
+    }
+    items: list[dict[str, Any]] = []
+    counts: dict[str, int] = {}
+    seen_ids: set[tuple[str, str]] = set()
+    blocked_platforms: set[str] = set()
+
+    for plat in platforms:
+        fn = dispatch.get(plat.lower())
+        if not fn:
+            continue
+        plat_added = 0
+        for kw in keywords:
+            if plat in blocked_platforms:
+                break
+            try:
+                rows = fn(kw)
+            except Exception as exc:
+                err_msg = str(exc)
+                print(f"  [{plat}] 抓取「{kw}」略過：{err_msg}", file=sys.stderr)
+                if "403" in err_msg or "Forbidden" in err_msg:
+                    blocked_platforms.add(plat)
+                continue
+
+            valid = [
+                r for r in rows
+                if not r.get("is_ad")
+                and (r.get("price") or 0) >= 150
+                and (r.get("url") or "").startswith("http")
+                and (r.get("name") or "").strip()
+            ]
+            # 優先挑有評價或合理價格區間的代表品項
+            valid.sort(key=lambda r: (-(int(r.get("reviews") or 0)), float(r.get("price") or 1e9)))
+            picked = 0
+            for r in valid:
+                key = (str(r.get("platform") or plat), str(r.get("item_id") or r.get("url")))
+                if key in seen_ids:
+                    continue
+                seen_ids.add(key)
+                plat_name = str(r.get("platform") or plat)
+                merchant = _PLATFORM_MERCHANT_LABEL.get(plat_name, plat_name)
+                items.append({
+                    "id": f"aff:{plat}:{r.get('item_id') or picked}",
+                    "source_platform": f"{merchant}搜尋",
+                    "merchant": merchant,
+                    "title": r["name"],
+                    "buy_price": float(r["price"]),
+                    "url": r["url"],
+                    "category": "price_drop",
+                    "commission_rate": r.get("commission_rate"),
+                    "snippet": f"關鍵字：{kw}｜{r.get('sales_text') or ''}".strip("｜"),
+                })
+                picked += 1
+                plat_added += 1
+                if picked >= per_keyword_limit:
+                    break
+        if plat_added > 0:
+            counts[f"分潤平台({plat})"] = plat_added
+    return items, counts
 
 
 def _load_extra_csv_deals(csv_path: Path) -> list[dict[str, Any]]:
@@ -62,6 +165,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", help="自訂 SQLite 資料庫路徑")
     parser.add_argument("--sources", nargs="*", help="指定情報源（預設全部；offline 模式僅取 radar_skus + inbox）")
     parser.add_argument("--offline", action="store_true", help="離線模式：僅使用本機 SQLite SKU 庫與 data/inbox.txt")
+    parser.add_argument("--no-affiliate-platforms", action="store_true", help="略過 Yahoo/momo/Shopee 分潤平台關鍵字抓取")
+    parser.add_argument("--affiliate-keywords", nargs="*", help="自訂分潤平台抓取關鍵字")
+    parser.add_argument("--affiliate-platforms", nargs="*", help="指定分潤抓取平台（預設 yahoo momo shopee）")
+    parser.add_argument("--per-keyword-limit", type=int, default=6, help="每個關鍵字每平台最多抓幾筆（預設 6）")
     parser.add_argument("--import-csv", nargs="*", default=[], help="額外匯入蝦皮高佣／酷澎 CSV 檔案路徑")
     parser.add_argument("--out-dir", default=str(ROOT / "data" / "raw"), help="輸出目錄（預設 data/raw）")
     args = parser.parse_args(argv)
@@ -77,6 +184,17 @@ def main(argv: list[str] | None = None) -> int:
 
     with contextlib.redirect_stdout(sys.stderr):
         raw_items, source_counts = collect_multi_platform_deals(db=db, only_sources=only_sources)
+
+    if not args.offline and not args.no_affiliate_platforms:
+        kws = _load_keywords(args.affiliate_keywords)
+        plats = tuple(args.affiliate_platforms) if args.affiliate_platforms else DEFAULT_AFFILIATE_PLATFORMS
+        aff_items, aff_counts = fetch_affiliate_platform_deals(
+            kws,
+            platforms=plats,
+            per_keyword_limit=args.per_keyword_limit,
+        )
+        raw_items.extend(aff_items)
+        source_counts.update(aff_counts)
 
     csv_count = 0
     for csv_arg in args.import_csv:
