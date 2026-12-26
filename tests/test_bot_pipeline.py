@@ -14,6 +14,11 @@ SCRIPTS_DIR = ROOT / "scripts" / "pipeline"
 
 from tw_deal_radar.affiliate import detect_affiliate_key, estimate_commission, to_affiliate_url
 from tw_deal_radar.compliance_linter import lint_path, lint_text
+from tw_deal_radar.notifier_threads import (
+    publish_threads_post_with_reply,
+    resolve_threads_credentials,
+    split_threads_draft,
+)
 from tw_deal_radar.platform_scrapers import (
     parse_etmall,
     parse_momo,
@@ -334,6 +339,63 @@ class TestZeroTokenPipelineEndToEnd(unittest.TestCase):
             self.assertEqual(items[0]["merchant"], "Yahoo 購物")
             self.assertEqual(counts.get("分潤平台(yahoo)"), 1)
             self.assertNotIn("分潤平台(momo)", counts)
+
+
+class TestThreadsNotifier(unittest.TestCase):
+    def test_split_threads_draft_with_reply_marker(self) -> None:
+        raw = (
+            "這支特福鍋今天實測真的便宜，他站最低(momo) $1,099。\n"
+            "---REPLY---\n"
+            "連結在這：https://product.mchannles.com/redirect_wa.php?k=TEST&tourl=abc\n"
+            "※ 含聯盟分潤連結"
+        )
+        main, reply = split_threads_draft(raw)
+        self.assertNotIn("https://", main)
+        self.assertIn("product.mchannles.com", reply)
+
+    def test_resolve_credentials_prefers_local_then_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            local_env = t / ".env"
+            fb_env = t / "ai-video.env.local"
+            local_env.write_text(f"THREADS_ENV_FALLBACK_PATH={fb_env}\n", encoding="utf-8")
+            fb_env.write_text("THREADS_USER_ID=999\nTHREADS_ACCESS_TOKEN=dummy_tok\n", encoding="utf-8")
+            with patch.dict("os.environ", {}, clear=True):
+                creds = resolve_threads_credentials(env_file=local_env)
+                self.assertEqual(creds["user_id"], "999")
+                self.assertEqual(creds["access_token"], "dummy_tok")
+                self.assertTrue(creds["source"].startswith("fallback:"))
+
+    def test_publish_threads_two_step_main_and_reply(self) -> None:
+        calls: list[tuple[str, dict]] = []
+
+        def fake_post(url: str, params: dict, timeout: int = 45) -> dict:
+            calls.append((url, params))
+            if url.endswith("/threads") and "reply_to_id" not in params:
+                return {"id": "c_main_1"}
+            if url.endswith("/threads_publish") and params.get("creation_id") == "c_main_1":
+                return {"id": "post_100"}
+            if url.endswith("/threads") and params.get("reply_to_id") == "post_100":
+                return {"id": "c_rep_1"}
+            if url.endswith("/threads_publish") and params.get("creation_id") == "c_rep_1":
+                return {"id": "reply_200"}
+            raise AssertionError((url, params))
+
+        with patch("tw_deal_radar.notifier_threads.resolve_threads_credentials", return_value={
+            "access_token": "tok_test",
+            "user_id": "uid_123",
+            "source": "test",
+        }), patch("tw_deal_radar.notifier_threads._post_form", side_effect=fake_post):
+            res = publish_threads_post_with_reply(
+                main_text="今天實測這支鍋最划算",
+                reply_text="連結放這裡（含聯盟分潤）",
+                dry_run=False,
+                reply_delay_sec=0,
+            )
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["threads_post_id"], "post_100")
+            self.assertEqual(res["threads_reply_id"], "reply_200")
+            self.assertEqual(len(calls), 4)
 
 
 if __name__ == "__main__":

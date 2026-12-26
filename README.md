@@ -224,9 +224,12 @@ python3 scripts/pipeline/2_calc_metrics.py --date 2026-12-27
 # Stage 3：硬性台灣合規與防假折數檢查（有違規回傳 exit 2）
 python3 scripts/pipeline/3_lint_compliance.py drafts/2026-12-27
 
-# Stage 4：發布（預設 dry-run；加 --approve 才正式寫入與打包，加 --push-line 推 LINE）
-python3 scripts/pipeline/4_publish.py --date 2026-12-27
-python3 scripts/pipeline/4_publish.py --date 2026-12-27 --approve
+# Stage 4：發布（預設 dry-run；加 --approve 才正式寫入，可加 --push-line / --push-threads）
+python3 scripts/pipeline/4_publish.py --date 2026-12-27 --push-threads
+python3 scripts/pipeline/4_publish.py --date 2026-12-27 --approve --push-threads
+
+# 檢查目前生效的 Threads 帳號 handle（支援 .env 獨立帳號或 --threads-env 共用 ai-video-studio/.env.local）
+python3 scripts/pipeline/4_publish.py --threads-whoami
 
 # Stage 5：彙整 data/reports_in/*.csv 產出每週分潤與跨店歸因統計
 python3 scripts/pipeline/5_parse_reports.py

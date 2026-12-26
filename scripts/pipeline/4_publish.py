@@ -21,6 +21,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from tw_deal_radar.compliance_linter import lint_path
 from tw_deal_radar.db import DealRadarDB
 from tw_deal_radar.notifier_line import send_line_push_message
+from tw_deal_radar.notifier_threads import (
+    publish_threads_post_with_reply,
+    split_threads_draft,
+    threads_whoami,
+)
 from tw_deal_radar.web_exporter import export_web_data
 
 
@@ -32,6 +37,24 @@ def _find_line_draft(drafts_dir: Path) -> str:
     return ""
 
 
+def _find_threads_draft(drafts_dir: Path) -> tuple[str, str]:
+    raw_main = ""
+    for candidate in ("threads.md", "threads.txt", "threads_post.txt"):
+        p = drafts_dir / candidate
+        if p.exists():
+            raw_main = p.read_text(encoding="utf-8").strip()
+            break
+    explicit_reply = ""
+    for candidate in ("threads_reply.txt", "threads_reply.md"):
+        p = drafts_dir / candidate
+        if p.exists():
+            explicit_reply = p.read_text(encoding="utf-8").strip()
+            break
+    if not raw_main:
+        return "", ""
+    return split_threads_draft(raw_main, explicit_reply=explicit_reply)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="0-Token Stage 4: 核准後一鍵發布與打包")
     parser.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"), help="日期戳記 YYYY-MM-DD")
@@ -41,8 +64,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--web-out", help="靜態站輸出 JSON 路徑（預設 web/data.json）")
     parser.add_argument("--approve", action="store_true", help="明確授權正式執行（未加此旗標一律 dry-run）")
     parser.add_argument("--push-line", action="store_true", help="搭配 --approve 同時呼叫 LINE Messaging API 推播")
+    parser.add_argument("--push-threads", action="store_true", help="搭配 --approve 發布 Threads 主文＋自動第一則留言分潤連結")
+    parser.add_argument("--threads-env", help="選填：共用其他專案的 .env.local 路徑（如 ai-video-studio/.env.local）")
+    parser.add_argument("--threads-whoami", action="store_true", help="只檢查目前生效的 Threads 帳號 handle，不發布任何內容")
     parser.add_argument("--skip-web", action="store_true", help="不重建 web/data.json")
     args = parser.parse_args(argv)
+
+    threads_fb = Path(args.threads_env).expanduser() if args.threads_env else None
+    if args.threads_whoami:
+        info = threads_whoami(fallback_env_file=threads_fb)
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0 if info.get("ok") else 1
 
     dry_run = not args.approve
     picks_path = Path(args.picks) if args.picks else (ROOT / "data" / "picks" / f"{args.date}.json")
@@ -108,8 +140,24 @@ def main(argv: list[str] | None = None) -> int:
     elif args.push_line:
         summary["actions"].append({"action": "line_push", "status": "skipped_no_line_draft"})
 
+    # 5. Threads Graph API 自動發文（防限流：主文＋第一則回覆放分潤連結）
+    if args.push_threads:
+        t_main, t_reply = _find_threads_draft(drafts_dir) if drafts_dir.exists() else ("", "")
+        if t_main:
+            t_resp = publish_threads_post_with_reply(
+                main_text=t_main,
+                reply_text=t_reply,
+                dry_run=dry_run,
+                fallback_env_file=threads_fb,
+            )
+            summary["actions"].append({"action": "threads_push", "dry_run": dry_run, "result": t_resp})
+            if not t_resp.get("ok"):
+                summary["ok"] = False
+        else:
+            summary["actions"].append({"action": "threads_push", "status": "skipped_no_threads_draft"})
+
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if summary["ok"] else 1
 
 
 if __name__ == "__main__":
