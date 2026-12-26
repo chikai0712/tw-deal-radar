@@ -73,11 +73,19 @@ PYTHONPATH=src streamlit run app/dashboard.py
 tw-deal-radar/
 ├── app/dashboard.py              # Streamlit 雙軌儀表板 & 2026 費率試算器
 ├── bookmarklet/quick_capture.js  # 瀏覽器一鍵擷取酷澎/蝦皮價格小工具
+├── config/affiliate.example.json # 聯盟分潤轉鏈與自訂網域範本（實際 config/affiliate.json 不進 Git）
 ├── data/seed_skus.json           # 60 款種子 SKU 主檔與初始基準價格
-├── data/price_history.csv        # 每日價格快照（Mac 排程寫入，進版控）
+├── data/price_history.csv        # 每日價格快照（排程寫入，進版控）
 ├── data/affiliate_links.csv      # 原始網址 → 分潤短網址對照表（手動貼上）
+├── docs/orca-bots/               # Orca 2-Bot（deal-builder / deal-chief）SOUL.md 與開箱清單
 ├── functions/api/click.js        # Cloudflare Pages Function：外連點擊統計
+├── scripts/pipeline/             # 0-Token 五階段純腳本管線（1_fetch ~ 5_parse + run_precheck.sh）
 ├── src/tw_deal_radar/
+│   ├── affiliate.py              # 多平台分潤轉鏈（支援 domain_templates 零改碼擴充）與佣金精算
+│   ├── platform_scrapers.py      # 5 大電商公開搜尋解析器（PChome/momo/Yahoo/ETMall/Shopee API）
+│   ├── compliance_linter.py      # 台灣導購硬性風控檢查（醫療詞/大陸用語/反灌水原價/分潤警語）
+│   ├── report_parser.py          # 蝦皮／酷澎 CSV 週報精算（含跨店整車歸因比例）
+│   ├── price_verifier.py         # 跨平台真實市價核實引擎（攔截灌水原價與他站更貴假特價）
 │   ├── link_guard.py             # 網域白名單、錯字修正、搜尋關鍵字清理、分潤連結套用
 │   ├── price_history.py          # 每日價格快照寫入與回灌
 │   ├── og_image.py               # 每期分享預覽圖（1200×630）
@@ -88,7 +96,7 @@ tw-deal-radar/
 │   ├── notifier_line.py          # LINE Messaging API 推播與去重
 │   ├── content_helper.py         # Track C 短影音腳本與社群推播文案產生器
 │   └── cli.py                    # CLI 入口指令
-└── tests/                        # 完整單元測試
+└── tests/                        # 完整單元測試（39 項）
 ```
 
 ## 對外雲端部署指南（Cloudflare Pages / Netlify / Render / GitHub Pages）
@@ -160,7 +168,116 @@ tw-deal-radar/
 * 懶人包每期都有固定網址：`/d/YYYY-MM-DD.html`（LINE／Threads 文案會帶這個網址），並自動產生 `sitemap.xml`、`robots.txt` 與分享預覽圖 `og/YYYY-MM-DD.png`。
 * 不重新抓資料、只重產頁面：`PYTHONPATH=src python3 -m tw_deal_radar.cli render-pages`
 
-## 分潤連結（酷澎 Partners／蝦皮分潤）
+## Orca 自動化運作流程（0-Token 五階段腳本 ＋ 2-Bot 分工 ＋ 真人拍板）
+
+核心原則：**確定性抓價、精算、比價防呆、合規過濾、報表統計一律走純 Python 腳本（0 Token、不會算錯）；需要商業判斷與台灣口語語感的事才喚醒 AI。**
+
+### 一、每日 08:05 自動流程
+
+```text
+08:05  [0-Token 純腳本守門] scripts/pipeline/run_precheck.sh
+       ├─ 1_fetch_deals.py   抓多平台情報（PTT/PChome/ETMall/新聞/酷澎 SKU/inbox）
+       │                     ＋分潤平台關鍵字抓取（Yahoo/momo/Shopee；403 自動降級不中斷）
+       │                     → 輸出 data/raw/YYYY-MM-DD.json
+       └─ 2_calc_metrics.py  跨平台實測比價（嚴禁使用賣家灌水原價，自動剔除他站更貴假特價）
+                             ＋套用 config/affiliate.json 分潤轉鏈＋精算 2026 淨利與預估佣金
+                             → 輸出 Top 30 至 data/scored/latest.json
+          │
+          ├─ 無新資料或價格無異動 ──▶ exit 10（Orca --precheck 直接略過，0 Token！）
+          └─ 有新異動 ──▶ 喚醒 deal-chief（Claude）
+                              ├─ 從 Top 30 挑出 5–10 款鉤子品 → data/picks/YYYY-MM-DD.json
+                              ├─ 撰寫去廣告味台灣口語文案（Threads/LINE/短影音）→ drafts/YYYY-MM-DD/
+                              ├─ 強制執行 3_lint_compliance.py（擋醫療詞/大陸用語/無依據折數/缺分潤警語）
+                              └─ 全部通過（exit 0）→ 整理審核表送進 Orca Needs you 等真人拍板
+
+09:00  【真人主理人 5 分鐘審核】勾選要發的商品、確認文案 → 回覆核准
+
+核准後  [0-Token 發布] deal-chief 執行 4_publish.py --date YYYY-MM-DD --approve
+       ├─ 發布前強制再跑一次 3_lint_compliance.py 複檢
+       ├─ 重建靜態站 web/data.json（推 GitHub 自動更新 Cloudflare Pages）
+       ├─ 打包今日待發稿至 drafts/published/YYYY-MM-DD/
+       └─ （選加 --push-line）透過 LINE Messaging API 推播社群
+```
+
+### 二、每週日 20:00 分潤週報閉環
+
+1. 將蝦皮分潤／酷澎後台下載的週報 CSV 放入 `data/reports_in/`（已加入 `.gitignore` 不進 Git）。
+2. Orca 排程 `--precheck` 檢查 `data/reports_in/*.csv`（無新檔則 **0 Token 略過**）。
+3. 有檔案時先跑 `scripts/pipeline/5_parse_reports.py` 精算總訂單、GMV、佣金、各品類轉單率與**跨店整車歸因比例**（寫入 `data/stats/weekly.json`），再喚醒 `deal-chief` 產出策略建議，移交 `deal-builder` 更新篩選公式並開 PR。
+
+### 三、兩隻 Orca Bot 權責邊界（詳見 `docs/orca-bots/`）
+
+| Bot 名稱 | 底層代理 | 職責 | 讀寫邊界 |
+|---|---|---|---|
+| **`deal-builder`** | Antigravity（或 Codex） | 維運純腳本、修壞掉的爬蟲、更新篩選公式、跑單元測試開 PR | **只寫** `src/`、`scripts/`、`tests/`、`web/`；絕不寫行銷文案 |
+| **`deal-chief`** | Claude | 讀 Top 30 選鉤子品、寫台灣口語文案、跑合規自檢、送 Needs you、核准後發布 | **只讀** `data/scored/`、`data/stats/`；**只寫** `data/picks/`、`drafts/`；絕不手算折扣或改 `scripts/` |
+
+### 四、本機 5 階段腳本手動指令速查
+
+```bash
+# Stage 1：抓取多平台資料（可於 data/affiliate_keywords.txt 自訂每行一個關鍵字）
+python3 scripts/pipeline/1_fetch_deals.py --date 2026-12-27
+
+# Stage 2：跨平台反灌水比價＋分潤轉鏈＋Top 30 精算（加 --precheck 無異動回傳 exit 10）
+python3 scripts/pipeline/2_calc_metrics.py --date 2026-12-27
+
+# Stage 3：硬性台灣合規與防假折數檢查（有違規回傳 exit 2）
+python3 scripts/pipeline/3_lint_compliance.py drafts/2026-12-27
+
+# Stage 4：發布（預設 dry-run；加 --approve 才正式寫入與打包，加 --push-line 推 LINE）
+python3 scripts/pipeline/4_publish.py --date 2026-12-27
+python3 scripts/pipeline/4_publish.py --date 2026-12-27 --approve
+
+# Stage 5：彙整 data/reports_in/*.csv 產出每週分潤與跨店歸因統計
+python3 scripts/pipeline/5_parse_reports.py
+```
+
+---
+
+## 自動分潤轉鏈設定（`config/affiliate.json`）
+
+本機私密設定檔 `config/affiliate.json` 已被 `.gitignore` 排除，**絕不會進 Git**。
+
+1. 複製範本建立本機設定檔：
+   ```bash
+   cp config/affiliate.example.json config/affiliate.json
+   ```
+2. 填入各平台追蹤模板（支援 `{url}` 與 `{url_encoded}`）：
+   - **通路王（iChannels）Deep Link（新中央轉址）**：
+     - 到通路王後台「推廣工具 → 網址自動轉換器」取得 `var oeya_member = "你的K值";`。
+     - 模板格式：`https://product.mchannles.com/redirect_wa.php?k=你的K值&tourl={url_encoded}`
+     - ⚠️ 只填入**已實測確認回傳 HTTP 302** 的合作品牌，**勿填入 `"default"`** 以免非合作網站變成「無效廣告」。
+     - ⚠️ 通路王部分舊轉址網域（如 `oeya.com.tw`）已失效／遭停放，產生單品或首頁短鏈時統一使用 `product.mchannles.com`、`ibanana.biz`、`shoppingfun.co`、`easymall.co` 等仍在運作的轉址主機。
+   - **聯盟網（Affiliates.One）**：
+     - 品牌審核通過後，從自訂連結取得 `https://vbtrax.com/track/clicks/<編號>/<專屬碼>?subid_1=twdealradar&t={url_encoded}` 填入對應平台（如 `pchome`、`etmall`、`coupang`）。
+   - **任意新品牌零改碼擴充**：
+     - 直接在 `config/affiliate.json` 的 `"domain_templates"` 加一行 `"品牌網域": "模板"`（例如 `"imyfone.com"`、`"mi.com"`、`"taobao.com"`），不需修改程式碼即可自動轉鏈。
+   - **僅支援首頁入口的品牌（如通路王酷澎首頁短鏈、NordVPN）**：
+     - 存入 `"brand_home_links"` 供 `deal-chief` 撰寫文案時引用。
+   - **蝦皮官方 Open API（選填）**：
+     - 在 `.env` 填入 `SHOPEE_APP_ID` 與 `SHOPEE_APP_SECRET` 即可直接抓高佣商品與官方追蹤短網址。
+
+---
+
+## 換電腦從 GitHub 一鍵還原（搭配私有 `brain` 倉庫）
+
+所有 Orca Bot 的 `SOUL.md`、`MEMORY.md`、代理程式設定、已註冊 GitHub 專案清單與 0-Token `--precheck` 排程，皆透過私有 `brain` 倉庫同步（自動正規化 `$HOME` 路徑並強制掃描阻擋任何密鑰外洩）：
+
+```bash
+# 舊電腦隨時更新備份並推上 GitHub
+brain orca-export --push
+
+# 新電腦登入 GitHub (gh auth login) 與安裝 Orca 後一鍵還原
+git clone https://github.com/chikai0712/brain.git ~/brain
+~/brain/install.sh
+~/brain/scripts/orca_restore.sh
+```
+
+> 還原後再把本機私密檔（`config/affiliate.json`、`.env`）從加密備份補回即可開工。
+
+---
+
+## 分潤連結對照表（手動模式：酷澎 Partners／蝦皮分潤）
 
 1. `PYTHONPATH=src python3 -m tw_deal_radar.cli affiliate-todo`：把還沒有分潤連結的酷澎／蝦皮／momo／Yahoo 網址補進 `data/affiliate_links.csv`。
 2. 到各平台分潤後台產生短網址，貼進 `affiliate_url` 欄位並 commit。
