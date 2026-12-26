@@ -308,6 +308,33 @@ class TestZeroTokenPipelineEndToEnd(unittest.TestCase):
             self.assertEqual(out5["summary"]["cross_shop_order_ratio"], 1.0)
             self.assertTrue(weekly_out.exists())
 
+    def test_affiliate_platform_fetch_gracefully_skips_403_and_dedupes(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("stage1_fetch", SCRIPTS_DIR / "1_fetch_deals.py")
+        mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mod)
+
+        def fake_momo(kw, pages=1, delay=0):
+            raise RuntimeError("HTTP Error 403: Forbidden")
+
+        def fake_yahoo(kw, pages=1, delay=0):
+            return [
+                {"platform": "Yahoo", "item_id": "Y1", "name": "特福28cm不沾鍋", "price": 799.0, "reviews": 45, "url": "https://tw.buy.yahoo.com/gdsale/1.html", "is_ad": False, "sales_text": "官方旗艦"},
+                {"platform": "Yahoo", "item_id": "Y1", "name": "特福28cm不沾鍋", "price": 799.0, "reviews": 45, "url": "https://tw.buy.yahoo.com/gdsale/1.html", "is_ad": False, "sales_text": "重複"},
+                {"platform": "Yahoo", "item_id": "Y_AD", "name": "廣告品", "price": 999.0, "reviews": 100, "url": "https://tw.buy.yahoo.com/gdsale/2.html", "is_ad": True, "sales_text": ""},
+            ]
+
+        with patch.object(mod, "search_momo", side_effect=fake_momo), patch.object(
+            mod, "search_yahoo", side_effect=fake_yahoo
+        ), patch.object(mod, "search_shopee", return_value=[]):
+            items, counts = mod.fetch_affiliate_platform_deals(["特福"], platforms=("yahoo", "momo", "shopee"))
+            self.assertEqual(len(items), 1)
+            self.assertEqual(items[0]["merchant"], "Yahoo 購物")
+            self.assertEqual(counts.get("分潤平台(yahoo)"), 1)
+            self.assertNotIn("分潤平台(momo)", counts)
+
 
 if __name__ == "__main__":
     unittest.main()
