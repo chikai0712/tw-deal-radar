@@ -22,6 +22,12 @@ DOMAIN_MAP: tuple[tuple[str, str], ...] = (
     ("etmall.com.tw", "etmall"),
     ("coupang.com", "coupang"),
     ("shopee.tw", "shopee"),
+    ("jd.com", "jd"),
+    ("books.com.tw", "books"),
+    ("rakuten.com.tw", "rakuten"),
+    ("klook.com", "klook"),
+    ("kkday.com", "kkday"),
+    ("shopping.friday.tw", "friday"),
 )
 
 DEFAULT_COMMISSION_RATES: dict[str, float] = {
@@ -31,7 +37,28 @@ DEFAULT_COMMISSION_RATES: dict[str, float] = {
     "yahoo": 0.03,
     "etmall": 0.03,
     "pchome": 0.02,
+    "jd": 0.03,
+    "books": 0.03,
+    "rakuten": 0.03,
+    "klook": 0.04,
+    "kkday": 0.04,
+    "friday": 0.03,
 }
+
+ALREADY_TRACKED_HOSTS: tuple[str, ...] = (
+    "s.shopee.tw",
+    "shope.ee",
+    "affiliates.one",
+    "vbtrax.com",
+    "igamebuy",
+    "mchannles.com",
+    "oeya.com.tw",
+    "ibanana.biz",
+    "easyfun.biz",
+    "iorange.biz",
+    "joymall.co",
+    "gamepark.com.tw",
+)
 
 DEFAULT_AFFILIATE_CONFIG_PATH = PROJECT_ROOT / "config" / "affiliate.json"
 
@@ -62,14 +89,27 @@ def normalize_platform_key(platform_or_url: str) -> str:
         return "etmall"
     if "pchome" in raw or "24h" in raw:
         return "pchome"
+    if "京東" in raw or "jd.com" in raw or raw == "jd":
+        return "jd"
+    if "博客來" in raw or "books" in raw:
+        return "books"
+    if "樂天" in raw or "rakuten" in raw:
+        return "rakuten"
+    if "klook" in raw:
+        return "klook"
+    if "kkday" in raw:
+        return "kkday"
+    if "friday" in raw:
+        return "friday"
     return "other"
 
 
 def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
-    """載入分潤模板與佣金率設定（檔案不存在時安全回傳預設值）。"""
+    """載入分潤模板、自訂網域模板與佣金率設定（檔案不存在時安全回傳預設值）。"""
     cfg_path = path or DEFAULT_AFFILIATE_CONFIG_PATH
     data: dict[str, Any] = {
         "templates": {},
+        "domain_templates": {},
         "commission_rates": dict(DEFAULT_COMMISSION_RATES),
     }
     if cfg_path.exists():
@@ -78,6 +118,9 @@ def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
             templates = raw.get("templates") or raw.get("affiliate") or {}
             if isinstance(templates, dict):
                 data["templates"].update(templates)
+            domain_templates = raw.get("domain_templates") or {}
+            if isinstance(domain_templates, dict):
+                data["domain_templates"].update(domain_templates)
             rates = raw.get("commission_rates") or {}
             if isinstance(rates, dict):
                 for k, v in rates.items():
@@ -87,7 +130,7 @@ def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
                         pass
 
     # 允許透過環境變數覆寫模板（避免把個人分潤 ID 寫進公開 repo）
-    for key in ("pchome", "momo", "yahoo", "etmall", "coupang", "shopee", "default"):
+    for key in ("pchome", "momo", "yahoo", "etmall", "coupang", "shopee", "jd", "books", "rakuten", "klook", "kkday", "friday", "default"):
         env_val = os.getenv(f"TW_DEAL_AFFILIATE_{key.upper()}", "").strip()
         if env_val:
             data["templates"][key] = env_val
@@ -95,19 +138,29 @@ def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
 
 
 def to_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> tuple[str, bool]:
-    """回傳 (轉換後網址, 是否已套用分潤模板)。"""
+    """回傳 (轉換後網址, 是否已套用分潤模板)。支援平台 key 與自訂 domain_templates。"""
     if not url or not affiliate_cfg:
         return url or "", False
 
     host = urllib.parse.urlparse(url).netloc.lower()
-    if any(k in host for k in ("s.shopee.tw", "shope.ee", "affiliates.one", "vbtrax.com", "igamebuy")):
+    if any(k in host for k in ALREADY_TRACKED_HOSTS):
         return url, True
 
-    templates = affiliate_cfg.get("templates") if isinstance(affiliate_cfg.get("templates"), dict) else affiliate_cfg
-    key = detect_affiliate_key(url)
     template = ""
-    if key and isinstance(templates, dict):
-        template = str(templates.get(key) or "").strip()
+    # 1. 優先比對自訂網域模板（讓使用者零改碼就能新增任何品牌）
+    domain_templates = affiliate_cfg.get("domain_templates")
+    if isinstance(domain_templates, dict):
+        for suffix, tmpl in domain_templates.items():
+            if suffix and str(suffix).lower() in host and str(tmpl or "").strip():
+                template = str(tmpl).strip()
+                break
+
+    # 2. 其次比對內建平台 key
+    templates = affiliate_cfg.get("templates") if isinstance(affiliate_cfg.get("templates"), dict) else affiliate_cfg
+    if not template:
+        key = detect_affiliate_key(url)
+        if key and isinstance(templates, dict):
+            template = str(templates.get(key) or "").strip()
     if not template and isinstance(templates, dict):
         template = str(templates.get("default") or "").strip()
     if not template:

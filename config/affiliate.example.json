@@ -5,7 +5,16 @@
     "yahoo": "",
     "etmall": "",
     "coupang": "",
+    "jd": "",
+    "books": "",
+    "rakuten": "",
+    "klook": "",
+    "kkday": "",
+    "friday": "",
     "default": ""
+  },
+  "domain_templates": {
+    "example-brand.com.tw": ""
   },
   "commission_rates": {
     "shopee": 0.05,
@@ -13,6 +22,12 @@
     "momo": 0.03,
     "yahoo": 0.03,
     "etmall": 0.03,
-    "pchome": 0.02
+    "pchome": 0.02,
+    "jd": 0.03,
+    "books": 0.03,
+    "rakuten": 0.03,
+    "klook": 0.04,
+    "kkday": 0.04,
+    "friday": 0.03
   }
 }
