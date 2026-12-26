@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Stage 2 (0-Token 純腳本)：純數學精算、跨平台防灌水比價核實、預估佣金與 Top 30 排序。
+
+嚴格遵守 unverified-list-price 防呆原則：
+  - 絕不照搬賣家自訂灌水原價計算「現省／折數」。
+  - 透過 price_verifier 跨平台實測比價，他站更便宜自動淘汰，並保留比價依據（market_comparisons）。
+  - 支援 `--precheck` 模式：與上次處理指紋比對，若今日無新增或價格異動則回傳 exit code 10，
+    讓 Orca 排程直接略過不喚醒 AI（真正 0 Token）。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from tw_deal_radar.affiliate import estimate_commission, load_affiliate_config, to_affiliate_url
+from tw_deal_radar.price_verifier import verify_digest_deals
+
+
+def _normalize_item(item: dict[str, Any], aff_cfg: dict[str, Any]) -> dict[str, Any]:
+    out = dict(item)
+    buy_price = out.get("buy_price")
+    if buy_price is not None:
+        try:
+            buy_price = float(buy_price)
+        except (TypeError, ValueError):
+            buy_price = None
+    out["buy_price"] = buy_price
+
+    # 強制先清空任何未核實的賣家灌水原價宣稱（除非屬本機 2026 費率精算 SKU 庫）
+    if out.get("est_net_profit") is None:
+        out["discount_pct"] = None
+        out["discount_zh"] = ""
+        out["spread_amount"] = None
+        out["original_price"] = ""
+
+    url = str(out.get("url") or "")
+    aff_url, is_aff = to_affiliate_url(url, aff_cfg)
+    out["affiliate_url"] = aff_url
+    out["affiliate_applied"] = is_aff
+
+    comm = estimate_commission(
+        price=buy_price,
+        platform_or_url=str(out.get("merchant") or out.get("source_platform") or url),
+        explicit_rate=out.get("commission_rate"),
+        commission_rates=aff_cfg.get("commission_rates"),
+    )
+    out["platform_key"] = comm["platform_key"]
+    out["commission_rate"] = comm["commission_rate"]
+    out["commission_pct"] = comm["commission_pct"]
+    out["est_commission_ntd"] = comm["est_commission_ntd"]
+    return out
+
+
+def _score_item(item: dict[str, Any]) -> float:
+    """純數學綜合分數（0-Token）：優先實貨淨利、跨平台實測價差、預估分潤與熱度。"""
+    score = 0.0
+    net_profit = float(item.get("est_net_profit") or 0.0)
+    spread = float(item.get("spread_amount") or 0.0)
+    disc_pct = float(item.get("discount_pct") or 0.0)
+    est_comm = float(item.get("est_commission_ntd") or 0.0)
+    push = float(item.get("push") or 0.0)
+    status = item.get("verification_status") or ""
+
+    if status == "verified_cheaper":
+        score += 35.0
+    elif status == "non_ecommerce":
+        score += 15.0
+    elif status == "unverified":
+        score += 5.0
+
+    score += min(40.0, max(0.0, net_profit) / 10.0)
+    score += min(25.0, max(0.0, spread) / 40.0)
+    score += min(15.0, max(0.0, disc_pct) * 0.6)
+    score += min(15.0, max(0.0, est_comm) / 5.0)
+    score += min(15.0, max(0.0, push) * 0.2)
+    return round(score, 2)
+
+
+def _compute_fingerprint(items: list[dict[str, Any]]) -> str:
+    canonical = [
+        {
+            "merchant": it.get("merchant"),
+            "title": it.get("title"),
+            "buy_price": it.get("buy_price"),
+            "ref_price": it.get("ref_price"),
+            "status": it.get("verification_status"),
+        }
+        for it in items
+    ]
+    raw = json.dumps(canonical, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def score_deals(
+    raw_items: list[dict[str, Any]],
+    *,
+    skip_verify: bool = False,
+    min_score: float = 0.0,
+    min_commission: float = 0.0,
+    top_n: int = 30,
+    aff_cfg: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    cfg = aff_cfg or load_affiliate_config()
+    normalized = [_normalize_item(it, cfg) for it in raw_items]
+
+    if skip_verify:
+        verified_items = normalized
+        verify_stats = {
+            "verified_cheaper": sum(1 for x in normalized if x.get("verification_status") == "verified_cheaper"),
+            "rejected_fake_or_overpriced": 0,
+            "unverified_kept_without_msrp": sum(1 for x in normalized if x.get("verification_status") != "verified_cheaper"),
+            "rejected_samples": [],
+            "skipped_live_verify": True,
+        }
+    else:
+        verified_items, verify_stats = verify_digest_deals(normalized, drop_fake_deals=True)
+
+    scored: list[dict[str, Any]] = []
+    filtered_below_threshold = 0
+    for it in verified_items:
+        # 嚴格排除異常 0 元或負價電商資料
+        bp = it.get("buy_price")
+        if bp is not None and bp <= 0:
+            filtered_below_threshold += 1
+            continue
+        it["calc_score"] = _score_item(it)
+        if it["calc_score"] < min_score:
+            filtered_below_threshold += 1
+            continue
+        if min_commission > 0 and (it.get("est_commission_ntd") or 0.0) < min_commission and (it.get("est_net_profit") or 0.0) < 60:
+            filtered_below_threshold += 1
+            continue
+        scored.append(it)
+
+    scored.sort(
+        key=lambda x: (
+            float(x.get("calc_score") or 0.0),
+            float(x.get("est_net_profit") or 0.0),
+            float(x.get("est_commission_ntd") or 0.0),
+        ),
+        reverse=True,
+    )
+    top_items = scored[:top_n]
+    return {
+        "input_count": len(raw_items),
+        "kept_after_verify": len(verified_items),
+        "filtered_below_threshold": filtered_below_threshold,
+        "top_count": len(top_items),
+        "verification_stats": verify_stats,
+        "fingerprint": _compute_fingerprint(top_items),
+        "items": top_items,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="0-Token Stage 2: 精算指標、跨平台防灌水比價與 Top 30 排序")
+    parser.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"), help="日期戳記 YYYY-MM-DD")
+    parser.add_argument("--input", help="輸入 raw JSON 路徑（預設 data/raw/<date>.json 或 latest.json）")
+    parser.add_argument("--out-dir", default=str(ROOT / "data" / "scored"), help="輸出目錄（預設 data/scored）")
+    parser.add_argument("--top", type=int, default=30, help="輸出前 N 筆候選給 AI 選品（預設 30）")
+    parser.add_argument("--min-score", type=float, default=0.0, help="最低綜合分數門檻")
+    parser.add_argument("--min-commission", type=float, default=0.0, help="最低預估佣金門檻（NT$）")
+    parser.add_argument("--skip-verify", action="store_true", help="略過線上跨網比價（離線測試用）")
+    parser.add_argument("--precheck", action="store_true", help="Orca 排程前置檢查：無新資料／無異動時回傳 exit code 10 跳過 AI")
+    args = parser.parse_args(argv)
+
+    in_path = Path(args.input) if args.input else (ROOT / "data" / "raw" / f"{args.date}.json")
+    if not in_path.exists():
+        fallback = ROOT / "data" / "raw" / "latest.json"
+        if fallback.exists():
+            in_path = fallback
+        else:
+            print(json.dumps({"ok": False, "error": f"找不到原始資料檔：{in_path}"}, ensure_ascii=False))
+            return 1
+
+    raw_doc = json.loads(in_path.read_text(encoding="utf-8"))
+    raw_items = raw_doc.get("items") or []
+
+    result = score_deals(
+        raw_items,
+        skip_verify=args.skip_verify,
+        min_score=args.min_score,
+        min_commission=args.min_commission,
+        top_n=args.top,
+    )
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / f"{args.date}.json"
+    latest_file = out_dir / "latest.json"
+
+    payload = {
+        "date": args.date,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "source_raw": str(in_path),
+        **result,
+    }
+    encoded = json.dumps(payload, ensure_ascii=False, indent=2)
+    out_file.write_text(encoded, encoding="utf-8")
+    latest_file.write_text(encoded, encoding="utf-8")
+
+    changed = True
+    hash_file = out_dir / ".last_precheck_hash"
+    if args.precheck:
+        prev_hash = hash_file.read_text(encoding="utf-8").strip() if hash_file.exists() else ""
+        if result["top_count"] == 0 or prev_hash == result["fingerprint"]:
+            changed = False
+        else:
+            hash_file.write_text(result["fingerprint"], encoding="utf-8")
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "output": str(out_file),
+                "top_count": result["top_count"],
+                "rejected_fake_or_overpriced": result["verification_stats"]["rejected_fake_or_overpriced"],
+                "changed": changed,
+                "fingerprint": result["fingerprint"][:12],
+            },
+            ensure_ascii=False,
+        )
+    )
+    if args.precheck and not changed:
+        return 10
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

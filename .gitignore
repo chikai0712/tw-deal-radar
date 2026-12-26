@@ -7,6 +7,13 @@ __pycache__/
 .claude/
 data/*.db
 data/*.sqlite3
+data/raw/
+data/scored/
+data/picks/
+data/stats/
+data/reports_in/
+drafts/
+config/affiliate.json
 logs/
 *.log
 .DS_Store

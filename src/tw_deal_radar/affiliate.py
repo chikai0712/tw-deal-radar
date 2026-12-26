@@ -1,0 +1,152 @@
+"""聯盟分潤連結轉鏈與預估佣金計算（0-Token 純程式模組）。
+
+整併自 tw-price-compare/affiliate.py，並新增各平台預設分潤率與預估佣金精算。
+支援佔位符：
+  - {url}         原始商品網址
+  - {url_encoded} URL 編碼後的網址（聯盟網 Affiliates.One / 通路王 iChannels 常用）
+"""
+from __future__ import annotations
+
+import json
+import os
+import urllib.parse
+from pathlib import Path
+from typing import Any, Optional
+
+from .config import PROJECT_ROOT
+
+DOMAIN_MAP: tuple[tuple[str, str], ...] = (
+    ("pchome.com.tw", "pchome"),
+    ("momoshop.com.tw", "momo"),
+    ("buy.yahoo.com", "yahoo"),
+    ("etmall.com.tw", "etmall"),
+    ("coupang.com", "coupang"),
+    ("shopee.tw", "shopee"),
+)
+
+DEFAULT_COMMISSION_RATES: dict[str, float] = {
+    "shopee": 0.05,
+    "coupang": 0.04,
+    "momo": 0.03,
+    "yahoo": 0.03,
+    "etmall": 0.03,
+    "pchome": 0.02,
+}
+
+DEFAULT_AFFILIATE_CONFIG_PATH = PROJECT_ROOT / "config" / "affiliate.json"
+
+
+def detect_affiliate_key(url: str) -> Optional[str]:
+    if not url:
+        return None
+    host = urllib.parse.urlparse(url).netloc.lower()
+    for suffix, key in DOMAIN_MAP:
+        if suffix in host:
+            return key
+    return None
+
+
+def normalize_platform_key(platform_or_url: str) -> str:
+    raw = (platform_or_url or "").strip().lower()
+    if raw.startswith("http"):
+        return detect_affiliate_key(raw) or "other"
+    if "蝦皮" in raw or "shopee" in raw:
+        return "shopee"
+    if "酷澎" in raw or "coupang" in raw:
+        return "coupang"
+    if "momo" in raw:
+        return "momo"
+    if "yahoo" in raw:
+        return "yahoo"
+    if "etmall" in raw or "東森" in raw:
+        return "etmall"
+    if "pchome" in raw or "24h" in raw:
+        return "pchome"
+    return "other"
+
+
+def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
+    """載入分潤模板與佣金率設定（檔案不存在時安全回傳預設值）。"""
+    cfg_path = path or DEFAULT_AFFILIATE_CONFIG_PATH
+    data: dict[str, Any] = {
+        "templates": {},
+        "commission_rates": dict(DEFAULT_COMMISSION_RATES),
+    }
+    if cfg_path.exists():
+        raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            templates = raw.get("templates") or raw.get("affiliate") or {}
+            if isinstance(templates, dict):
+                data["templates"].update(templates)
+            rates = raw.get("commission_rates") or {}
+            if isinstance(rates, dict):
+                for k, v in rates.items():
+                    try:
+                        data["commission_rates"][str(k).lower()] = float(v)
+                    except (TypeError, ValueError):
+                        pass
+
+    # 允許透過環境變數覆寫模板（避免把個人分潤 ID 寫進公開 repo）
+    for key in ("pchome", "momo", "yahoo", "etmall", "coupang", "shopee", "default"):
+        env_val = os.getenv(f"TW_DEAL_AFFILIATE_{key.upper()}", "").strip()
+        if env_val:
+            data["templates"][key] = env_val
+    return data
+
+
+def to_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> tuple[str, bool]:
+    """回傳 (轉換後網址, 是否已套用分潤模板)。"""
+    if not url or not affiliate_cfg:
+        return url or "", False
+
+    host = urllib.parse.urlparse(url).netloc.lower()
+    if any(k in host for k in ("s.shopee.tw", "shope.ee", "affiliates.one", "vbtrax.com", "igamebuy")):
+        return url, True
+
+    templates = affiliate_cfg.get("templates") if isinstance(affiliate_cfg.get("templates"), dict) else affiliate_cfg
+    key = detect_affiliate_key(url)
+    template = ""
+    if key and isinstance(templates, dict):
+        template = str(templates.get(key) or "").strip()
+    if not template and isinstance(templates, dict):
+        template = str(templates.get("default") or "").strip()
+    if not template:
+        return url, False
+
+    encoded = urllib.parse.quote(url, safe="")
+    rewritten = template.replace("{url_encoded}", encoded).replace("{url}", url)
+    return rewritten, rewritten != url
+
+
+def estimate_commission(
+    price: Optional[float],
+    platform_or_url: str,
+    explicit_rate: Optional[float] = None,
+    commission_rates: Optional[dict[str, float]] = None,
+) -> dict[str, Any]:
+    """精算單件預估分潤金額（售價 × 分潤%）。"""
+    platform_key = normalize_platform_key(platform_or_url)
+    rates = commission_rates or DEFAULT_COMMISSION_RATES
+
+    if explicit_rate is not None:
+        rate = float(explicit_rate)
+        if rate > 1.0:
+            rate = rate / 100.0
+    else:
+        rate = float(rates.get(platform_key, 0.02))
+
+    if price is None or float(price) <= 0:
+        return {
+            "platform_key": platform_key,
+            "commission_rate": round(rate, 4),
+            "commission_pct": round(rate * 100.0, 2),
+            "est_commission_ntd": 0.0,
+        }
+
+    est = round(float(price) * rate, 1)
+    return {
+        "platform_key": platform_key,
+        "commission_rate": round(rate, 4),
+        "commission_pct": round(rate * 100.0, 2),
+        "est_commission_ntd": est,
+    }
