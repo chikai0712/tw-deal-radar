@@ -1,0 +1,18 @@
+{
+  "templates": {
+    "pchome": "",
+    "momo": "",
+    "yahoo": "",
+    "etmall": "",
+    "coupang": "",
+    "default": ""
+  },
+  "commission_rates": {
+    "shopee": 0.05,
+    "coupang": 0.04,
+    "momo": 0.03,
+    "yahoo": 0.03,
+    "etmall": 0.03,
+    "pchome": 0.02
+  }
+}

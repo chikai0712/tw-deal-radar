@@ -1,0 +1,7 @@
+project: tw-deal-radar
+verify:
+  - PYTHONPATH=src python3 -m unittest discover -s tests -v
+rules:
+  - 嚴禁直接拿賣家自訂原價計算折數或現省金額，一律以跨平台實測最低價為基準
+  - 確定性抓價、精算、合規檢查、報表統計一律走 scripts/pipeline/ 純腳本（0 Token）
+  - 不把帳密、API Token、個人分潤設定檔（config/affiliate.json、.env）寫入 Git

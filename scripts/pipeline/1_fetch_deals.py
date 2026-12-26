@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Stage 1 (0-Token 純腳本)：抓取多平台公開優惠／SKU 基準資料與匯入檔，輸出 data/raw/YYYY-MM-DD.json。
+
+絕不呼叫任何 LLM / AI API，不消耗 Token。
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import csv
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+
+from tw_deal_radar.db import DealRadarDB
+from tw_deal_radar.multi_sources import collect_multi_platform_deals
+from tw_deal_radar.price_sync import DEFAULT_PRICE_UPDATES_CSV, import_prices_from_csv
+
+
+def _load_extra_csv_deals(csv_path: Path) -> list[dict[str, Any]]:
+    """載入額外匯入的蝦皮高佣／酷澎 CSV 檔，轉為統一原始 deal 格式。"""
+    if not csv_path.exists():
+        return []
+    out: list[dict[str, Any]] = []
+    with csv_path.open("r", encoding="utf-8-sig", newline="") as fh:
+        for idx, row in enumerate(csv.DictReader(fh), start=1):
+            title = (row.get("title") or row.get("product_name") or row.get("商品名稱") or "").strip()
+            if not title:
+                continue
+            raw_price = row.get("buy_price") or row.get("price") or row.get("售價") or row.get("價格") or ""
+            try:
+                buy_price = float(str(raw_price).replace(",", "").replace("$", "").strip())
+            except ValueError:
+                buy_price = None
+            raw_comm = row.get("commission_rate") or row.get("分潤率") or ""
+            try:
+                comm_rate = float(str(raw_comm).replace("%", "").strip()) if raw_comm else None
+            except ValueError:
+                comm_rate = None
+            out.append({
+                "id": f"csv:{csv_path.stem}:{idx}",
+                "source_platform": (row.get("platform") or row.get("平台") or "CSV匯入").strip(),
+                "merchant": (row.get("merchant") or row.get("platform") or row.get("平台") or "電商").strip(),
+                "title": title,
+                "buy_price": buy_price,
+                "url": (row.get("url") or row.get("offer_link") or row.get("連結") or "").strip(),
+                "category": (row.get("category") or row.get("分類") or "price_drop").strip(),
+                "commission_rate": comm_rate,
+                "snippet": (row.get("note") or row.get("備註") or "").strip(),
+            })
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="0-Token Stage 1: 蒐集多平台原始商品與優惠資料")
+    parser.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"), help="日期戳記 YYYY-MM-DD")
+    parser.add_argument("--db", help="自訂 SQLite 資料庫路徑")
+    parser.add_argument("--sources", nargs="*", help="指定情報源（預設全部；offline 模式僅取 radar_skus + inbox）")
+    parser.add_argument("--offline", action="store_true", help="離線模式：僅使用本機 SQLite SKU 庫與 data/inbox.txt")
+    parser.add_argument("--import-csv", nargs="*", default=[], help="額外匯入蝦皮高佣／酷澎 CSV 檔案路徑")
+    parser.add_argument("--out-dir", default=str(ROOT / "data" / "raw"), help="輸出目錄（預設 data/raw）")
+    args = parser.parse_args(argv)
+
+    db = DealRadarDB(Path(args.db) if args.db else None)
+    db.seed_from_json()
+    if DEFAULT_PRICE_UPDATES_CSV.exists():
+        import_prices_from_csv(db, DEFAULT_PRICE_UPDATES_CSV)
+
+    only_sources = args.sources
+    if args.offline and not only_sources:
+        only_sources = ["radar_skus", "inbox"]
+
+    with contextlib.redirect_stdout(sys.stderr):
+        raw_items, source_counts = collect_multi_platform_deals(db=db, only_sources=only_sources)
+
+    csv_count = 0
+    for csv_arg in args.import_csv:
+        loaded = _load_extra_csv_deals(Path(csv_arg))
+        raw_items.extend(loaded)
+        csv_count += len(loaded)
+    if csv_count:
+        source_counts["imported_csv"] = csv_count
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file = out_dir / f"{args.date}.json"
+    latest_file = out_dir / "latest.json"
+
+    payload = {
+        "date": args.date,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "offline": bool(args.offline),
+        "raw_count": len(raw_items),
+        "source_counts": source_counts,
+        "items": raw_items,
+    }
+    encoded = json.dumps(payload, ensure_ascii=False, indent=2)
+    out_file.write_text(encoded, encoding="utf-8")
+    latest_file.write_text(encoded, encoding="utf-8")
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "output": str(out_file),
+                "raw_count": len(raw_items),
+                "source_counts": source_counts,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
