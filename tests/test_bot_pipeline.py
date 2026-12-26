@@ -44,6 +44,32 @@ class TestAffiliateModule(unittest.TestCase):
         self.assertTrue(applied2)
         self.assertEqual(rewritten2, shopee_short)
 
+    def test_jd_and_custom_domain_templates_and_no_double_wrap(self) -> None:
+        cfg = {
+            "templates": {
+                "jd": "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl={url_encoded}",
+            },
+            "domain_templates": {
+                "iherb.com": "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl={url_encoded}",
+            },
+        }
+        jd_url = "https://item.jd.com/100012043978.html"
+        self.assertEqual(detect_affiliate_key(jd_url), "jd")
+        rewritten, applied = to_affiliate_url(jd_url, cfg)
+        self.assertTrue(applied)
+        self.assertIn("product.mchannles.com/redirect_wa.php?k=TESTK&tourl=", rewritten)
+
+        # Already wrapped iChannels URL must not be double-wrapped
+        rewritten_again, applied_again = to_affiliate_url(rewritten, cfg)
+        self.assertTrue(applied_again)
+        self.assertEqual(rewritten_again, rewritten)
+
+        # Custom domain template works without code changes
+        iherb_url = "https://tw.iherb.com/pr/example/12345"
+        ih_out, ih_applied = to_affiliate_url(iherb_url, cfg)
+        self.assertTrue(ih_applied)
+        self.assertIn("tw.iherb.com", ih_out)
+
     def test_estimate_commission_handles_percent_and_decimal(self) -> None:
         r1 = estimate_commission(1000, "Shopee", explicit_rate=8.0)
         self.assertEqual(r1["commission_rate"], 0.08)
