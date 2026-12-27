@@ -21,32 +21,40 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tw_deal_radar.affiliate import ALREADY_TRACKED_HOSTS
+from tw_deal_radar.affiliate import (
+    ALREADY_TRACKED_HOSTS,
+    EXTRA_TRACKED_HOSTS,
+    is_affiliate_url,
+)
 from tw_deal_radar.compliance_linter import lint_path
 from tw_deal_radar.db import DealRadarDB
 from tw_deal_radar.notifier_line import send_line_push_message
 from tw_deal_radar.notifier_threads import (
+    REPLY_SEPARATOR,
+    THREADS_MAX_CHARS,
     publish_threads_post_with_reply,
     split_threads_draft,
     threads_whoami,
 )
+from tw_deal_radar.url_shortener import (
+    AffiliateUrlShortener,
+    ShortLinkStore,
+    load_shortener_config,
+)
 from tw_deal_radar.web_exporter import export_web_data
 
 _URL_RE = re.compile(r"https?://[^\s<>\"'）)」】]+")
-_EXTRA_ICHANNELS_HOSTS = (
-    "shoppingfun.co",
-    "greenmall.info",
-    "wonderfulapple.net",
-    "shopsquare.co",
-    "igamepark.biz",
-    "adcenter.conn.tw",
-    "easymall.co",
-    "idragon.info",
-    "dreamstore.info",
-    "ibestfun.net",
-    "buyforfun.biz",
-    "pinkrose.info",
-    "igrape.net",
+_EXTRA_ICHANNELS_HOSTS = EXTRA_TRACKED_HOSTS
+_DRAFT_TEXT_FILENAMES: tuple[str, ...] = (
+    "threads.md",
+    "threads.txt",
+    "threads_post.txt",
+    "threads_reply.txt",
+    "threads_reply.md",
+    "line.txt",
+    "line.md",
+    "line_push.txt",
+    "line_post.txt",
 )
 
 
@@ -69,30 +77,118 @@ def compute_draft_sha(drafts_dir: Path) -> str:
     return h.hexdigest()[:6]
 
 
-def inspect_affiliate_links(texts: list[str]) -> dict[str, Any]:
-    """統計待發文案中的總連結數與已掛分潤追蹤碼的連結數，避免發出 0 分潤導購文。"""
-    tracked_hosts = ALREADY_TRACKED_HOSTS + _EXTRA_ICHANNELS_HOSTS
+def inspect_affiliate_links(
+    texts: list[str],
+    *,
+    short_link_store: ShortLinkStore | None = None,
+    extra_tracked_hosts: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """統計待發文案中的總連結數與已掛分潤追蹤碼的連結數，避免發出 0 分潤導購文。
+
+    安全規則：
+      - 直接分潤網址（ALREADY_TRACKED_HOSTS + EXTRA_TRACKED_HOSTS）計為有效分潤連結。
+      - 短網址僅在存在於本機對照表（short_link_store）且其對應之 original_url 重新通過
+        is_affiliate_url 檢核時，才計為有效分潤連結，並輸出對照表供稽核。
+      - 任何未登錄或指向非分潤原連結的短網址一律視為非分潤連結，絕不繞過 exit 4 防護。
+    """
     all_urls: list[str] = []
     aff_urls: list[str] = []
+    direct_aff_urls: list[str] = []
+    shortened_aff_urls: list[str] = []
+    resolved_short_links: list[dict[str, Any]] = []
     non_aff_urls: list[str] = []
+
     for txt in texts:
         for u in _URL_RE.findall(txt or ""):
             u_clean = u.rstrip(".,;)")
             if u_clean in all_urls:
                 continue
             all_urls.append(u_clean)
-            host = urllib.parse.urlparse(u_clean).netloc.lower()
-            if any(th in host for th in tracked_hosts):
+            if is_affiliate_url(u_clean, extra_hosts=extra_tracked_hosts):
                 aff_urls.append(u_clean)
+                direct_aff_urls.append(u_clean)
+            elif short_link_store is not None:
+                resolved = short_link_store.resolve_verified_affiliate_short_url(
+                    u_clean,
+                    extra_tracked_hosts=extra_tracked_hosts,
+                )
+                if resolved:
+                    aff_urls.append(u_clean)
+                    shortened_aff_urls.append(u_clean)
+                    resolved_short_links.append(resolved)
+                else:
+                    non_aff_urls.append(u_clean)
             else:
                 non_aff_urls.append(u_clean)
     return {
         "total_urls": len(all_urls),
         "affiliate_urls_count": len(aff_urls),
+        "direct_affiliate_urls_count": len(direct_aff_urls),
+        "shortened_affiliate_urls_count": len(shortened_aff_urls),
         "non_affiliate_urls_count": len(non_aff_urls),
         "affiliate_urls": aff_urls,
+        "resolved_short_links": resolved_short_links,
         "non_affiliate_urls": non_aff_urls,
     }
+
+
+def _read_raw_threads_parts(drafts_dir: Path) -> tuple[str, str]:
+    """讀取未截斷的 Threads 主文與回覆全文，供字數檢核使用。"""
+    raw_main = ""
+    for candidate in ("threads.md", "threads.txt", "threads_post.txt"):
+        p = drafts_dir / candidate
+        if p.exists():
+            raw_main = p.read_text(encoding="utf-8").strip()
+            break
+    explicit_reply = ""
+    for candidate in ("threads_reply.txt", "threads_reply.md"):
+        p = drafts_dir / candidate
+        if p.exists():
+            explicit_reply = p.read_text(encoding="utf-8").strip()
+            break
+    if not raw_main:
+        return "", ""
+    if REPLY_SEPARATOR in raw_main:
+        parts = raw_main.split(REPLY_SEPARATOR, 1)
+        return parts[0].strip(), (explicit_reply or parts[1].strip())
+    return raw_main, explicit_reply
+
+
+def shorten_drafts_in_dir(
+    drafts_dir: Path,
+    shortener: AffiliateUrlShortener,
+    *,
+    dry_run_write: bool = False,
+) -> dict[str, Any]:
+    """在審核與發布前，將 drafts/<date>/ 內已驗證的分潤連結壓縮為短網址。"""
+    files_report: list[dict[str, Any]] = []
+    totals = {
+        "provider": shortener.provider.name,
+        "files_processed": 0,
+        "shortened_count": 0,
+        "cached_count": 0,
+        "skipped_non_affiliate": 0,
+        "failed_count": 0,
+        "files": files_report,
+    }
+    if not drafts_dir.exists():
+        return totals
+
+    for name in _DRAFT_TEXT_FILENAMES:
+        fpath = drafts_dir / name
+        if not fpath.exists() or not fpath.is_file():
+            continue
+        raw = fpath.read_text(encoding="utf-8")
+        updated, stats = shortener.shorten_affiliate_urls_in_text(raw, fail_safe=True)
+        if not dry_run_write and updated != raw:
+            fpath.write_text(updated, encoding="utf-8")
+        totals["files_processed"] += 1
+        totals["shortened_count"] += stats["shortened_count"]
+        totals["cached_count"] += stats["cached_count"]
+        totals["skipped_non_affiliate"] += stats["skipped_non_affiliate"]
+        totals["failed_count"] += stats["failed_count"]
+        files_report.append({"file": name, **stats})
+    return totals
 
 
 def _find_line_draft(drafts_dir: Path) -> str:
@@ -136,6 +232,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--threads-env", help="選填：共用其他專案的 .env.local 路徑（如 ai-video-studio/.env.local）")
     parser.add_argument("--threads-whoami", action="store_true", help="只檢查目前生效的 Threads 帳號 handle，不發布任何內容")
     parser.add_argument("--skip-web", action="store_true", help="不重建 web/data.json")
+    parser.add_argument(
+        "--shorten-drafts",
+        action="store_true",
+        help="發布前預處理（僅限 dry-run 預覽階段）：將草稿內已驗證的分潤連結壓縮為短網址並重算 draft_sha",
+    )
+    parser.add_argument(
+        "--shortener-provider",
+        help="覆寫短網址 provider（none / cloudflare_worker / short_io / dub / tinyurl / is_gd）",
+    )
+    parser.add_argument(
+        "--short-links-cache",
+        help="本機短網址對照表路徑（預設 data/short_links.json，用於快取與 0 分潤安全覆核）",
+    )
     args = parser.parse_args(argv)
 
     threads_fb = Path(args.threads_env).expanduser() if args.threads_env else None
@@ -145,14 +254,51 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if info.get("ok") else 1
 
     dry_run = not args.approve
+    if not dry_run and args.shorten_drafts:
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "blocked_by": "shorten_drafts_forbidden_on_approve",
+                    "message": "拒絕執行：正式發布（--approve）時禁止搭配 --shorten-drafts 現場改寫草稿，請先於 dry-run 階段壓縮連結並讓 CK 審閱新版 draft_sha。",
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 3
+
     picks_path = Path(args.picks) if args.picks else (ROOT / "data" / "picks" / f"{args.date}.json")
     drafts_dir = Path(args.drafts_dir) if args.drafts_dir else (ROOT / "drafts" / args.date)
+
+    short_cfg = load_shortener_config(
+        provider_override=args.shortener_provider,
+        cache_path_override=Path(args.short_links_cache) if args.short_links_cache else None,
+    )
+    short_store = ShortLinkStore(short_cfg.cache_path)
+
+    shorten_report: dict[str, Any] | None = None
+    if args.shorten_drafts and drafts_dir.exists():
+        shortener = AffiliateUrlShortener(short_cfg, store=short_store)
+        shorten_report = shorten_drafts_in_dir(drafts_dir, shortener, dry_run_write=False)
 
     # 1. 發布前強制合規複檢（有草稿才檢查；若違規直接阻斷）
     draft_sha = compute_draft_sha(drafts_dir)
     line_text = _find_line_draft(drafts_dir) if drafts_dir.exists() else ""
+    raw_t_main, raw_t_reply = _read_raw_threads_parts(drafts_dir) if drafts_dir.exists() else ("", "")
     t_main, t_reply = _find_threads_draft(drafts_dir) if drafts_dir.exists() else ("", "")
-    aff_audit = inspect_affiliate_links([line_text, t_main, t_reply])
+    aff_audit = inspect_affiliate_links(
+        [line_text, raw_t_main, raw_t_reply],
+        short_link_store=short_store,
+        extra_tracked_hosts=short_cfg.extra_tracked_hosts,
+    )
+    threads_length_check = {
+        "max_chars": THREADS_MAX_CHARS,
+        "raw_main_chars": len(raw_t_main),
+        "raw_reply_chars": len(raw_t_reply),
+        "main_exceeds_limit": len(raw_t_main) > THREADS_MAX_CHARS,
+        "reply_exceeds_limit": len(raw_t_reply) > THREADS_MAX_CHARS,
+    }
 
     lint_report: dict[str, Any] = {"files_checked": 0, "passed": True, "total_errors": 0}
     if drafts_dir.exists():
@@ -216,8 +362,11 @@ def main(argv: list[str] | None = None) -> int:
         "picks_exists": picks_path.exists(),
         "drafts_checked": lint_report["files_checked"],
         "affiliate_audit": aff_audit,
+        "threads_length_check": threads_length_check,
         "actions": [],
     }
+    if shorten_report is not None:
+        summary["shorten_report"] = shorten_report
 
     # 2. 更新雷達靜態站資料
     if not args.skip_web:

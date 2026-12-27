@@ -12,6 +12,8 @@ data/scored/
 data/picks/
 data/stats/
 data/reports_in/
+data/short_links.json
+data/short_links.json.tmp
 drafts/
 config/affiliate.json
 logs/
