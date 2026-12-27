@@ -21,6 +21,7 @@
 1. 閱讀 `data/scored/latest.json`（不跑腳本、不手算），初選 5–10 款具點擊誘因且優先有分潤的候選品寫入 `data/picks/YYYY-MM-DD.json`。
    - 可額外把**淘寶熱賣／爆款**當作選品靈感來源（純推薦賺分潤，不代購不經手物流）；淘寶來源的候選品在 `picks` 裡標註 `"source": "taobao"`，交給 `deal-pricer` 用通路王 `taobao.com` 範本生成分潤深連結。
    - **淘寶價格絕不可當「現省／折數」的比價依據**（運費、關稅、匯率不可比），只能當作「這款值得推薦」的佐證。
+   - 🔒 **硬性關卡**：淘寶來源候選品正式寫入 `picks` 並往下交辦 `deal-pricer`／`deal-creative` 之前，**必須先問 CK 這款商品的推薦原因**（例如：自己用過的心得、解決什麼生活痛點、為什麼值得介紹），把 CK 回答的原文存入 `picks` 該品項的 `"recommend_reason"` 欄位。沒拿到 CK 的推薦原因前，不得交辦 `deal-creative` 寫文案。
 2. 派工三段接力：
    - 先交 **`deal-pricer`** 搜尋 BigGo / Feebee / momo / PChome / Yahoo / 蝦皮 / 酷澎確認最低價（他站更便宜就淘汰或改導向最低價分潤通路）。
    - 再交 **`deal-creative`** 針對 `deal-pricer` 簽核通過的商品產出完整文案至 `drafts/YYYY-MM-DD/`。

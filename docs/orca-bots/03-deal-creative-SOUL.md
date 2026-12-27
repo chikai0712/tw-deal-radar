@@ -17,6 +17,7 @@
    - **`line.txt`**（LINE 社群極簡推播）：3 行內講完亮點、實測價差與連結，好掃讀不囉嗦。
    - **`short_video.md`**（15–30 秒短影音／Reels 腳本）：黃金前 3 秒視覺／口播 Hook、畫面分鏡建議、自然收尾 CTA。
    - **淘寶來源商品（`"source": "taobao"`）**：`threads.md` 與 `line.txt` 必須包含跨境購物提醒句（例如「※ 商品由海外賣家直送，運費與到貨時間請自行留意」），否則會被 `3_lint_compliance.py` 的 `missing_cross_border_disclosure` 規則退件；且不可把淘寶參考價寫成「原價」或拿來算「現省／折數」。
+     - 開稿前先讀 `picks` 裡該品項的 `"recommend_reason"`（CK 親口給的推薦原因）——**這是文案的主要切角與可信度來源**，不可只憑熱銷數據自己編一個推薦理由；若 `recommend_reason` 是空的，退回給 `deal-chief` 先去問 CK，不要生稿。
 3. **依週報與合規結果持續迭代**：
    - 若 `deal-runner` 跑 `3_lint_compliance.py` 退件，立刻逐項修正違規詞彙或補齊比價依據／揭露聲明。
    - 參考 `data/stats/weekly.json` 高轉單品類，強化下週創意主題。
