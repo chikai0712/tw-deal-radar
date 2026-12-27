@@ -397,6 +397,79 @@ class TestThreadsNotifier(unittest.TestCase):
             self.assertEqual(res["threads_reply_id"], "reply_200")
             self.assertEqual(len(calls), 4)
 
+    def test_publish_hard_locks_require_draft_sha_and_affiliate_link(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            drafts_dir = t / "drafts"
+            drafts_dir.mkdir()
+            (drafts_dir / "threads.md").write_text(
+                "這支鍋今天實測最划算，他站最低(momo) $1,099。\n"
+                "---REPLY---\n"
+                "連結：https://24h.pchome.com.tw/prod/TEST123\n"
+                "※ 含聯盟分潤連結。\n",
+                encoding="utf-8",
+            )
+            # 1) Dry-run succeeds and emits draft_sha + affiliate_audit (0 affiliate links)
+            r_dry = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "4_publish.py"),
+                    "--date",
+                    "2026-12-27",
+                    "--drafts-dir",
+                    str(drafts_dir),
+                    "--skip-web",
+                    "--push-threads",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(r_dry.returncode, 0, msg=r_dry.stdout + r_dry.stderr)
+            dry_json = json.loads(r_dry.stdout)
+            sha = dry_json["draft_sha"]
+            self.assertEqual(len(sha), 6)
+            self.assertEqual(dry_json["affiliate_audit"]["affiliate_urls_count"], 0)
+
+            # 2) --approve without --confirm-draft-sha MUST be blocked (exit 3)
+            r_nosha = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "4_publish.py"),
+                    "--date",
+                    "2026-12-27",
+                    "--drafts-dir",
+                    str(drafts_dir),
+                    "--skip-web",
+                    "--approve",
+                    "--push-threads",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(r_nosha.returncode, 3, msg=r_nosha.stdout)
+            self.assertEqual(json.loads(r_nosha.stdout)["blocked_by"], "missing_or_mismatched_draft_sha")
+
+            # 3) --approve with valid sha but 0 affiliate links MUST be blocked (exit 4)
+            r_noaff = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS_DIR / "4_publish.py"),
+                    "--date",
+                    "2026-12-27",
+                    "--drafts-dir",
+                    str(drafts_dir),
+                    "--skip-web",
+                    "--approve",
+                    "--confirm-draft-sha",
+                    sha,
+                    "--push-threads",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(r_noaff.returncode, 4, msg=r_noaff.stdout)
+            self.assertEqual(json.loads(r_noaff.stdout)["blocked_by"], "zero_affiliate_links")
+
 
 if __name__ == "__main__":
     unittest.main()
