@@ -3,14 +3,24 @@ from __future__ import annotations
 from typing import Any
 
 
-def generate_social_deal_post(item: dict[str, Any], affiliate_url: str = "") -> str:
+def generate_social_deal_post(
+    item: dict[str, Any],
+    affiliate_url: str = "",
+    *,
+    short_url: str = "",
+) -> str:
     """為 Track C 商品自動生成 Threads / LINE 社群撿便宜導購貼文（含合規利益揭露）。"""
     p = item["product"]
     snap = item["snapshot"]
     bench = item["benchmark"]
     buy = item["effective_buy_price"]
     normal = snap.get("normal_price") or buy
-    link = affiliate_url.strip() or p.get("coupang_url") or "[貼上您的 Coupang Partners / 蝦皮分潤短網址]"
+    link = (
+        short_url.strip()
+        or affiliate_url.strip()
+        or p.get("coupang_url")
+        or "[貼上您的 Coupang Partners / 蝦皮分潤短網址]"
+    )
 
     discount_note = ""
     if normal > buy:
