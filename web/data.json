@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T15:01:14+08:00",
+  "generated_at": "2026-12-27T18:01:20+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -34,7 +34,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 12/27)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 61,
+      "snapshot_count": 62,
       "history_30d": [
         [
           "2026-12-17",
@@ -678,11 +678,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 149.0,
-      "competing_low_price": 199.0,
-      "competing_low_channel": "PChome (12/27)",
+      "competing_low_price": 170.0,
+      "competing_low_channel": "ETMall (12/27)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(PChome $199 @ 12/27)",
+      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(ETMall $170 @ 12/27)",
       "median_30d_price": 119.0,
       "all_time_low_price": 119.0,
       "snapshot_count": 11,
@@ -740,7 +740,7 @@
         [
           "2026-12-27",
           119.0,
-          199.0
+          170.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1057,7 +1057,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/27)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 61,
+      "snapshot_count": 62,
       "history_30d": [
         [
           "2026-12-17",
@@ -1150,7 +1150,7 @@
       "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 61,
+      "snapshot_count": 62,
       "history_30d": [
         [
           "2026-12-17",
@@ -1429,7 +1429,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 12/27)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 61,
+      "snapshot_count": 62,
       "history_30d": [
         [
           "2026-12-17",
@@ -1582,99 +1582,6 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 47.9,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "PERFECT-316-28-NOLID",
-      "gtin_ean": "",
-      "brand": "PERFECT 理想",
-      "name": "金緻 316 七層平底鍋 28cm 無蓋",
-      "model_no": "PERFECT-316-28",
-      "spec_normalized": "台灣製316七層複合金28cm無蓋",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
-      "source_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 450.0,
-      "normal_price": 699.0,
-      "wow_price": 498.0,
-      "effective_buy_price": 498.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 899.0,
-      "competing_low_price": 1265.0,
-      "competing_low_channel": "ETMall (12/27)",
-      "monthly_sold_est": 35,
-      "verified": false,
-      "notes": "台灣製316不鏽鋼高CP值話題，適合影音開箱比較；498需核對是否為28cm｜即時他網低價(ETMall $1,265 @ 12/27)",
-      "median_30d_price": 498.0,
-      "all_time_low_price": 498.0,
-      "snapshot_count": 11,
-      "history_30d": [
-        [
-          "2026-12-17",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-18",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-19",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-20",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-21",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-22",
-          498.0,
-          551.0
-        ],
-        [
-          "2026-12-23",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-24",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-25",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-26",
-          498.0,
-          1265.0
-        ],
-        [
-          "2026-12-27",
-          498.0,
-          1265.0
-        ]
-      ],
-      "initial_track": "TRACK_A_SHOPEE",
-      "initial_score": 45.9,
       "quality_flags": []
     },
     {
@@ -2140,6 +2047,99 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 40.7,
+      "quality_flags": []
+    },
+    {
+      "sku_id": "PERFECT-316-28-NOLID",
+      "gtin_ean": "",
+      "brand": "PERFECT 理想",
+      "name": "金緻 316 七層平底鍋 28cm 無蓋",
+      "model_no": "PERFECT-316-28",
+      "spec_normalized": "台灣製316七層複合金28cm無蓋",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
+      "source_url": "https://www.tw.coupang.com/srp/PERFECT%20316",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 450.0,
+      "normal_price": 699.0,
+      "wow_price": 498.0,
+      "effective_buy_price": 498.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 899.0,
+      "competing_low_price": 823.0,
+      "competing_low_channel": "ETMall (12/27)",
+      "monthly_sold_est": 35,
+      "verified": false,
+      "notes": "台灣製316不鏽鋼高CP值話題，適合影音開箱比較；498需核對是否為28cm｜即時他網低價(ETMall $823 @ 12/27)",
+      "median_30d_price": 498.0,
+      "all_time_low_price": 498.0,
+      "snapshot_count": 11,
+      "history_30d": [
+        [
+          "2026-12-17",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-18",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-19",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-20",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-21",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-22",
+          498.0,
+          551.0
+        ],
+        [
+          "2026-12-23",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-24",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-25",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-26",
+          498.0,
+          1265.0
+        ],
+        [
+          "2026-12-27",
+          498.0,
+          823.0
+        ]
+      ],
+      "initial_track": "TRACK_A_SHOPEE",
+      "initial_score": 40.3,
       "quality_flags": []
     },
     {
@@ -3477,7 +3477,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 61,
+      "snapshot_count": 62,
       "history_30d": [
         [
           "2026-12-17",
@@ -4322,10 +4322,10 @@
       "review_count": null,
       "benchmark_price": 2699.0,
       "competing_low_price": 2366.0,
-      "competing_low_channel": "蝦皮/網拍賣家 (12/27)",
+      "competing_low_channel": "蝦皮 (12/27)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮/網拍賣家 $2,366 @ 12/27)",
+      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮 $2,366 @ 12/27)",
       "median_30d_price": 1899.0,
       "all_time_low_price": 1899.0,
       "snapshot_count": 11,
