@@ -29,5 +29,16 @@
     "klook": 0.04,
     "kkday": 0.04,
     "friday": 0.03
+  },
+  "shortener": {
+    "provider": "none",
+    "endpoint": "https://tw-deal-radar.pages.dev/api/shorten",
+    "domain": "",
+    "cache_path": "data/short_links.json",
+    "min_length": 45,
+    "timeout_sec": 12,
+    "retries": 2,
+    "enabled_in_stage2": false,
+    "extra_tracked_hosts": []
   }
 }

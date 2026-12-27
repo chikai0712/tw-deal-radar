@@ -20,8 +20,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tw_deal_radar.affiliate import estimate_commission, load_affiliate_config, to_affiliate_url
+from tw_deal_radar.affiliate import estimate_commission, is_affiliate_url, load_affiliate_config, to_affiliate_url
 from tw_deal_radar.price_verifier import verify_digest_deals
+from tw_deal_radar.url_shortener import AffiliateUrlShortener, load_shortener_config
 
 
 def _normalize_item(item: dict[str, Any], aff_cfg: dict[str, Any]) -> dict[str, Any]:
@@ -112,6 +113,8 @@ def score_deals(
     min_commission: float = 0.0,
     top_n: int = 30,
     aff_cfg: dict[str, Any] | None = None,
+    shortener: AffiliateUrlShortener | None = None,
+    shorten_urls: bool = False,
 ) -> dict[str, Any]:
     cfg = aff_cfg or load_affiliate_config()
     normalized = [_normalize_item(it, cfg) for it in raw_items]
@@ -154,12 +157,52 @@ def score_deals(
         reverse=True,
     )
     top_items = scored[:top_n]
+
+    # Pre-publish URL compression: only compress verified affiliate URLs in Top N
+    should_shorten = bool(
+        shortener is not None
+        and shortener.provider.name != "none"
+        and (shorten_urls or shortener.config.enabled_in_stage2)
+    )
+    shortener_stats: dict[str, Any] = {
+        "enabled": should_shorten,
+        "provider": shortener.provider.name if shortener is not None else "none",
+        "shortened_count": 0,
+        "cached_count": 0,
+        "skipped_non_affiliate": 0,
+        "failed_count": 0,
+    }
+    extra_hosts = shortener.config.extra_tracked_hosts if shortener is not None else ()
+    for it in top_items:
+        aff_url = str(it.get("affiliate_url") or "")
+        it["short_url"] = ""
+        it["publish_url"] = aff_url or str(it.get("url") or "")
+        it["shortener_provider"] = ""
+        it["shortener_error"] = ""
+        if not should_shorten or shortener is None:
+            continue
+        if not it.get("affiliate_applied") or not is_affiliate_url(aff_url, extra_hosts=extra_hosts):
+            shortener_stats["skipped_non_affiliate"] += 1
+            continue
+        res = shortener.shorten_affiliate_url(aff_url, fail_safe=True)
+        it["short_url"] = res.short_url
+        it["publish_url"] = res.final_url
+        it["shortener_provider"] = res.provider
+        it["shortener_error"] = res.error
+        if res.ok and res.short_url:
+            shortener_stats["shortened_count"] += 1
+            if res.cached:
+                shortener_stats["cached_count"] += 1
+        elif not res.ok:
+            shortener_stats["failed_count"] += 1
+
     return {
         "input_count": len(raw_items),
         "kept_after_verify": len(verified_items),
         "filtered_below_threshold": filtered_below_threshold,
         "top_count": len(top_items),
         "verification_stats": verify_stats,
+        "shortener_stats": shortener_stats,
         "fingerprint": _compute_fingerprint(top_items),
         "items": top_items,
     }
@@ -175,6 +218,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-commission", type=float, default=0.0, help="最低預估佣金門檻（NT$）")
     parser.add_argument("--skip-verify", action="store_true", help="略過線上跨網比價（離線測試用）")
     parser.add_argument("--precheck", action="store_true", help="Orca 排程前置檢查：無新資料／無異動時回傳 exit code 10 跳過 AI")
+    parser.add_argument("--shorten-urls", action="store_true", help="對 Top N 已套用分潤的商品連結執行短網址壓縮（保留原 affiliate_url）")
+    parser.add_argument("--shortener-provider", help="覆寫短網址 provider（none / cloudflare_worker / short_io / dub / tinyurl / is_gd）")
+    parser.add_argument("--short-links-cache", help="自訂本機短網址快取對照檔路徑（預設 data/short_links.json）")
     args = parser.parse_args(argv)
 
     in_path = Path(args.input) if args.input else (ROOT / "data" / "raw" / f"{args.date}.json")
@@ -189,12 +235,20 @@ def main(argv: list[str] | None = None) -> int:
     raw_doc = json.loads(in_path.read_text(encoding="utf-8"))
     raw_items = raw_doc.get("items") or []
 
+    short_cfg = load_shortener_config(
+        provider_override=args.shortener_provider,
+        cache_path_override=Path(args.short_links_cache) if args.short_links_cache else None,
+    )
+    shortener = AffiliateUrlShortener(short_cfg) if (args.shorten_urls or short_cfg.enabled_in_stage2) else None
+
     result = score_deals(
         raw_items,
         skip_verify=args.skip_verify,
         min_score=args.min_score,
         min_commission=args.min_commission,
         top_n=args.top,
+        shortener=shortener,
+        shorten_urls=bool(args.shorten_urls),
     )
 
     out_dir = Path(args.out_dir)

@@ -58,9 +58,45 @@ ALREADY_TRACKED_HOSTS: tuple[str, ...] = (
     "iorange.biz",
     "joymall.co",
     "gamepark.com.tw",
+    "link.coupang.com",
 )
 
+# Additional iChannels / affiliate redirector hosts recognized by the publish gate.
+EXTRA_TRACKED_HOSTS: tuple[str, ...] = (
+    "shoppingfun.co",
+    "greenmall.info",
+    "wonderfulapple.net",
+    "shopsquare.co",
+    "igamepark.biz",
+    "adcenter.conn.tw",
+    "easymall.co",
+    "idragon.info",
+    "dreamstore.info",
+    "ibestfun.net",
+    "buyforfun.biz",
+    "pinkrose.info",
+    "igrape.net",
+)
+
+ALL_TRACKED_AFFILIATE_HOSTS: tuple[str, ...] = ALREADY_TRACKED_HOSTS + EXTRA_TRACKED_HOSTS
+
 DEFAULT_AFFILIATE_CONFIG_PATH = PROJECT_ROOT / "config" / "affiliate.json"
+
+
+def is_affiliate_url(url: str, extra_hosts: tuple[str, ...] = ()) -> bool:
+    """Return True only when url is a valid HTTP(S) URL on a known affiliate tracking host."""
+    raw = (url or "").strip()
+    if not raw:
+        return False
+    try:
+        parsed = urllib.parse.urlsplit(raw)
+    except ValueError:
+        return False
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        return False
+    host = (parsed.hostname or parsed.netloc).lower()
+    tracked = ALL_TRACKED_AFFILIATE_HOSTS + tuple(h.lower() for h in extra_hosts if h)
+    return any(th in host for th in tracked)
 
 
 def detect_affiliate_key(url: str) -> Optional[str]:

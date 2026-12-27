@@ -3,6 +3,12 @@
 #   Build command: PYTHONPATH=src python3 -m tw_deal_radar.cli build-web
 #   Build output directory: web
 # 方式二（CLI 一鍵發佈）：npx wrangler pages deploy web --project-name tw-deal-radar
+#
+# 自架短網址（functions/r/[code].js & functions/api/shorten.js，選用）：
+#   於 Cloudflare Dashboard -> Pages -> tw-deal-radar -> Settings 綁定：
+#   - KV Namespace: SHORT_LINKS
+#   - Secret: SHORTENER_API_KEY
+#   - (選用) Variable: SHORT_BASE_URL（若有自訂短網域如 https://go.example.tw）
 
 name = "tw-deal-radar"
 compatibility_date = "2026-12-01"
