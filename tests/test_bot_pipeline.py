@@ -12,11 +12,18 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts" / "pipeline"
 
-from tw_deal_radar.affiliate import detect_affiliate_key, estimate_commission, to_affiliate_url
+from tw_deal_radar.affiliate import (
+    detect_affiliate_key,
+    estimate_commission,
+    shorten_product_url,
+    to_affiliate_url,
+)
 from tw_deal_radar.compliance_linter import lint_path, lint_text
 from tw_deal_radar.notifier_threads import (
+    THREADS_MAX_CHARS,
     publish_threads_post_with_reply,
     resolve_threads_credentials,
+    split_reply_chunks,
     split_threads_draft,
 )
 from tw_deal_radar.platform_scrapers import (
@@ -74,6 +81,31 @@ class TestAffiliateModule(unittest.TestCase):
         ih_out, ih_applied = to_affiliate_url(iherb_url, cfg)
         self.assertTrue(ih_applied)
         self.assertIn("tw.iherb.com", ih_out)
+
+    def test_shorten_yahoo_slug_before_affiliate_wrap(self) -> None:
+        long_yahoo = (
+            "https://tw.buy.yahoo.com/gdsale/"
+            "Tefal%E6%B3%95%E5%9C%8B%E7%89%B9%E7%A6%8F-%E9%88%A6%E5%8D%87%E7%B4%9A"
+            "%E4%B8%8D%E6%B2%BE%E9%8D%8B%E9%9B%99%E9%8D%8B%E7%B5%84-11627634.html"
+        )
+        shortened = shorten_product_url(long_yahoo)
+        self.assertEqual(shortened, "https://tw.buy.yahoo.com/gdsale/gdsale.asp?gdid=11627634")
+        # Idempotent on canonical URL and preserves non-slug URLs
+        self.assertEqual(shorten_product_url(shortened), shortened)
+        self.assertEqual(
+            shorten_product_url("https://tw.buy.yahoo.com/gdsale/1.html"),
+            "https://tw.buy.yahoo.com/gdsale/1.html",
+        )
+
+        cfg = {
+            "templates": {
+                "yahoo": "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl={url_encoded}",
+            }
+        }
+        rewritten, applied = to_affiliate_url(long_yahoo, cfg)
+        self.assertTrue(applied)
+        self.assertIn("gdsale.asp%3Fgdid%3D11627634", rewritten)
+        self.assertLessEqual(len(rewritten), 135)
 
     def test_estimate_commission_handles_percent_and_decimal(self) -> None:
         r1 = estimate_commission(1000, "Shopee", explicit_rate=8.0)
@@ -396,6 +428,90 @@ class TestThreadsNotifier(unittest.TestCase):
             self.assertEqual(res["threads_post_id"], "post_100")
             self.assertEqual(res["threads_reply_id"], "reply_200")
             self.assertEqual(len(calls), 4)
+
+    def test_split_reply_chunks_preserves_all_five_urls_without_truncation(self) -> None:
+        urls = [
+            "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl=https%3A%2F%2Fwww.momoshop.com.tw%2Fproduct%2F14503246",
+            "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl=https%3A%2F%2Ftw.buy.yahoo.com%2Fgdsale%2FPanasonic-%E5%9C%8B%E9%9A%9B%E7%89%8C-6L-%E9%99%A4%E6%BF%95%E6%A9%9FF-Y12PM-11819200.html",
+            "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl=https%3A%2F%2Fwww.momoshop.com.tw%2Fproduct%2F12043133",
+            "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl=https%3A%2F%2Ftw.buy.yahoo.com%2Fgdsale%2FTefal%E6%B3%95%E5%9C%8B%E7%89%B9%E7%A6%8F-%E9%88%A6%E5%8D%87%E7%B4%9A%E4%B8%8D%E6%B2%BE%E9%8D%8B%E9%9B%99%E9%8D%8B%E7%B5%84-30%E6%B7%B1%E5%B9%B3%E5%BA%95%E9%8D%8B-24%E5%B9%B3%E5%BA%95%E9%8D%8B-11627634.html",
+            "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl=https%3A%2F%2Ftw.buy.yahoo.com%2Fgdsale%2FTefal%E6%B3%95%E5%9C%8B%E7%89%B9%E7%A6%8F-%E9%A5%97%E6%A8%82%E7%B3%BB%E5%88%97%E4%B8%8D%E6%B2%BE%E9%8D%8B%E5%85%B74%E4%BB%B6%E7%B5%84-28cm%E7%82%92%E9%8D%8B-16cm%E6%B9%AF%E9%8D%8B-16cm%E9%8D%8B%E8%93%8B-%E9%8D%8B%E9%8F%9F-10238240.html",
+        ]
+        disclosure = "※ 以上為聯盟/分潤導購連結，實際價格以結帳頁為準。"
+        reply_text = "\n".join(
+            [
+                "連結整理在這裡，點進去直接比：",
+                f"商品1 {urls[0]}",
+                f"商品2 {urls[1]}",
+                f"商品3 {urls[2]}",
+                f"商品4 {urls[3]}",
+                f"商品5 {urls[4]}",
+                "",
+                disclosure,
+            ]
+        )
+        self.assertGreater(len(reply_text), THREADS_MAX_CHARS)
+
+        chunks = split_reply_chunks(reply_text)
+        self.assertGreaterEqual(len(chunks), 3)
+        for idx, ch in enumerate(chunks, start=1):
+            self.assertLessEqual(len(ch), THREADS_MAX_CHARS)
+            self.assertTrue(ch.startswith(f"({idx}/{len(chunks)})\n"))
+
+        joined = "\n".join(chunks)
+        for u in urls:
+            self.assertIn(u, joined)
+        self.assertIn(disclosure, joined)
+
+    def test_rejects_oversized_main_and_unbreakable_url(self) -> None:
+        over_main = "甲" * (THREADS_MAX_CHARS + 10)
+        res = publish_threads_post_with_reply(main_text=over_main, reply_text="短回覆", dry_run=True)
+        self.assertFalse(res["ok"])
+        self.assertIn("超過", res["error"])
+
+        huge_url = "https://example.com/" + ("a" * 520)
+        with self.assertRaises(ValueError):
+            split_reply_chunks(huge_url)
+
+    def test_publish_threads_chains_multiple_reply_chunks(self) -> None:
+        reply_parents: list[str] = []
+        seq = {"n": 0}
+
+        def fake_post(url: str, params: dict, timeout: int = 45) -> dict:
+            if url.endswith("/threads"):
+                if "reply_to_id" in params:
+                    reply_parents.append(params["reply_to_id"])
+                seq["n"] += 1
+                return {"id": f"cid_{seq['n']}"}
+            if url.endswith("/threads_publish"):
+                cid = params["creation_id"]
+                return {"id": f"pub_{cid}"}
+            raise AssertionError((url, params))
+
+        long_reply = "\n".join(
+            f"商品{i} https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl=https%3A%2F%2Fexample.com%2Fitem%2F{i:03d}"
+            for i in range(1, 8)
+        )
+        self.assertGreater(len(long_reply), THREADS_MAX_CHARS)
+
+        with patch("tw_deal_radar.notifier_threads.resolve_threads_credentials", return_value={
+            "access_token": "tok_test",
+            "user_id": "uid_123",
+            "source": "test",
+        }), patch("tw_deal_radar.notifier_threads._post_form", side_effect=fake_post):
+            res = publish_threads_post_with_reply(
+                main_text="今天實測 7 款精選，連結放留言",
+                reply_text=long_reply,
+                dry_run=False,
+                reply_delay_sec=0,
+            )
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["reply_warning"], "")
+            self.assertEqual(res["reply_chunk_count"], len(res["threads_reply_ids"]))
+            self.assertGreaterEqual(res["reply_chunk_count"], 2)
+            # First reply attaches to main post, second chains onto first reply
+            self.assertEqual(reply_parents[0], res["threads_post_id"])
+            self.assertEqual(reply_parents[1], res["threads_reply_ids"][0])
 
     def test_publish_hard_locks_require_draft_sha_and_affiliate_link(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
