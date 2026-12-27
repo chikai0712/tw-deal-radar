@@ -8,9 +8,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import shutil
 import sys
+import urllib.parse
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -18,6 +21,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
+from tw_deal_radar.affiliate import ALREADY_TRACKED_HOSTS
 from tw_deal_radar.compliance_linter import lint_path
 from tw_deal_radar.db import DealRadarDB
 from tw_deal_radar.notifier_line import send_line_push_message
@@ -27,6 +31,68 @@ from tw_deal_radar.notifier_threads import (
     threads_whoami,
 )
 from tw_deal_radar.web_exporter import export_web_data
+
+_URL_RE = re.compile(r"https?://[^\s<>\"'）)」】]+")
+_EXTRA_ICHANNELS_HOSTS = (
+    "shoppingfun.co",
+    "greenmall.info",
+    "wonderfulapple.net",
+    "shopsquare.co",
+    "igamepark.biz",
+    "adcenter.conn.tw",
+    "easymall.co",
+    "idragon.info",
+    "dreamstore.info",
+    "ibestfun.net",
+    "buyforfun.biz",
+    "pinkrose.info",
+    "igrape.net",
+)
+
+
+def compute_draft_sha(drafts_dir: Path) -> str:
+    """對 drafts/<date>/ 所有文案檔算出 6 碼指紋，確保人類看過的原文與實際發布內容 100% 一致。"""
+    if not drafts_dir.exists():
+        return ""
+    h = hashlib.sha256()
+    files = sorted(
+        p for p in drafts_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in (".md", ".txt")
+    )
+    if not files:
+        return ""
+    for f in files:
+        h.update(f.name.encode("utf-8"))
+        h.update(b"\0")
+        h.update(f.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()[:6]
+
+
+def inspect_affiliate_links(texts: list[str]) -> dict[str, Any]:
+    """統計待發文案中的總連結數與已掛分潤追蹤碼的連結數，避免發出 0 分潤導購文。"""
+    tracked_hosts = ALREADY_TRACKED_HOSTS + _EXTRA_ICHANNELS_HOSTS
+    all_urls: list[str] = []
+    aff_urls: list[str] = []
+    non_aff_urls: list[str] = []
+    for txt in texts:
+        for u in _URL_RE.findall(txt or ""):
+            u_clean = u.rstrip(".,;)")
+            if u_clean in all_urls:
+                continue
+            all_urls.append(u_clean)
+            host = urllib.parse.urlparse(u_clean).netloc.lower()
+            if any(th in host for th in tracked_hosts):
+                aff_urls.append(u_clean)
+            else:
+                non_aff_urls.append(u_clean)
+    return {
+        "total_urls": len(all_urls),
+        "affiliate_urls_count": len(aff_urls),
+        "non_affiliate_urls_count": len(non_aff_urls),
+        "affiliate_urls": aff_urls,
+        "non_affiliate_urls": non_aff_urls,
+    }
 
 
 def _find_line_draft(drafts_dir: Path) -> str:
@@ -63,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", help="自訂 SQLite 資料庫路徑")
     parser.add_argument("--web-out", help="靜態站輸出 JSON 路徑（預設 web/data.json）")
     parser.add_argument("--approve", action="store_true", help="明確授權正式執行（未加此旗標一律 dry-run）")
+    parser.add_argument("--confirm-draft-sha", default="", help="正式發布時必填：人類親眼確認完整文案後的 6 碼 draft_sha 指紋")
+    parser.add_argument("--allow-no-affiliate", action="store_true", help="明確允許 0 條分潤連結的貼文外發（預設阻擋）")
     parser.add_argument("--push-line", action="store_true", help="搭配 --approve 同時呼叫 LINE Messaging API 推播")
     parser.add_argument("--push-threads", action="store_true", help="搭配 --approve 發布 Threads 主文＋自動第一則留言分潤連結")
     parser.add_argument("--threads-env", help="選填：共用其他專案的 .env.local 路徑（如 ai-video-studio/.env.local）")
@@ -81,6 +149,11 @@ def main(argv: list[str] | None = None) -> int:
     drafts_dir = Path(args.drafts_dir) if args.drafts_dir else (ROOT / "drafts" / args.date)
 
     # 1. 發布前強制合規複檢（有草稿才檢查；若違規直接阻斷）
+    draft_sha = compute_draft_sha(drafts_dir)
+    line_text = _find_line_draft(drafts_dir) if drafts_dir.exists() else ""
+    t_main, t_reply = _find_threads_draft(drafts_dir) if drafts_dir.exists() else ("", "")
+    aff_audit = inspect_affiliate_links([line_text, t_main, t_reply])
+
     lint_report: dict[str, Any] = {"files_checked": 0, "passed": True, "total_errors": 0}
     if drafts_dir.exists():
         lint_report = lint_path(drafts_dir, require_disclosure=True, require_price_evidence=True)
@@ -90,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
                     {
                         "ok": False,
                         "blocked_by": "compliance_linter",
+                        "draft_sha": draft_sha,
                         "lint_report": lint_report,
                     },
                     ensure_ascii=False,
@@ -98,12 +172,50 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 2
 
+    # 1B. 硬鎖：正式發布（--approve）且有草稿時，必須驗證人類看過全文後的 6 碼確認碼
+    if not dry_run and draft_sha:
+        if args.confirm_draft_sha.strip().lower() != draft_sha.lower():
+            print(
+                json.dumps(
+                    {
+                        "ok": False,
+                        "blocked_by": "missing_or_mismatched_draft_sha",
+                        "expected_draft_sha": draft_sha,
+                        "received_draft_sha": args.confirm_draft_sha,
+                        "message": "拒絕發布：須先將完整待發文案秀給 CK 逐字確認，並由 CK 核准帶入正確的 --confirm-draft-sha 6 碼確認碼。",
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 3
+
+    # 1C. 硬鎖：外發社群（--push-threads / --push-line）時，預設阻擋 0 條分潤連結的空包彈貼文
+    if not dry_run and (args.push_threads or args.push_line) and not args.allow_no_affiliate:
+        if aff_audit["affiliate_urls_count"] == 0:
+            print(
+                json.dumps(
+                    {
+                        "ok": False,
+                        "blocked_by": "zero_affiliate_links",
+                        "draft_sha": draft_sha,
+                        "affiliate_audit": aff_audit,
+                        "message": "拒絕發布：待發文案內含 0 條分潤追蹤連結！請先確認已套用通路王/聯盟網分潤連結（或明確加 --allow-no-affiliate 覆寫）。",
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 4
+
     summary: dict[str, Any] = {
         "ok": True,
         "date": args.date,
         "dry_run": dry_run,
+        "draft_sha": draft_sha,
         "picks_exists": picks_path.exists(),
         "drafts_checked": lint_report["files_checked"],
+        "affiliate_audit": aff_audit,
         "actions": [],
     }
 
@@ -133,7 +245,6 @@ def main(argv: list[str] | None = None) -> int:
             summary["actions"].append({"action": "bundle_drafts", "target": str(bundle_dir), "status": "done"})
 
     # 4. LINE Messaging API 推播（僅在有文案且明確要求推播時）
-    line_text = _find_line_draft(drafts_dir) if drafts_dir.exists() else ""
     if args.push_line and line_text:
         resp = send_line_push_message(text=line_text, dry_run=dry_run)
         summary["actions"].append({"action": "line_push", "dry_run": dry_run, "result": resp})
@@ -142,7 +253,6 @@ def main(argv: list[str] | None = None) -> int:
 
     # 5. Threads Graph API 自動發文（防限流：主文＋第一則回覆放分潤連結）
     if args.push_threads:
-        t_main, t_reply = _find_threads_draft(drafts_dir) if drafts_dir.exists() else ("", "")
         if t_main:
             t_resp = publish_threads_post_with_reply(
                 main_text=t_main,
