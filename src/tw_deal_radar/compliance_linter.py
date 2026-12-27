@@ -6,6 +6,7 @@
   3. prohibited_diversion：違規導流／誇大絕對宣稱
   4. unverified_msrp     ：防灌水原價檢查（宣稱現省／幾折卻無跨平台比價依據）
   5. missing_disclosure  ：缺少利益揭露警語（分潤／聯盟導購合規要求）
+  6. missing_cross_border_disclosure：提及淘寶等跨境購物卻未提醒海外直送／運費／到貨時間需自行留意
 """
 from __future__ import annotations
 
@@ -47,6 +48,8 @@ VERIFICATION_EVIDENCE_RE = re.compile(
     r"(?:momo|PChome|Yahoo|蝦皮|酷澎|ETMall|飛比|BigGo)\s*\$?\d)"
 )
 DISCLOSURE_RE = re.compile(r"(?:分潤|聯盟|導購連結|回饋連結|商業合作|利益揭露)")
+CROSS_BORDER_KEYWORDS_RE = re.compile(r"(?:淘寶|1688|天貓|跨境購|海外賣家)")
+CROSS_BORDER_DISCLOSURE_RE = re.compile(r"(?:海外(?:賣家)?直送|境外出貨|運費(?:與|、)?到貨|到貨時間(?:較長|不一|依賣家)|自行(?:留意|確認)運費)")
 
 
 def lint_text(
@@ -97,6 +100,17 @@ def lint_text(
                 "line": max(1, content.count("\n") + 1),
                 "reason": "缺少聯盟分潤／導購利益揭露警語（例如「※ 部分連結含聯盟分潤，價格以結帳頁為準」）",
             })
+
+    cb_match = CROSS_BORDER_KEYWORDS_RE.search(content)
+    if cb_match and not CROSS_BORDER_DISCLOSURE_RE.search(content):
+        line_no = content.count("\n", 0, cb_match.start()) + 1
+        violations.append({
+            "rule": "missing_cross_border_disclosure",
+            "severity": "error",
+            "match": cb_match.group(0),
+            "line": line_no,
+            "reason": "文案提及淘寶／跨境購物但未提醒海外直送、運費與到貨時間需自行留意（我方僅賺分潤，不經手物流與客服）",
+        })
 
     errors = [v for v in violations if v["severity"] == "error"]
     return {

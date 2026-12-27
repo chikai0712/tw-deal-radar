@@ -351,6 +351,21 @@ class TestComplianceLinter(unittest.TestCase):
         self.assertTrue(res["passed"], msg=f"unexpected violations: {res['violations']}")
         self.assertEqual(res["error_count"], 0)
 
+    def test_blocks_taobao_copy_missing_cross_border_disclosure(self) -> None:
+        bad_text = "這款淘寶藍牙耳機質感超好，點連結就能下單。\n※ 部分連結含聯盟分潤。"
+        res = lint_text(bad_text, require_price_evidence=False)
+        self.assertFalse(res["passed"])
+        rules = {v["rule"] for v in res["violations"]}
+        self.assertIn("missing_cross_border_disclosure", rules)
+
+    def test_passes_taobao_copy_with_cross_border_disclosure(self) -> None:
+        good_text = (
+            "這款淘寶藍牙耳機質感超好，點連結就能下單。\n"
+            "※ 商品由海外賣家直送，運費與到貨時間請自行留意；部分連結含聯盟分潤。"
+        )
+        res = lint_text(good_text, require_price_evidence=False)
+        self.assertTrue(res["passed"], msg=f"unexpected violations: {res['violations']}")
+
 
 class TestReportParser(unittest.TestCase):
     def test_weekly_csv_cross_shop_attribution_ratio(self) -> None:

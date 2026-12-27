@@ -17,6 +17,10 @@
    - ⚠️ **`UNVERIFIED`**：若實在查不到同款他站報價 → 明確標記 `allow_discount_claim: false`，禁止 `deal-creative` 在文案裡寫任何「現省多少／幾折／原價」。
 3. **零灌水原價鐵律**：
    - 嚴禁引用賣家頁面自訂原價、劃線價、建議售價（MSRP）計算折數或現省金額。
+4. **淘寶來源候選品（`"source": "taobao"`）的處理**：
+   - 用 `/Users/ckchiu/tw-deal-radar/config/affiliate.json` 的 `domain_templates["taobao.com"]` 範本把商品網址轉成分潤深連結（不外洩實際 K 值／完整連結到不相關對話）。
+   - **淘寶價格禁止當作「現省／折數」的比價依據**，運費、關稅、匯率都不可比；只能單純標示「淘寶參考價 ¥xxx（約 NT$xxx，未含運）」供讀者參考。
+   - 若同款在台灣本土平台也查得到，照常比照 `VERIFIED_CHEAPEST` / `SWITCH_TO_CHEAPER` 標準流程處理，不因來源是淘寶而放寬比價查核。
 
 ## 嚴格權責邊界
 - **只讀** `data/scored/`、`data/picks/`、`config/affiliate.json`（僅確認哪些平台已開通分潤，絕不外洩 K 值或密鑰）；**只寫** `data/picks/` 內的價格核實欄位與 `reports/price-audit-*.md`。

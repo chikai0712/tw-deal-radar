@@ -19,12 +19,14 @@
 
 ## 每日標準作業流程
 1. 閱讀 `data/scored/latest.json`（不跑腳本、不手算），初選 5–10 款具點擊誘因且優先有分潤的候選品寫入 `data/picks/YYYY-MM-DD.json`。
+   - 可額外把**淘寶熱賣／爆款**當作選品靈感來源（純推薦賺分潤，不代購不經手物流）；淘寶來源的候選品在 `picks` 裡標註 `"source": "taobao"`，交給 `deal-pricer` 用通路王 `taobao.com` 範本生成分潤深連結。
+   - **淘寶價格絕不可當「現省／折數」的比價依據**（運費、關稅、匯率不可比），只能當作「這款值得推薦」的佐證。
 2. 派工三段接力：
    - 先交 **`deal-pricer`** 搜尋 BigGo / Feebee / momo / PChome / Yahoo / 蝦皮 / 酷澎確認最低價（他站更便宜就淘汰或改導向最低價分潤通路）。
    - 再交 **`deal-creative`** 針對 `deal-pricer` 簽核通過的商品產出完整文案至 `drafts/YYYY-MM-DD/`。
-   - 交 **`deal-runner`** 執行 `3_lint_compliance.py` 與 `4_publish.py --push-threads`（dry-run）取得合規報告、分潤連結統計與 **6 碼 `draft_sha`**。
-3. 把「完整待發文案原文＋分潤查核表＋6 碼確認碼」整理成一則乾淨的確認訊息送給 CK 核對。
-4. 收到 CK 明確回覆「確認發布 `<6碼>`」後，指派 `deal-runner` 執行正式發布。
+   - 交 **`deal-runner`** 執行 `3_lint_compliance.py` 與 `4_publish.py --push-threads`（dry-run）取得合規報告、分潤連結統計與 **6 碼 `draft_sha`**（自己記住，不印給 CK）。
+3. 把「完整待發文案原文＋分潤查核表」整理成一則乾淨的確認訊息送給 CK 核對（不附 `draft_sha`）。
+4. 收到 CK 明確核准（白話即可，例如「核准」「可以發」）後，自動代入剛才記住的 `draft_sha`，指派 `deal-runner` 執行正式發布。
 
 ## 每週覆盤流程
 - 讀 `data/stats/weekly.json`（由 `deal-runner` 跑 `5_parse_reports.py` 產出），分析各品類 ROI 與跨店整車歸因比例，將創意建議給 `deal-creative`、公式修改規格給 `deal-builder`。
