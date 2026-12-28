@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T15:01:20+08:00",
+  "generated_at": "2026-12-28T18:01:20+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -34,7 +34,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 12/28)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 67,
+      "snapshot_count": 68,
       "history_30d": [
         [
           "2026-12-17",
@@ -1112,7 +1112,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/28)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 67,
+      "snapshot_count": 68,
       "history_30d": [
         [
           "2026-12-17",
@@ -1210,7 +1210,7 @@
       "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 67,
+      "snapshot_count": 68,
       "history_30d": [
         [
           "2026-12-17",
@@ -1504,7 +1504,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 12/28)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 67,
+      "snapshot_count": 68,
       "history_30d": [
         [
           "2026-12-17",
@@ -3662,7 +3662,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 67,
+      "snapshot_count": 68,
       "history_30d": [
         [
           "2026-12-17",
@@ -5629,11 +5629,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 4299.0,
-      "competing_low_price": 3383.0,
-      "competing_low_channel": "ETMall (12/28)",
+      "competing_low_price": 3144.0,
+      "competing_low_channel": "PChome (12/28)",
       "monthly_sold_est": 60,
       "verified": true,
-      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(ETMall $3,383 @ 12/28)",
+      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(PChome $3,144 @ 12/28)",
       "median_30d_price": 3999.0,
       "all_time_low_price": 3999.0,
       "snapshot_count": 12,
@@ -5696,7 +5696,7 @@
         [
           "2026-12-28",
           3999.0,
-          3383.0
+          3144.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -5730,11 +5730,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 999.0,
-      "competing_low_price": 1359.0,
-      "competing_low_channel": "PChome (12/28)",
+      "competing_low_price": 699.0,
+      "competing_low_channel": "ETMall (12/28)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(PChome $1,359 @ 12/28)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(ETMall $699 @ 12/28)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
       "snapshot_count": 12,
@@ -5797,12 +5797,14 @@
         [
           "2026-12-28",
           990.0,
-          1359.0
+          699.0
         ]
       ],
-      "initial_track": "WATCHLIST",
+      "initial_track": "CHEAPER_ELSEWHERE",
       "initial_score": 0.0,
-      "quality_flags": []
+      "quality_flags": [
+        "CHEAPER_ELSEWHERE"
+      ]
     },
     {
       "sku_id": "TEFAL-CY601870",
