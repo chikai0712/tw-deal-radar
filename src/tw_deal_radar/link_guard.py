@@ -22,6 +22,7 @@ AFFILIATE_FIELDS = ["original_url", "affiliate_url", "platform", "note"]
 PLATFORM_DOMAINS: dict[str, str] = {
     "coupang.com": "coupang",
     "link.coupang.com": "coupang",
+    "coupa.ng": "coupang",
     "shopee.tw": "shopee",
     "shope.ee": "shopee",
     "momoshop.com.tw": "momo",

@@ -34,6 +34,15 @@
     "kkday": 0.04,
     "friday": 0.03
   },
+  "coupang_api": {
+    "base_url": "https://api-gateway.tw.coupang.com",
+    "sub_id": "",
+    "cache_path": "data/coupang_deeplinks.json",
+    "batch_size": 20,
+    "min_interval_sec": 1.2,
+    "timeout_sec": 15,
+    "max_retries": 3
+  },
   "shortener": {
     "provider": "none",
     "endpoint": "https://tw-deal-radar.pages.dev/api/shorten",
