@@ -15,16 +15,20 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .config import PROJECT_ROOT
+from .link_guard import AFFILIATE_LINKS_CSV, load_affiliate_map, normalize_url_key
 
 _YAHOO_GDSALE_SLUG_RE = re.compile(r"^/gdsale/.+-(\d{5,})\.html$", re.IGNORECASE)
 
 DOMAIN_MAP: tuple[tuple[str, str], ...] = (
     ("pchome.com.tw", "pchome"),
+    ("pchome.tw", "pchome"),
     ("momoshop.com.tw", "momo"),
     ("buy.yahoo.com", "yahoo"),
+    ("tw.mall.yahoo.com", "yahoo"),
     ("etmall.com.tw", "etmall"),
     ("coupang.com", "coupang"),
     ("shopee.tw", "shopee"),
+    ("shope.ee", "shopee"),
     ("jd.com", "jd"),
     ("books.com.tw", "books"),
     ("rakuten.com.tw", "rakuten"),
@@ -32,6 +36,16 @@ DOMAIN_MAP: tuple[tuple[str, str], ...] = (
     ("kkday.com", "kkday"),
     ("shopping.friday.tw", "friday"),
 )
+
+# Maps platform keys to common brand_home_links keys for clearer missing-template diagnostics.
+_BRAND_HOME_LINK_ALIASES: dict[str, tuple[str, ...]] = {
+    "coupang": ("coupang", "coupang_tw"),
+    "shopee": ("shopee", "shopee_tw"),
+    "yahoo": ("yahoo", "yahoo_buy"),
+    "momo": ("momo", "momo_tw"),
+    "pchome": ("pchome", "pchome_24h"),
+    "etmall": ("etmall",),
+}
 
 DEFAULT_COMMISSION_RATES: dict[str, float] = {
     "shopee": 0.05,
@@ -86,28 +100,43 @@ ALL_TRACKED_AFFILIATE_HOSTS: tuple[str, ...] = ALREADY_TRACKED_HOSTS + EXTRA_TRA
 DEFAULT_AFFILIATE_CONFIG_PATH = PROJECT_ROOT / "config" / "affiliate.json"
 
 
+def _extract_host(url: str) -> str:
+    try:
+        parsed = urllib.parse.urlsplit((url or "").strip())
+    except ValueError:
+        return ""
+    if parsed.scheme.lower() not in ("http", "https"):
+        return ""
+    return (parsed.hostname or "").lower()
+
+
+def _host_matches_suffix(host: str, suffix: str) -> bool:
+    clean = (suffix or "").strip().lower().lstrip(".")
+    if not host or not clean:
+        return False
+    return host == clean or host.endswith("." + clean)
+
+
 def is_affiliate_url(url: str, extra_hosts: tuple[str, ...] = ()) -> bool:
     """Return True only when url is a valid HTTP(S) URL on a known affiliate tracking host."""
     raw = (url or "").strip()
     if not raw:
         return False
-    try:
-        parsed = urllib.parse.urlsplit(raw)
-    except ValueError:
+    host = _extract_host(raw)
+    if not host:
         return False
-    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
-        return False
-    host = (parsed.hostname or parsed.netloc).lower()
     tracked = ALL_TRACKED_AFFILIATE_HOSTS + tuple(h.lower() for h in extra_hosts if h)
-    return any(th in host for th in tracked)
+    return any(_host_matches_suffix(host, th) or th in host for th in tracked)
 
 
 def detect_affiliate_key(url: str) -> Optional[str]:
     if not url:
         return None
-    host = urllib.parse.urlparse(url).netloc.lower()
+    host = _extract_host(url)
+    if not host:
+        return None
     for suffix, key in DOMAIN_MAP:
-        if suffix in host:
+        if _host_matches_suffix(host, suffix):
             return key
     return None
 
@@ -143,12 +172,17 @@ def normalize_platform_key(platform_or_url: str) -> str:
     return "other"
 
 
-def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
-    """載入分潤模板、自訂網域模板與佣金率設定（檔案不存在時安全回傳預設值）。"""
+def load_affiliate_config(
+    path: Optional[Path] = None,
+    links_csv_path: Optional[Path] = None,
+) -> dict[str, Any]:
+    """載入分潤模板、自訂網域模板、手動對照表與佣金率設定（檔案不存在時安全回傳預設值）。"""
     cfg_path = path or DEFAULT_AFFILIATE_CONFIG_PATH
     data: dict[str, Any] = {
         "templates": {},
         "domain_templates": {},
+        "brand_home_links": {},
+        "manual_links": {},
         "commission_rates": dict(DEFAULT_COMMISSION_RATES),
     }
     if cfg_path.exists():
@@ -160,6 +194,9 @@ def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
             domain_templates = raw.get("domain_templates") or {}
             if isinstance(domain_templates, dict):
                 data["domain_templates"].update(domain_templates)
+            brand_home_links = raw.get("brand_home_links") or {}
+            if isinstance(brand_home_links, dict):
+                data["brand_home_links"].update(brand_home_links)
             rates = raw.get("commission_rates") or {}
             if isinstance(rates, dict):
                 for k, v in rates.items():
@@ -167,6 +204,11 @@ def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
                         data["commission_rates"][str(k).lower()] = float(v)
                     except (TypeError, ValueError):
                         pass
+
+    # 載入手動分潤單品對照表（data/affiliate_links.csv，例如酷澎 Partners / 蝦皮手動短鏈）
+    csv_path = links_csv_path if links_csv_path is not None else (AFFILIATE_LINKS_CSV if path is None else None)
+    if csv_path is not None and csv_path.exists():
+        data["manual_links"] = load_affiliate_map(csv_path)
 
     # 允許透過環境變數覆寫模板（避免把個人分潤 ID 寫進公開 repo）
     for key in ("pchome", "momo", "yahoo", "etmall", "coupang", "shopee", "jd", "books", "rakuten", "klook", "kkday", "friday", "default"):
@@ -196,40 +238,126 @@ def shorten_product_url(url: str) -> str:
     return url
 
 
-def to_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> tuple[str, bool]:
-    """回傳 (轉換後網址, 是否已套用分潤模板)。支援平台 key 與自訂 domain_templates。"""
-    if not url or not affiliate_cfg:
-        return url or "", False
+def _has_brand_home_link(platform_key: str, affiliate_cfg: dict[str, Any]) -> bool:
+    brand_home = affiliate_cfg.get("brand_home_links")
+    if not isinstance(brand_home, dict):
+        return False
+    aliases = _BRAND_HOME_LINK_ALIASES.get(platform_key, (platform_key,))
+    return any(str(brand_home.get(a) or "").strip() for a in aliases)
 
-    host = urllib.parse.urlparse(url).netloc.lower()
-    if any(k in host for k in ALREADY_TRACKED_HOSTS):
-        return url, True
 
-    target_url = shorten_product_url(url)
+def resolve_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> dict[str, Any]:
+    """解析單筆網址的分潤套用結果與未套用診斷原因（絕不印出或洩漏模板內容）。"""
+    raw_url = (url or "").strip()
+    if not raw_url:
+        return {
+            "affiliate_url": "",
+            "applied": False,
+            "source": "",
+            "platform_key": "",
+            "miss_reason": "missing_url",
+        }
 
+    host = _extract_host(raw_url)
+    if not host:
+        return {
+            "affiliate_url": raw_url,
+            "applied": False,
+            "source": "",
+            "platform_key": "",
+            "miss_reason": "invalid_url",
+        }
+
+    detected_key = detect_affiliate_key(raw_url) or ""
+
+    if is_affiliate_url(raw_url):
+        return {
+            "affiliate_url": raw_url,
+            "applied": True,
+            "source": "already_tracked",
+            "platform_key": detected_key,
+            "miss_reason": "",
+        }
+
+    target_url = shorten_product_url(raw_url)
+    if not affiliate_cfg:
+        return {
+            "affiliate_url": target_url,
+            "applied": False,
+            "source": "",
+            "platform_key": detected_key,
+            "miss_reason": f"missing_template:{detected_key}" if detected_key else f"non_affiliate_domain:{host}",
+        }
+
+    # 1. 檢查手動單品對照表（data/affiliate_links.csv，例如酷澎 Partners / 蝦皮手動短鏈）
+    manual_links = affiliate_cfg.get("manual_links")
+    if isinstance(manual_links, dict) and manual_links:
+        mapped = manual_links.get(normalize_url_key(raw_url)) or manual_links.get(normalize_url_key(target_url)) or ""
+        if mapped and is_affiliate_url(mapped):
+            return {
+                "affiliate_url": mapped,
+                "applied": True,
+                "source": "csv_map",
+                "platform_key": detected_key,
+                "miss_reason": "",
+            }
+
+    # 2. 比對自訂網域模板（精確後綴比對，避免誤配子字串）
     template = ""
-    # 1. 優先比對自訂網域模板（讓使用者零改碼就能新增任何品牌）
+    source = ""
     domain_templates = affiliate_cfg.get("domain_templates")
     if isinstance(domain_templates, dict):
         for suffix, tmpl in domain_templates.items():
-            if suffix and str(suffix).lower() in host and str(tmpl or "").strip():
+            if suffix and _host_matches_suffix(host, str(suffix)) and str(tmpl or "").strip():
                 template = str(tmpl).strip()
+                source = "domain_template"
                 break
 
-    # 2. 其次比對內建平台 key
+    # 3. 比對內建平台 key
     templates = affiliate_cfg.get("templates") if isinstance(affiliate_cfg.get("templates"), dict) else affiliate_cfg
-    if not template:
-        key = detect_affiliate_key(target_url)
-        if key and isinstance(templates, dict):
-            template = str(templates.get(key) or "").strip()
+    if not template and detected_key and isinstance(templates, dict):
+        cand = str(templates.get(detected_key) or "").strip()
+        if cand:
+            template = cand
+            source = "platform_template"
     if not template and isinstance(templates, dict):
-        template = str(templates.get("default") or "").strip()
+        cand = str(templates.get("default") or "").strip()
+        if cand:
+            template = cand
+            source = "default_template"
+
     if not template:
-        return target_url, False
+        if detected_key:
+            if _has_brand_home_link(detected_key, affiliate_cfg):
+                miss_reason = f"missing_template:{detected_key}(brand_home_link_only)"
+            else:
+                miss_reason = f"missing_template:{detected_key}"
+        else:
+            miss_reason = f"non_affiliate_domain:{host}"
+        return {
+            "affiliate_url": target_url,
+            "applied": False,
+            "source": "",
+            "platform_key": detected_key,
+            "miss_reason": miss_reason,
+        }
 
     encoded = urllib.parse.quote(target_url, safe="")
     rewritten = template.replace("{url_encoded}", encoded).replace("{url}", target_url)
-    return rewritten, rewritten != target_url
+    applied = rewritten != target_url
+    return {
+        "affiliate_url": rewritten,
+        "applied": applied,
+        "source": source if applied else "",
+        "platform_key": detected_key,
+        "miss_reason": "" if applied else f"template_unchanged:{detected_key or host}",
+    }
+
+
+def to_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> tuple[str, bool]:
+    """回傳 (轉換後網址, 是否已套用分潤模板)。支援手動對照表、平台 key 與自訂 domain_templates。"""
+    res = resolve_affiliate_url(url, affiliate_cfg)
+    return res["affiliate_url"], bool(res["applied"])
 
 
 def estimate_commission(

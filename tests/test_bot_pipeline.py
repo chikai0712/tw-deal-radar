@@ -15,6 +15,8 @@ SCRIPTS_DIR = ROOT / "scripts" / "pipeline"
 from tw_deal_radar.affiliate import (
     detect_affiliate_key,
     estimate_commission,
+    load_affiliate_config,
+    resolve_affiliate_url,
     shorten_product_url,
     to_affiliate_url,
 )
@@ -27,11 +29,16 @@ from tw_deal_radar.notifier_threads import (
     split_threads_draft,
 )
 from tw_deal_radar.platform_scrapers import (
+    MomoBlockedError,
+    ShopeeCredentialsMissingError,
     parse_etmall,
     parse_momo,
+    parse_momo_from_feebee,
     parse_pchome,
     parse_shopee,
     parse_yahoo,
+    search_momo,
+    search_shopee,
 )
 from tw_deal_radar.report_parser import aggregate_weekly_reports
 
@@ -164,6 +171,162 @@ class TestPlatformScrapers(unittest.TestCase):
         })
         self.assertEqual(len(shopee), 1)
         self.assertEqual(shopee[0]["commission_rate"], 0.06)
+
+    def test_momo_feebee_parser_and_403_fallback(self) -> None:
+        import urllib.error
+
+        feebee_html = (
+            '<a class="item_compare" href="#" data-id="momoshop:7690364" '
+            'data-title="【Tefal 特福】爵士系列30CM不沾鍋深平底鍋" data-price="790" '
+            'data-compare-found-url="https://api.feebee.com.tw/web/compare/found/?image=https%3A%2F%2Fi1.momoshop.com.tw%2Fimg1.jpg"></a>'
+            '<a class="item_compare" href="#" data-id="momoshop:7690364" '
+            'data-title="重複項目" data-price="790"></a>'
+            '<a class="item_compare" href="#" data-id="momoshop:10893868" '
+            'data-title="【Tefal 特福】法國製不沾鍋平底鍋32CM" data-price="899"></a>'
+        )
+        parsed = parse_momo_from_feebee(feebee_html)
+        self.assertEqual(len(parsed), 2)
+        self.assertEqual(parsed[0]["platform"], "momo")
+        self.assertEqual(parsed[0]["item_id"], "7690364")
+        self.assertEqual(parsed[0]["price"], 790.0)
+        self.assertEqual(parsed[0]["url"], "https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=7690364")
+        self.assertEqual(parsed[0]["image"], "https://i1.momoshop.com.tw/img1.jpg")
+        self.assertEqual(parsed[0]["source_via"], "feebee_fallback")
+
+        def fake_get_text(url: str, timeout: int = 15) -> str:
+            if "momoshop.com.tw" in url:
+                raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+            if "feebee.com.tw" in url and "s=momoshop" in url:
+                return feebee_html
+            raise AssertionError(f"unexpected url: {url}")
+
+        with patch("tw_deal_radar.platform_scrapers._http_get_text", side_effect=fake_get_text):
+            rows = search_momo("特福不沾鍋", pages=1, delay=0)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]["source_via"], "feebee_fallback")
+
+            with self.assertRaises(MomoBlockedError):
+                search_momo("特福不沾鍋", pages=1, delay=0, allow_feebee_fallback=False)
+
+    def test_shopee_missing_credentials_and_api_paths(self) -> None:
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(ShopeeCredentialsMissingError) as ctx:
+                search_shopee("特福不沾鍋", pages=1, delay=0)
+            self.assertEqual(ctx.exception.missing_keys, ["SHOPEE_APP_ID", "SHOPEE_APP_SECRET"])
+            self.assertIn("SHOPEE_APP_ID", str(ctx.exception))
+            self.assertIn("SHOPEE_APP_SECRET", str(ctx.exception))
+
+        # Only secret missing -> must NOT leak app_id value
+        with patch.dict("os.environ", {"SHOPEE_APP_ID": "MY_FAKE_APP_ID_999"}, clear=True):
+            with self.assertRaises(ShopeeCredentialsMissingError) as ctx2:
+                search_shopee("特福不沾鍋", pages=1, delay=0)
+            self.assertEqual(ctx2.exception.missing_keys, ["SHOPEE_APP_SECRET"])
+            self.assertNotIn("MY_FAKE_APP_ID_999", str(ctx2.exception))
+
+        # API error path
+        with patch.dict(
+            "os.environ",
+            {"SHOPEE_APP_ID": "dummy_id", "SHOPEE_APP_SECRET": "dummy_sec"},
+            clear=True,
+        ), patch(
+            "tw_deal_radar.platform_scrapers._http_post_json",
+            return_value={"errors": [{"message": "Invalid signature"}]},
+        ):
+            with self.assertRaises(RuntimeError) as err_ctx:
+                search_shopee("特福不沾鍋", pages=1, delay=0)
+            self.assertIn("Invalid signature", str(err_ctx.exception))
+
+        # Success path (including sales=None handling)
+        with patch.dict(
+            "os.environ",
+            {"SHOPEE_APP_ID": "dummy_id", "SHOPEE_APP_SECRET": "dummy_sec"},
+            clear=True,
+        ), patch(
+            "tw_deal_radar.platform_scrapers._http_post_json",
+            return_value={
+                "data": {
+                    "productOfferV2": {
+                        "nodes": [
+                            {
+                                "itemId": "S2",
+                                "productName": "蝦皮特福鍋",
+                                "priceMin": "699",
+                                "commissionRate": "0.05",
+                                "sales": None,
+                                "offerLink": "https://s.shopee.tw/ok123",
+                            }
+                        ],
+                        "pageInfo": {"page": 1, "limit": 20, "hasNextPage": False},
+                    }
+                }
+            },
+        ):
+            got = search_shopee("特福不沾鍋", pages=1, delay=0)
+            self.assertEqual(len(got), 1)
+            self.assertEqual(got[0]["sales_text"], "")
+            self.assertEqual(got[0]["url"], "https://s.shopee.tw/ok123")
+
+    def test_affiliate_resolve_diagnostics_csv_map_and_suffix_precision(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            cfg_file = t / "affiliate.json"
+            cfg_file.write_text(
+                json.dumps(
+                    {
+                        "templates": {
+                            "pchome": "",
+                            "coupang": "",
+                            "momo": "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl={url_encoded}",
+                        },
+                        "domain_templates": {
+                            "pchometravel.com": "https://product.mchannles.com/redirect_wa.php?k=TRV&tourl={url_encoded}",
+                        },
+                        "brand_home_links": {
+                            "coupang_tw": "https://easymall.co/dummyHome",
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            csv_file = t / "affiliate_links.csv"
+            csv_file.write_text(
+                "original_url,affiliate_url,platform,note\n"
+                "https://www.tw.coupang.com/products/164221396434950,https://link.coupang.com/a/valid123,coupang,Tefal\n"
+                "https://www.tw.coupang.com/products/999,https://example.com/not-affiliate,coupang,BadLink\n",
+                encoding="utf-8",
+            )
+            with patch.dict("os.environ", {}, clear=True):
+                cfg = load_affiliate_config(path=cfg_file, links_csv_path=csv_file)
+
+            # PChome 24h must NOT match pchometravel.com and clearly reports missing_template:pchome
+            r_pc = resolve_affiliate_url("https://24h.pchome.com.tw/prod/DMAXBD-A900KCKBU", cfg)
+            self.assertFalse(r_pc["applied"])
+            self.assertEqual(r_pc["miss_reason"], "missing_template:pchome")
+
+            # Coupang product without CSV match reports brand_home_link_only (never fakes homepage as product link)
+            r_cp_miss = resolve_affiliate_url("https://www.tw.coupang.com/srp/tefal", cfg)
+            self.assertFalse(r_cp_miss["applied"])
+            self.assertEqual(r_cp_miss["miss_reason"], "missing_template:coupang(brand_home_link_only)")
+
+            # Coupang product WITH valid link.coupang.com entry in affiliate_links.csv succeeds (even without www.)
+            r_cp_hit = resolve_affiliate_url("https://tw.coupang.com/products/164221396434950?utm_source=test", cfg)
+            self.assertTrue(r_cp_hit["applied"])
+            self.assertEqual(r_cp_hit["source"], "csv_map")
+            self.assertEqual(r_cp_hit["affiliate_url"], "https://link.coupang.com/a/valid123")
+
+            # CSV entry pointing to non-affiliate host is rejected to protect exit 4 gate
+            r_cp_bad = resolve_affiliate_url("https://www.tw.coupang.com/products/999", cfg)
+            self.assertFalse(r_cp_bad["applied"])
+
+            # EXTRA_TRACKED_HOSTS (shoppingfun.co) recognized as already tracked
+            r_extra = resolve_affiliate_url("https://shoppingfun.co/31AbC", cfg)
+            self.assertTrue(r_extra["applied"])
+            self.assertEqual(r_extra["source"], "already_tracked")
+
+            # Non-ecommerce aggregator URL reports non_affiliate_domain
+            r_fp = resolve_affiliate_url("https://www.findprice.com.tw/g/neoflam%20momo", cfg)
+            self.assertFalse(r_fp["applied"])
+            self.assertEqual(r_fp["miss_reason"], "non_affiliate_domain:www.findprice.com.tw")
 
 
 class TestComplianceLinter(unittest.TestCase):
@@ -371,6 +534,146 @@ class TestZeroTokenPipelineEndToEnd(unittest.TestCase):
             self.assertEqual(items[0]["merchant"], "Yahoo 購物")
             self.assertEqual(counts.get("分潤平台(yahoo)"), 1)
             self.assertNotIn("分潤平台(momo)", counts)
+
+    def test_stage1_diagnostics_for_shopee_missing_creds_and_momo_feebee_switch(self) -> None:
+        import importlib.util
+        import io
+        from contextlib import redirect_stderr
+
+        spec = importlib.util.spec_from_file_location("stage1_fetch_diag", SCRIPTS_DIR / "1_fetch_deals.py")
+        mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mod)
+
+        momo_calls: list[tuple[str, bool]] = []
+
+        def fake_momo(kw, pages=1, delay=0, prefer_feebee=False):
+            momo_calls.append((kw, prefer_feebee))
+            return [
+                {
+                    "platform": "momo",
+                    "item_id": f"M_{kw}",
+                    "name": f"momo {kw}",
+                    "price": 799.0,
+                    "reviews": 0,
+                    "url": f"https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code={len(momo_calls)}",
+                    "is_ad": False,
+                    "sales_text": "Feebee 公開比價源",
+                    "source_via": "feebee_fallback",
+                }
+            ]
+
+        def fake_shopee_missing(kw, pages=1, limit=20, delay=0):
+            raise ShopeeCredentialsMissingError(
+                "缺少環境變數 SHOPEE_APP_ID, SHOPEE_APP_SECRET",
+                missing_keys=["SHOPEE_APP_ID", "SHOPEE_APP_SECRET"],
+            )
+
+        diags: dict = {}
+        err_buf = io.StringIO()
+        with patch.object(mod, "search_momo", side_effect=fake_momo), patch.object(
+            mod, "search_shopee", side_effect=fake_shopee_missing
+        ), redirect_stderr(err_buf):
+            items, counts = mod.fetch_affiliate_platform_deals(
+                ["特福不沾鍋", "洗衣球"],
+                platforms=("momo", "shopee"),
+                diagnostics_out=diags,
+            )
+
+        stderr_text = err_buf.getvalue()
+        self.assertEqual(len(items), 2)
+        self.assertEqual(counts.get("分潤平台(momo)"), 2)
+        # Second keyword switches to prefer_feebee=True so momo is not hammered again
+        self.assertEqual(momo_calls, [("特福不沾鍋", False), ("洗衣球", True)])
+        self.assertEqual(diags["momo"]["status"], "feebee_fallback")
+        self.assertEqual(diags["shopee"]["status"], "missing_credentials")
+        self.assertEqual(diags["shopee"]["missing_env_keys"], ["SHOPEE_APP_ID", "SHOPEE_APP_SECRET"])
+        self.assertIn("[momo]", stderr_text)
+        self.assertIn("[shopee]", stderr_text)
+        self.assertIn("SHOPEE_APP_ID", stderr_text)
+
+    def test_stage2_zero_affiliate_items_have_zero_effective_commission_and_honest_ranking(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("stage2_calc_aff", SCRIPTS_DIR / "2_calc_metrics.py")
+        mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mod)
+
+        aff_cfg = {
+            "templates": {
+                "yahoo": "https://product.mchannles.com/redirect_wa.php?k=TESTK&tourl={url_encoded}",
+                "pchome": "",
+                "coupang": "",
+            },
+            "brand_home_links": {"coupang_tw": "https://easymall.co/dummyHome"},
+            "commission_rates": {"yahoo": 0.03, "pchome": 0.02, "coupang": 0.04},
+        }
+        raw_items = [
+            {
+                "id": "pc_noaff",
+                "merchant": "PChome 24h",
+                "title": "PChome 測試掃地機",
+                "buy_price": 10000.0,
+                "url": "https://24h.pchome.com.tw/prod/DMAXBD-A900KCKBU",
+                "verification_status": "verified_cheaper",
+            },
+            {
+                "id": "yh_aff",
+                "merchant": "Yahoo 購物",
+                "title": "Yahoo 測試除濕機",
+                "buy_price": 6000.0,
+                "url": "https://tw.buy.yahoo.com/gdsale/gdsale.asp?gdid=11819200",
+                "verification_status": "verified_cheaper",
+            },
+            {
+                "id": "cp_noaff",
+                "merchant": "酷澎 Coupang",
+                "title": "酷澎測試不沾鍋",
+                "buy_price": 900.0,
+                "url": "https://www.tw.coupang.com/products/123456",
+                "verification_status": "unverified",
+            },
+        ]
+        res = mod.score_deals(raw_items, skip_verify=True, aff_cfg=aff_cfg, top_n=10)
+        items = res["items"]
+        by_id = {it["id"]: it for it in items}
+
+        # Verified Yahoo (with real affiliate link) MUST outrank verified PChome (0 affiliate)
+        self.assertEqual(items[0]["id"], "yh_aff")
+        self.assertGreater(by_id["yh_aff"]["calc_score"], by_id["pc_noaff"]["calc_score"])
+
+        # 0-affiliate PChome & Coupang MUST report 0 effective commission while preserving theoretical reference
+        self.assertFalse(by_id["pc_noaff"]["affiliate_applied"])
+        self.assertEqual(by_id["pc_noaff"]["commission_rate"], 0.0)
+        self.assertEqual(by_id["pc_noaff"]["commission_pct"], 0.0)
+        self.assertEqual(by_id["pc_noaff"]["est_commission_ntd"], 0.0)
+        self.assertEqual(by_id["pc_noaff"]["theoretical_commission_pct"], 2.0)
+        self.assertEqual(by_id["pc_noaff"]["theoretical_est_commission_ntd"], 200.0)
+        self.assertEqual(by_id["pc_noaff"]["affiliate_miss_reason"], "missing_template:pchome")
+
+        self.assertFalse(by_id["cp_noaff"]["affiliate_applied"])
+        self.assertEqual(by_id["cp_noaff"]["est_commission_ntd"], 0.0)
+        self.assertEqual(by_id["cp_noaff"]["theoretical_commission_pct"], 4.0)
+        self.assertEqual(by_id["cp_noaff"]["affiliate_miss_reason"], "missing_template:coupang(brand_home_link_only)")
+
+        # Yahoo keeps real effective commission
+        self.assertTrue(by_id["yh_aff"]["affiliate_applied"])
+        self.assertEqual(by_id["yh_aff"]["commission_pct"], 3.0)
+        self.assertEqual(by_id["yh_aff"]["est_commission_ntd"], 180.0)
+
+        # affiliate_stats accurately reports counts and missing templates
+        self.assertEqual(res["affiliate_stats"]["top_applied"], 1)
+        self.assertEqual(res["affiliate_stats"]["top_unapplied"], 2)
+        self.assertEqual(res["affiliate_stats"]["unapplied_reasons"]["missing_template:pchome"], 1)
+
+        # min_commission uses EFFECTIVE commission (filters out 0-affiliate PChome even though theoretical is $200)
+        res_min = mod.score_deals(raw_items, skip_verify=True, aff_cfg=aff_cfg, min_commission=50.0, top_n=10)
+        self.assertEqual([it["id"] for it in res_min["items"]], ["yh_aff"])
+
+        # affiliate_only filters strictly to affiliate_applied=True
+        res_only = mod.score_deals(raw_items, skip_verify=True, aff_cfg=aff_cfg, affiliate_only=True, top_n=10)
+        self.assertEqual([it["id"] for it in res_only["items"]], ["yh_aff"])
 
 
 class TestThreadsNotifier(unittest.TestCase):

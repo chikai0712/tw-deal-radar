@@ -20,7 +20,12 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tw_deal_radar.affiliate import estimate_commission, is_affiliate_url, load_affiliate_config, to_affiliate_url
+from tw_deal_radar.affiliate import (
+    estimate_commission,
+    is_affiliate_url,
+    load_affiliate_config,
+    resolve_affiliate_url,
+)
 from tw_deal_radar.price_verifier import verify_digest_deals
 from tw_deal_radar.url_shortener import AffiliateUrlShortener, load_shortener_config
 
@@ -43,30 +48,46 @@ def _normalize_item(item: dict[str, Any], aff_cfg: dict[str, Any]) -> dict[str, 
         out["original_price"] = ""
 
     url = str(out.get("url") or "")
-    aff_url, is_aff = to_affiliate_url(url, aff_cfg)
-    out["affiliate_url"] = aff_url
+    aff_res = resolve_affiliate_url(url, aff_cfg)
+    is_aff = bool(aff_res["applied"])
+    out["affiliate_url"] = aff_res["affiliate_url"]
     out["affiliate_applied"] = is_aff
+    out["affiliate_source"] = aff_res["source"]
+    out["affiliate_miss_reason"] = aff_res["miss_reason"]
 
+    platform_hint = aff_res["platform_key"] or str(out.get("merchant") or out.get("source_platform") or url)
     comm = estimate_commission(
         price=buy_price,
-        platform_or_url=str(out.get("merchant") or out.get("source_platform") or url),
+        platform_or_url=platform_hint,
         explicit_rate=out.get("commission_rate"),
         commission_rates=aff_cfg.get("commission_rates"),
     )
     out["platform_key"] = comm["platform_key"]
-    out["commission_rate"] = comm["commission_rate"]
-    out["commission_pct"] = comm["commission_pct"]
-    out["est_commission_ntd"] = comm["est_commission_ntd"]
+    # 保留理論平台佣金供營運參考（例如評估補申請 PChome / 酷澎聯盟的潛在收益）
+    out["theoretical_commission_rate"] = comm["commission_rate"]
+    out["theoretical_commission_pct"] = comm["commission_pct"]
+    out["theoretical_est_commission_ntd"] = comm["est_commission_ntd"]
+    # 實際有效分潤欄位誠實反映 affiliate_applied：未套上分潤連結時一律為 0，絕不誤導排序與選品
+    if is_aff:
+        out["commission_rate"] = comm["commission_rate"]
+        out["commission_pct"] = comm["commission_pct"]
+        out["est_commission_ntd"] = comm["est_commission_ntd"]
+    else:
+        out["commission_rate"] = 0.0
+        out["commission_pct"] = 0.0
+        out["est_commission_ntd"] = 0.0
     return out
 
 
 def _score_item(item: dict[str, Any]) -> float:
-    """純數學綜合分數（0-Token）：優先實貨淨利、跨平台實測價差、預估分潤與熱度。"""
+    """純數學綜合分數（0-Token）：優先實貨淨利、跨平台實測價差、實際有效分潤與熱度。"""
     score = 0.0
     net_profit = float(item.get("est_net_profit") or 0.0)
     spread = float(item.get("spread_amount") or 0.0)
     disc_pct = float(item.get("discount_pct") or 0.0)
-    est_comm = float(item.get("est_commission_ntd") or 0.0)
+    affiliate_applied = bool(item.get("affiliate_applied"))
+    # 未實際套用分潤連結時，分潤加權一律為 0（絕不拿理論佣金幫 0 分潤商品灌分）
+    eff_comm = float(item.get("est_commission_ntd") or 0.0) if affiliate_applied else 0.0
     push = float(item.get("push") or 0.0)
     status = item.get("verification_status") or ""
 
@@ -80,14 +101,31 @@ def _score_item(item: dict[str, Any]) -> float:
     score += min(40.0, max(0.0, net_profit) / 10.0)
     score += min(25.0, max(0.0, spread) / 40.0)
     score += min(15.0, max(0.0, disc_pct) * 0.6)
-    score += min(15.0, max(0.0, est_comm) / 5.0)
+    score += min(15.0, max(0.0, eff_comm) / 5.0)
     score += min(15.0, max(0.0, push) * 0.2)
-    # 通過核實且已套用專屬分潤追蹤鏈的商品適度加權，優先浮上 Top 30（絕不放行假特價）
-    if item.get("affiliate_applied") and status == "verified_cheaper":
-        score += 12.0
-    elif item.get("affiliate_applied") and status != "overpriced":
-        score += 4.0
+    # 通過核實且已套用專屬分潤追蹤鏈的商品優先浮上 Top 30（絕不放行假特價）
+    if affiliate_applied and status == "verified_cheaper":
+        score += 25.0
+    elif affiliate_applied and status != "overpriced":
+        score += 15.0
     return round(score, 2)
+
+
+def _summarize_affiliate_stats(all_items: list[dict[str, Any]], top_items: list[dict[str, Any]]) -> dict[str, Any]:
+    miss_reasons: dict[str, int] = {}
+    for it in all_items:
+        if not it.get("affiliate_applied"):
+            reason = str(it.get("affiliate_miss_reason") or "unknown")
+            miss_reasons[reason] = miss_reasons.get(reason, 0) + 1
+    top_applied = sum(1 for it in top_items if it.get("affiliate_applied"))
+    all_applied = sum(1 for it in all_items if it.get("affiliate_applied"))
+    return {
+        "total_applied": all_applied,
+        "total_unapplied": len(all_items) - all_applied,
+        "top_applied": top_applied,
+        "top_unapplied": len(top_items) - top_applied,
+        "unapplied_reasons": dict(sorted(miss_reasons.items(), key=lambda kv: (-kv[1], kv[0]))),
+    }
 
 
 def _compute_fingerprint(items: list[dict[str, Any]]) -> str:
@@ -111,6 +149,7 @@ def score_deals(
     skip_verify: bool = False,
     min_score: float = 0.0,
     min_commission: float = 0.0,
+    affiliate_only: bool = False,
     top_n: int = 30,
     aff_cfg: dict[str, Any] | None = None,
     shortener: AffiliateUrlShortener | None = None,
@@ -139,11 +178,15 @@ def score_deals(
         if bp is not None and bp <= 0:
             filtered_below_threshold += 1
             continue
+        if affiliate_only and not it.get("affiliate_applied"):
+            filtered_below_threshold += 1
+            continue
         it["calc_score"] = _score_item(it)
         if it["calc_score"] < min_score:
             filtered_below_threshold += 1
             continue
-        if min_commission > 0 and (it.get("est_commission_ntd") or 0.0) < min_commission and (it.get("est_net_profit") or 0.0) < 60:
+        eff_comm = float(it.get("est_commission_ntd") or 0.0) if it.get("affiliate_applied") else 0.0
+        if min_commission > 0 and eff_comm < min_commission and (it.get("est_net_profit") or 0.0) < 60:
             filtered_below_threshold += 1
             continue
         scored.append(it)
@@ -151,12 +194,14 @@ def score_deals(
     scored.sort(
         key=lambda x: (
             float(x.get("calc_score") or 0.0),
+            1 if x.get("affiliate_applied") else 0,
+            float(x.get("est_commission_ntd") or 0.0) if x.get("affiliate_applied") else 0.0,
             float(x.get("est_net_profit") or 0.0),
-            float(x.get("est_commission_ntd") or 0.0),
         ),
         reverse=True,
     )
     top_items = scored[:top_n]
+    affiliate_stats = _summarize_affiliate_stats(verified_items, top_items)
 
     # Pre-publish URL compression: only compress verified affiliate URLs in Top N
     should_shorten = bool(
@@ -202,6 +247,7 @@ def score_deals(
         "filtered_below_threshold": filtered_below_threshold,
         "top_count": len(top_items),
         "verification_stats": verify_stats,
+        "affiliate_stats": affiliate_stats,
         "shortener_stats": shortener_stats,
         "fingerprint": _compute_fingerprint(top_items),
         "items": top_items,
@@ -215,7 +261,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", default=str(ROOT / "data" / "scored"), help="輸出目錄（預設 data/scored）")
     parser.add_argument("--top", type=int, default=30, help="輸出前 N 筆候選給 AI 選品（預設 30）")
     parser.add_argument("--min-score", type=float, default=0.0, help="最低綜合分數門檻")
-    parser.add_argument("--min-commission", type=float, default=0.0, help="最低預估佣金門檻（NT$）")
+    parser.add_argument("--min-commission", type=float, default=0.0, help="最低實際有效預估佣金門檻（NT$）")
+    parser.add_argument("--affiliate-only", action="store_true", help="僅保留已套用真實分潤連結的商品（affiliate_applied=true）")
     parser.add_argument("--skip-verify", action="store_true", help="略過線上跨網比價（離線測試用）")
     parser.add_argument("--precheck", action="store_true", help="Orca 排程前置檢查：無新資料／無異動時回傳 exit code 10 跳過 AI")
     parser.add_argument("--shorten-urls", action="store_true", help="對 Top N 已套用分潤的商品連結執行短網址壓縮（保留原 affiliate_url）")
@@ -246,10 +293,25 @@ def main(argv: list[str] | None = None) -> int:
         skip_verify=args.skip_verify,
         min_score=args.min_score,
         min_commission=args.min_commission,
+        affiliate_only=bool(args.affiliate_only),
         top_n=args.top,
         shortener=shortener,
         shorten_urls=bool(args.shorten_urls),
     )
+
+    aff_stats = result["affiliate_stats"]
+    if aff_stats["top_unapplied"] > 0:
+        missing_parts = [
+            f"{reason}={cnt}"
+            for reason, cnt in aff_stats["unapplied_reasons"].items()
+            if reason.startswith("missing_template:")
+        ]
+        detail = f"（缺分潤模板：{', '.join(missing_parts)}）" if missing_parts else ""
+        print(
+            f"  [分潤診斷] Top {result['top_count']} 含 {aff_stats['top_applied']} 筆已套用分潤 / "
+            f"{aff_stats['top_unapplied']} 筆未套用{detail}",
+            file=sys.stderr,
+        )
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -281,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
                 "ok": True,
                 "output": str(out_file),
                 "top_count": result["top_count"],
+                "affiliate_applied_in_top": aff_stats["top_applied"],
+                "affiliate_stats": aff_stats,
                 "rejected_fake_or_overpriced": result["verification_stats"]["rejected_fake_or_overpriced"],
                 "changed": changed,
                 "fingerprint": result["fingerprint"][:12],
