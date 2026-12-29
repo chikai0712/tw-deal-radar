@@ -82,15 +82,96 @@ def resolve_threads_credentials(
 
 
 def split_threads_draft(raw_text: str, explicit_reply: str = "") -> tuple[str, str]:
-    """將草稿切分為 (主文, 第一則回覆)。支援 ---REPLY--- 分隔線或獨立回覆檔。"""
+    """將草稿切分為 (主文, 回覆原文)。支援 ---REPLY--- 分隔線或獨立回覆檔。
+
+    不做靜默字數截斷，確保呼叫端可完整檢視所有分潤連結，再由 split_reply_chunks 安全分段。
+    """
     text = (raw_text or "").strip()
     reply = (explicit_reply or "").strip()
     if REPLY_SEPARATOR in text:
         parts = text.split(REPLY_SEPARATOR, 1)
         main_body = parts[0].strip()
         parsed_reply = parts[1].strip()
-        return main_body[:THREADS_MAX_CHARS], (reply or parsed_reply)[:THREADS_MAX_CHARS]
-    return text[:THREADS_MAX_CHARS], reply[:THREADS_MAX_CHARS]
+        return main_body, (reply or parsed_reply)
+    return text, reply
+
+
+def _expand_oversized_line(line: str, budget: int) -> list[str]:
+    """若單行超過單則預算，優先把『商品名 + URL』拆成兩行，絕不從網址中間截斷。"""
+    if len(line) <= budget:
+        return [line]
+
+    m = URL_RE.search(line)
+    if m:
+        before = line[: m.start()].strip()
+        url_part = line[m.start() : m.end()]
+        after = line[m.end() :].strip()
+        parts = [p for p in (before, url_part, after) if p]
+        if len(parts) > 1 and all(len(p) <= budget for p in parts):
+            return parts
+
+    raise ValueError(
+        f"回覆內有單行內容達 {len(line)} 字，超過單則安全上限 {budget} 字；"
+        "為避免截斷分潤連結已中止，請縮短該網址或分行。"
+    )
+
+
+def _pack_lines_into_chunks(lines: list[str], budget: int) -> list[str]:
+    """依行打包成多個不超過 budget 字的區塊，保留行順序且不切斷任何一行。"""
+    expanded: list[str] = []
+    for raw_line in lines:
+        expanded.extend(_expand_oversized_line(raw_line, budget))
+
+    chunks: list[str] = []
+    buf: list[str] = []
+    for line in expanded:
+        if not buf and not line.strip():
+            continue
+        candidate = "\n".join(buf + [line]).strip()
+        if len(candidate) <= budget:
+            buf.append(line)
+        else:
+            if buf:
+                chunks.append("\n".join(buf).strip())
+            buf = [line] if line.strip() else []
+    if buf:
+        tail = "\n".join(buf).strip()
+        if tail:
+            chunks.append(tail)
+    return chunks
+
+
+def split_reply_chunks(reply_text: str, max_chars: int = THREADS_MAX_CHARS) -> list[str]:
+    """將 Threads 回覆安全分段（每則 <= max_chars 字），絕不截斷網址或漏掉商品。
+
+    - <= max_chars：原樣回傳 1 則（不加序號）。
+    - > max_chars：按行切分為多則串接回覆，並自動加上 (1/N)、(2/N)... 標記。
+    """
+    text = (reply_text or "").strip()
+    if not text:
+        return []
+    if len(text) <= max_chars:
+        return [text]
+
+    lines = text.splitlines()
+    # 先以預留 "(9/9)\n" (6 字) 試算，若總段數 >= 10 再用實際最大前綴寬度重算一次
+    reserve = 8
+    for _ in range(3):
+        budget = max_chars - reserve
+        if budget <= 20:
+            raise ValueError(f"max_chars={max_chars} 過小，無法安全分段")
+        bodies = _pack_lines_into_chunks(lines, budget)
+        total = len(bodies)
+        needed_reserve = len(f"({total}/{total})\n")
+        if needed_reserve <= reserve:
+            if total == 1:
+                return bodies
+            formatted = [f"({idx}/{total})\n{body}" for idx, body in enumerate(bodies, start=1)]
+            if all(len(c) <= max_chars for c in formatted):
+                return formatted
+        reserve = needed_reserve
+
+    raise ValueError("無法在字數上限內完成 Threads 回覆分段")
 
 
 def _get_json(url: str, timeout: int = 30) -> dict[str, Any]:
@@ -148,14 +229,33 @@ def publish_threads_post_with_reply(
     fallback_env_file: Optional[Path] = None,
     reply_delay_sec: float = 6.0,
 ) -> dict[str, Any]:
-    """發布 Threads 純文字主文＋自動第一則回覆（預設 dry_run=True，不對外發文）。"""
-    main_clean = (main_text or "").strip()[:THREADS_MAX_CHARS]
-    reply_clean = (reply_text or "").strip()[:THREADS_MAX_CHARS]
+    """發布 Threads 純文字主文＋自動串接回覆（超過 500 字自動安全分段，絕不截斷連結）。"""
+    main_clean = (main_text or "").strip()
+    reply_clean = (reply_text or "").strip()
     if not main_clean:
         return {"ok": False, "error": "Threads 主文內容為空"}
+    if len(main_clean) > THREADS_MAX_CHARS:
+        return {
+            "ok": False,
+            "error": (
+                f"Threads 主文長度 {len(main_clean)} 字超過 {THREADS_MAX_CHARS} 字上限，"
+                "為避免靜默截斷已拒絕發布，請精簡主文。"
+            ),
+            "main_chars": len(main_clean),
+            "max_chars": THREADS_MAX_CHARS,
+        }
+
+    try:
+        reply_chunks = split_reply_chunks(reply_clean, max_chars=THREADS_MAX_CHARS)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
 
     creds = resolve_threads_credentials(env_file=env_file, fallback_env_file=fallback_env_file)
     has_external_url_in_main = bool(URL_RE.search(main_clean))
+    chunk_summaries = [
+        {"index": idx, "chars": len(ch), "preview": ch}
+        for idx, ch in enumerate(reply_chunks, start=1)
+    ]
 
     if dry_run:
         return {
@@ -165,9 +265,11 @@ def publish_threads_post_with_reply(
             "token_configured": bool(creds["access_token"]),
             "main_chars": len(main_clean),
             "reply_chars": len(reply_clean),
+            "reply_chunk_count": len(reply_chunks),
+            "reply_chunks": chunk_summaries,
             "warning_url_in_main": has_external_url_in_main,
             "main_preview": main_clean,
-            "reply_preview": reply_clean,
+            "reply_preview": reply_chunks[0] if reply_chunks else "",
         }
 
     token = creds["access_token"]
@@ -187,49 +289,61 @@ def publish_threads_post_with_reply(
     )
     post_id = str(pub_main.get("id") or "")
 
-    # 2. 若有第一則回覆（放分潤連結＋分潤揭露），自動自回避免主文限流
-    reply_id = ""
+    # 2. 若有回覆（放分潤連結＋分潤揭露），依序串接發佈所有分段，避免主文限流與截斷連結
+    reply_ids: list[str] = []
     reply_warning = ""
-    if post_id and reply_clean:
-        if reply_delay_sec > 0:
-            time.sleep(reply_delay_sec)
-        try:
-            c_rep = _post_form(
-                f"{THREADS_API_BASE}/{user_id}/threads",
-                {
-                    "media_type": "TEXT",
-                    "text": reply_clean,
-                    "reply_to_id": post_id,
-                    "access_token": token,
-                },
-            )
-            rep_cid = str(c_rep["id"])
-            last_err: Optional[Exception] = None
-            for wait_s in (4, 6, 8):
-                if reply_delay_sec > 0:
-                    time.sleep(wait_s)
-                try:
-                    pub_rep = _post_form(
-                        f"{THREADS_API_BASE}/{user_id}/threads_publish",
-                        {"creation_id": rep_cid, "access_token": token},
-                    )
-                    reply_id = str(pub_rep.get("id") or "")
-                    last_err = None
-                    break
-                except Exception as exc:
-                    last_err = exc
-            if last_err is not None:
-                raise last_err
-        except Exception as exc:
-            reply_warning = f"主貼文已發布，但自動回覆分潤連結失敗：{exc}"
+    if post_id and reply_chunks:
+        parent_id = post_id
+        for idx, chunk_text in enumerate(reply_chunks, start=1):
+            if reply_delay_sec > 0:
+                time.sleep(reply_delay_sec)
+            try:
+                c_rep = _post_form(
+                    f"{THREADS_API_BASE}/{user_id}/threads",
+                    {
+                        "media_type": "TEXT",
+                        "text": chunk_text,
+                        "reply_to_id": parent_id,
+                        "access_token": token,
+                    },
+                )
+                rep_cid = str(c_rep["id"])
+                last_err: Optional[Exception] = None
+                chunk_reply_id = ""
+                for wait_s in (4, 6, 8):
+                    if reply_delay_sec > 0:
+                        time.sleep(wait_s)
+                    try:
+                        pub_rep = _post_form(
+                            f"{THREADS_API_BASE}/{user_id}/threads_publish",
+                            {"creation_id": rep_cid, "access_token": token},
+                        )
+                        chunk_reply_id = str(pub_rep.get("id") or "")
+                        last_err = None
+                        break
+                    except Exception as exc:
+                        last_err = exc
+                if last_err is not None:
+                    raise last_err
+                if chunk_reply_id:
+                    reply_ids.append(chunk_reply_id)
+                    parent_id = chunk_reply_id
+            except Exception as exc:
+                reply_warning = (
+                    f"主貼文已發布，但第 {idx}/{len(reply_chunks)} 則回覆分潤連結失敗：{exc}"
+                )
+                break
 
     return {
         "ok": True,
         "dry_run": False,
         "credential_source": creds["source"],
         "threads_post_id": post_id,
-        "threads_reply_id": reply_id,
+        "threads_reply_id": reply_ids[0] if reply_ids else "",
+        "threads_reply_ids": reply_ids,
+        "reply_chunk_count": len(reply_chunks),
+        "reply_chunks": chunk_summaries,
         "reply_warning": reply_warning,
         "main_preview": main_clean,
-        "reply_preview": reply_clean,
+        "reply_preview": reply_chunks[0] if reply_chunks else "",
     }

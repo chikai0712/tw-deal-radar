@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.parse
 from pathlib import Path
 from typing import Any, Optional
 
 from .config import PROJECT_ROOT
+
+_YAHOO_GDSALE_SLUG_RE = re.compile(r"^/gdsale/.+-(\d{5,})\.html$", re.IGNORECASE)
 
 DOMAIN_MAP: tuple[tuple[str, str], ...] = (
     ("pchome.com.tw", "pchome"),
@@ -173,6 +176,26 @@ def load_affiliate_config(path: Optional[Path] = None) -> dict[str, Any]:
     return data
 
 
+def shorten_product_url(url: str) -> str:
+    """縮短過長的電商中文 slug 網址，避免社群平台（如 Threads 500 字上限）發佈時撐爆字數。
+
+    目前處理：
+      - Yahoo 購物中心長中文 slug：
+        https://tw.buy.yahoo.com/gdsale/<中文slug>-11627634.html
+        -> https://tw.buy.yahoo.com/gdsale/gdsale.asp?gdid=11627634
+        （已實測 Yahoo 直連 HTTP 200 與通路王 Deep Link HTTP 302 皆正常跳轉）
+    """
+    if not url:
+        return ""
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.netloc.lower()
+    if host == "tw.buy.yahoo.com":
+        m = _YAHOO_GDSALE_SLUG_RE.match(parsed.path)
+        if m:
+            return f"https://tw.buy.yahoo.com/gdsale/gdsale.asp?gdid={m.group(1)}"
+    return url
+
+
 def to_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> tuple[str, bool]:
     """回傳 (轉換後網址, 是否已套用分潤模板)。支援平台 key 與自訂 domain_templates。"""
     if not url or not affiliate_cfg:
@@ -181,6 +204,8 @@ def to_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> tuple
     host = urllib.parse.urlparse(url).netloc.lower()
     if any(k in host for k in ALREADY_TRACKED_HOSTS):
         return url, True
+
+    target_url = shorten_product_url(url)
 
     template = ""
     # 1. 優先比對自訂網域模板（讓使用者零改碼就能新增任何品牌）
@@ -194,17 +219,17 @@ def to_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> tuple
     # 2. 其次比對內建平台 key
     templates = affiliate_cfg.get("templates") if isinstance(affiliate_cfg.get("templates"), dict) else affiliate_cfg
     if not template:
-        key = detect_affiliate_key(url)
+        key = detect_affiliate_key(target_url)
         if key and isinstance(templates, dict):
             template = str(templates.get(key) or "").strip()
     if not template and isinstance(templates, dict):
         template = str(templates.get("default") or "").strip()
     if not template:
-        return url, False
+        return target_url, False
 
-    encoded = urllib.parse.quote(url, safe="")
-    rewritten = template.replace("{url_encoded}", encoded).replace("{url}", url)
-    return rewritten, rewritten != url
+    encoded = urllib.parse.quote(target_url, safe="")
+    rewritten = template.replace("{url_encoded}", encoded).replace("{url}", target_url)
+    return rewritten, rewritten != target_url
 
 
 def estimate_commission(
