@@ -14,7 +14,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Optional
 
-from .config import PROJECT_ROOT
+from .config import PROJECT_ROOT, get_coupang_api_env
 from .link_guard import AFFILIATE_LINKS_CSV, load_affiliate_map, normalize_url_key
 
 _YAHOO_GDSALE_SLUG_RE = re.compile(r"^/gdsale/.+-(\d{5,})\.html$", re.IGNORECASE)
@@ -27,6 +27,7 @@ DOMAIN_MAP: tuple[tuple[str, str], ...] = (
     ("tw.mall.yahoo.com", "yahoo"),
     ("etmall.com.tw", "etmall"),
     ("coupang.com", "coupang"),
+    ("coupa.ng", "coupang"),
     ("shopee.tw", "shopee"),
     ("shope.ee", "shopee"),
     ("jd.com", "jd"),
@@ -76,6 +77,7 @@ ALREADY_TRACKED_HOSTS: tuple[str, ...] = (
     "joymall.co",
     "gamepark.com.tw",
     "link.coupang.com",
+    "coupa.ng",
 )
 
 # Additional iChannels / affiliate redirector hosts recognized by the publish gate.
@@ -183,6 +185,8 @@ def load_affiliate_config(
         "domain_templates": {},
         "brand_home_links": {},
         "manual_links": {},
+        "coupang_deeplinks": {},
+        "coupang_api_missing_keys": [],
         "commission_rates": dict(DEFAULT_COMMISSION_RATES),
     }
     if cfg_path.exists():
@@ -215,6 +219,15 @@ def load_affiliate_config(
         env_val = os.getenv(f"TW_DEAL_AFFILIATE_{key.upper()}", "").strip()
         if env_val:
             data["templates"][key] = env_val
+
+    # 記錄 Coupang Partners Deeplink API 環境變數缺漏診斷（僅記鍵名，絕不存放金鑰值）
+    cp_env = get_coupang_api_env()
+    cp_missing: list[str] = []
+    if not cp_env["access_key"]:
+        cp_missing.append("COUPANG_ACCESS_KEY")
+    if not cp_env["secret_key"]:
+        cp_missing.append("COUPANG_SECRET_KEY")
+    data["coupang_api_missing_keys"] = cp_missing
     return data
 
 
@@ -327,9 +340,60 @@ def resolve_affiliate_url(url: str, affiliate_cfg: Optional[dict[str, Any]]) -> 
             source = "default_template"
 
     if not template:
+        # 4. Coupang Partners Deeplink API 批次轉換結果（限酷澎網域且須通過 is_affiliate_url 檢核）
+        if detected_key == "coupang":
+            norm_raw = normalize_url_key(raw_url)
+            norm_target = normalize_url_key(target_url)
+            coupang_deeplinks = affiliate_cfg.get("coupang_deeplinks")
+            if isinstance(coupang_deeplinks, dict) and coupang_deeplinks:
+                api_mapped = (
+                    coupang_deeplinks.get(raw_url)
+                    or coupang_deeplinks.get(target_url)
+                    or (coupang_deeplinks.get(norm_raw) if norm_raw else "")
+                    or (coupang_deeplinks.get(norm_target) if norm_target else "")
+                    or ""
+                )
+                api_mapped = str(api_mapped).strip()
+                if api_mapped and is_affiliate_url(api_mapped):
+                    return {
+                        "affiliate_url": api_mapped,
+                        "applied": True,
+                        "source": "coupang_deeplink_api",
+                        "platform_key": detected_key,
+                        "miss_reason": "",
+                    }
+
+            cp_item_errors = affiliate_cfg.get("coupang_api_item_errors")
+            if isinstance(cp_item_errors, dict) and cp_item_errors:
+                item_err = (
+                    cp_item_errors.get(raw_url)
+                    or (cp_item_errors.get(norm_raw) if norm_raw else "")
+                    or (cp_item_errors.get(norm_target) if norm_target else "")
+                    or ""
+                )
+                if item_err:
+                    return {
+                        "affiliate_url": target_url,
+                        "applied": False,
+                        "source": "",
+                        "platform_key": detected_key,
+                        "miss_reason": f"coupang_deeplink_api_error:{item_err}",
+                    }
+
         if detected_key:
             if _has_brand_home_link(detected_key, affiliate_cfg):
                 miss_reason = f"missing_template:{detected_key}(brand_home_link_only)"
+            elif detected_key == "coupang" and affiliate_cfg.get("coupang_api_missing_keys"):
+                missing_keys = [
+                    str(k).strip()
+                    for k in affiliate_cfg["coupang_api_missing_keys"]
+                    if str(k).strip()
+                ]
+                miss_reason = (
+                    f"missing_template:coupang(missing_env:{','.join(missing_keys)})"
+                    if missing_keys
+                    else "missing_template:coupang"
+                )
             else:
                 miss_reason = f"missing_template:{detected_key}"
         else:

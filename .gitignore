@@ -14,6 +14,8 @@ data/stats/
 data/reports_in/
 data/short_links.json
 data/short_links.json.tmp
+data/coupang_deeplinks.json
+data/coupang_deeplinks.json.tmp
 drafts/
 config/affiliate.json
 logs/

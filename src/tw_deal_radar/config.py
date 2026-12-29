@@ -8,6 +8,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "deal_radar.db"
 SEED_SKUS_PATH = PROJECT_ROOT / "data" / "seed_skus.json"
 
+# Coupang Partners Deeplink API defaults (credentials must be set via local .env / env vars)
+DEFAULT_COUPANG_API_BASE_URL = "https://api-gateway.tw.coupang.com"
+COUPANG_DEEPLINK_API_PATH = "/v2/providers/affiliate_open_api/apis/openapi/v1/deeplink"
+DEFAULT_COUPANG_DEEPLINK_CACHE_PATH = PROJECT_ROOT / "data" / "coupang_deeplinks.json"
+
 
 def _load_dotenv_if_present() -> None:
     env_file = PROJECT_ROOT / ".env"
@@ -33,6 +38,35 @@ def get_db_path() -> Path:
         return DEFAULT_DB_PATH
     p = Path(env_path)
     return p if p.is_absolute() else PROJECT_ROOT / p
+
+
+def get_coupang_api_env() -> dict[str, str]:
+    """Read Coupang Partners Deeplink API settings from environment variables.
+
+    Canonical keys:
+      - COUPANG_ACCESS_KEY (legacy fallback: COUPANG_PARTNERS_ACCESS_KEY)
+      - COUPANG_SECRET_KEY (legacy fallback: COUPANG_PARTNERS_SECRET_KEY)
+      - COUPANG_SUB_ID (optional)
+      - COUPANG_API_BASE_URL (optional, default https://api-gateway.tw.coupang.com)
+    """
+    access_key = (
+        os.getenv("COUPANG_ACCESS_KEY", "").strip()
+        or os.getenv("COUPANG_PARTNERS_ACCESS_KEY", "").strip()
+    )
+    secret_key = (
+        os.getenv("COUPANG_SECRET_KEY", "").strip()
+        or os.getenv("COUPANG_PARTNERS_SECRET_KEY", "").strip()
+    )
+    sub_id = os.getenv("COUPANG_SUB_ID", "").strip()
+    base_url = (
+        os.getenv("COUPANG_API_BASE_URL", "").strip() or DEFAULT_COUPANG_API_BASE_URL
+    ).rstrip("/")
+    return {
+        "access_key": access_key,
+        "secret_key": secret_key,
+        "sub_id": sub_id,
+        "base_url": base_url,
+    }
 
 
 @dataclass(frozen=True)

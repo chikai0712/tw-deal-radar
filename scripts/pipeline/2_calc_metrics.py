@@ -26,8 +26,26 @@ from tw_deal_radar.affiliate import (
     load_affiliate_config,
     resolve_affiliate_url,
 )
+from tw_deal_radar.coupang_api import (
+    CoupangDeeplinkClient,
+    is_coupang_product_url,
+    load_coupang_api_config,
+)
 from tw_deal_radar.price_verifier import verify_digest_deals
 from tw_deal_radar.url_shortener import AffiliateUrlShortener, load_shortener_config
+
+
+def _collect_pending_coupang_urls(raw_items: list[dict[str, Any]], aff_cfg: dict[str, Any]) -> list[str]:
+    """Collect raw Coupang URLs not already resolved by higher-priority rules (already tracked / CSV / templates)."""
+    pending: list[str] = []
+    for item in raw_items:
+        url = str(item.get("url") or "").strip()
+        if not is_coupang_product_url(url):
+            continue
+        if resolve_affiliate_url(url, aff_cfg)["applied"]:
+            continue
+        pending.append(url)
+    return pending
 
 
 def _normalize_item(item: dict[str, Any], aff_cfg: dict[str, Any]) -> dict[str, Any]:
@@ -154,9 +172,38 @@ def score_deals(
     aff_cfg: dict[str, Any] | None = None,
     shortener: AffiliateUrlShortener | None = None,
     shorten_urls: bool = False,
+    coupang_client: CoupangDeeplinkClient | None = None,
+    enable_coupang_api: bool = True,
 ) -> dict[str, Any]:
     cfg = aff_cfg or load_affiliate_config()
-    normalized = [_normalize_item(it, cfg) for it in raw_items]
+    working_cfg: dict[str, Any] = dict(cfg)
+
+    # Batch-resolve pending Coupang product URLs via Coupang Partners Deeplink API (with cache & chunking)
+    pending_cp_urls = _collect_pending_coupang_urls(raw_items, working_cfg)
+    coupang_stats: dict[str, Any] = {
+        "status": "disabled" if not enable_coupang_api else "no_candidates",
+        "candidate_count": len(pending_cp_urls),
+        "resolved_count": 0,
+        "cache_hits": 0,
+        "api_fetched": 0,
+        "invalid_rejected": 0,
+        "failed_count": 0,
+        "batches_sent": 0,
+        "retries_used": 0,
+        "missing_env_keys": [],
+        "errors": [],
+    }
+    if enable_coupang_api and pending_cp_urls:
+        client = coupang_client or CoupangDeeplinkClient(load_coupang_api_config())
+        cp_res = client.convert_urls(pending_cp_urls)
+        coupang_stats = cp_res.to_stats_dict()
+        merged_deeplinks = dict(working_cfg.get("coupang_deeplinks") or {})
+        merged_deeplinks.update(cp_res.url_map)
+        working_cfg["coupang_deeplinks"] = merged_deeplinks
+        working_cfg["coupang_api_item_errors"] = dict(cp_res.item_errors)
+        working_cfg["coupang_api_missing_keys"] = list(cp_res.missing_env_keys)
+
+    normalized = [_normalize_item(it, working_cfg) for it in raw_items]
 
     if skip_verify:
         verified_items = normalized
@@ -248,6 +295,7 @@ def score_deals(
         "top_count": len(top_items),
         "verification_stats": verify_stats,
         "affiliate_stats": affiliate_stats,
+        "coupang_deeplink_stats": coupang_stats,
         "shortener_stats": shortener_stats,
         "fingerprint": _compute_fingerprint(top_items),
         "items": top_items,
@@ -268,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--shorten-urls", action="store_true", help="對 Top N 已套用分潤的商品連結執行短網址壓縮（保留原 affiliate_url）")
     parser.add_argument("--shortener-provider", help="覆寫短網址 provider（none / cloudflare_worker / short_io / dub / tinyurl / is_gd）")
     parser.add_argument("--short-links-cache", help="自訂本機短網址快取對照檔路徑（預設 data/short_links.json）")
+    parser.add_argument("--coupang-cache", help="自訂酷澎 Deeplink 快取檔路徑（預設 data/coupang_deeplinks.json）")
+    parser.add_argument("--no-coupang-api", action="store_true", help="停用酷澎 Partners Deeplink API 批次轉鏈")
     args = parser.parse_args(argv)
 
     in_path = Path(args.input) if args.input else (ROOT / "data" / "raw" / f"{args.date}.json")
@@ -288,6 +338,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     shortener = AffiliateUrlShortener(short_cfg) if (args.shorten_urls or short_cfg.enabled_in_stage2) else None
 
+    cp_client = None
+    if not args.no_coupang_api and args.coupang_cache:
+        cp_cfg = load_coupang_api_config(cache_path_override=Path(args.coupang_cache))
+        cp_client = CoupangDeeplinkClient(cp_cfg)
+
     result = score_deals(
         raw_items,
         skip_verify=args.skip_verify,
@@ -297,16 +352,40 @@ def main(argv: list[str] | None = None) -> int:
         top_n=args.top,
         shortener=shortener,
         shorten_urls=bool(args.shorten_urls),
+        coupang_client=cp_client,
+        enable_coupang_api=not args.no_coupang_api,
     )
+
+    cp_stats = result["coupang_deeplink_stats"]
+    if cp_stats["status"] == "missing_credentials":
+        missing_str = ", ".join(cp_stats["missing_env_keys"])
+        print(
+            f"  [酷澎 Deeplink API] 略過自動轉鏈（{cp_stats['candidate_count']} 筆酷澎商品）："
+            f"缺少環境變數 {missing_str}（請於本機 .env 設定後自動啟用）",
+            file=sys.stderr,
+        )
+    elif cp_stats["status"] in ("failed", "partial"):
+        err_detail = "; ".join(cp_stats["errors"][:3]) or "部分網址未取得合法分潤短鏈"
+        print(
+            f"  [酷澎 Deeplink API] 批次轉鏈降級（成功 {cp_stats['resolved_count']}/{cp_stats['candidate_count']}、"
+            f"快取 {cp_stats['cache_hits']}、失敗 {cp_stats['failed_count']}）：{err_detail}",
+            file=sys.stderr,
+        )
+    elif cp_stats["resolved_count"] > 0:
+        print(
+            f"  [酷澎 Deeplink API] 成功轉換 {cp_stats['resolved_count']} 筆酷澎分潤連結"
+            f"（快取命中 {cp_stats['cache_hits']}、API 新轉 {cp_stats['api_fetched']}、批次 {cp_stats['batches_sent']}）",
+            file=sys.stderr,
+        )
 
     aff_stats = result["affiliate_stats"]
     if aff_stats["top_unapplied"] > 0:
         missing_parts = [
             f"{reason}={cnt}"
             for reason, cnt in aff_stats["unapplied_reasons"].items()
-            if reason.startswith("missing_template:")
+            if reason.startswith(("missing_template:", "coupang_deeplink_api_error:"))
         ]
-        detail = f"（缺分潤模板：{', '.join(missing_parts)}）" if missing_parts else ""
+        detail = f"（缺分潤模板或 API 錯誤：{', '.join(missing_parts)}）" if missing_parts else ""
         print(
             f"  [分潤診斷] Top {result['top_count']} 含 {aff_stats['top_applied']} 筆已套用分潤 / "
             f"{aff_stats['top_unapplied']} 筆未套用{detail}",
@@ -345,6 +424,7 @@ def main(argv: list[str] | None = None) -> int:
                 "top_count": result["top_count"],
                 "affiliate_applied_in_top": aff_stats["top_applied"],
                 "affiliate_stats": aff_stats,
+                "coupang_deeplink_stats": cp_stats,
                 "rejected_fake_or_overpriced": result["verification_stats"]["rejected_fake_or_overpriced"],
                 "changed": changed,
                 "fingerprint": result["fingerprint"][:12],

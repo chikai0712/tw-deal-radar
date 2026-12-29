@@ -37,6 +37,14 @@ from .config import PROJECT_ROOT
 
 DEFAULT_SHORT_LINKS_CACHE_PATH = PROJECT_ROOT / "data" / "short_links.json"
 DEFAULT_MIN_SHORTEN_LENGTH = 45
+# Native platform-issued short affiliate links that should never be double-shortened or lengthened.
+NATIVE_SHORT_AFFILIATE_HOSTS: tuple[str, ...] = (
+    "s.shopee.tw",
+    "shope.ee",
+    "link.coupang.com",
+    "coupa.ng",
+)
+NATIVE_SHORT_MAX_LENGTH = 60
 SUPPORTED_PROVIDERS: tuple[str, ...] = (
     "none",
     "cloudflare_worker",
@@ -607,8 +615,15 @@ class AffiliateUrlShortener:
                 skipped_reason="provider_disabled",
             )
 
-        # 4. Already short affiliate URL (e.g. https://s.shopee.tw/abcd1234).
-        if len(raw) <= self.config.min_length:
+        # 4. Already short affiliate URL (e.g. https://s.shopee.tw/abcd1234, https://link.coupang.com/a/..., https://coupa.ng/...).
+        raw_host = (urllib.parse.urlsplit(raw).hostname or "").lower()
+        is_native_short = any(
+            raw_host == h or raw_host.endswith("." + h)
+            for h in NATIVE_SHORT_AFFILIATE_HOSTS
+        )
+        if len(raw) <= self.config.min_length or (
+            is_native_short and len(raw) <= max(self.config.min_length, NATIVE_SHORT_MAX_LENGTH)
+        ):
             return ShortenResult(
                 ok=True,
                 original_url=raw,
