@@ -2,14 +2,14 @@
   "title": "TW-DealRadar 省錢懶人包",
   "date": "2026-12-29",
   "issue_label": "12/29 刊",
-  "generated_at": "2026-12-29T09:01:23+08:00",
-  "window_text": "12/28 09:01 – 12/29 09:01",
+  "generated_at": "2026-12-29T12:01:24+08:00",
+  "window_text": "12/28 12:01 – 12/29 12:01",
   "raw_count": 138,
   "source_stats": {
-    "PTT 省錢板": 29,
+    "PTT 省錢板": 30,
     "PTT 速食板": 8,
     "PTT 超商板": 1,
-    "PTT 信用卡板": 7,
+    "PTT 信用卡板": 8,
     "PTT 量販好市多": 3,
     "PChome 限時瘋搶": 35,
     "ETMall 東森購物": 20,
@@ -18,10 +18,58 @@
     "社群收件匣": 0
   },
   "verification_stats": {
-    "verified_cheaper": 9,
+    "verified_cheaper": 7,
     "rejected_fake_or_overpriced": 29,
     "unverified_kept_without_msrp": 18,
     "rejected_samples": [
+      {
+        "merchant": "PChome 24h",
+        "title": "科沃斯X11 PRO無限續航滾筒洗地機器人",
+        "listed_price": 14999.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "momo",
+          "price": 13599
+        },
+        "comparisons": [
+          {
+            "store": "momo",
+            "price": 13599
+          },
+          {
+            "store": "friDay",
+            "price": 15969
+          },
+          {
+            "store": "酷澎",
+            "price": 16999
+          }
+        ]
+      },
+      {
+        "merchant": "PChome 24h",
+        "title": "靠得住 草本抑菌衛生棉 84~224片 任選",
+        "listed_price": 599.0,
+        "status": "overpriced",
+        "cheaper_elsewhere": {
+          "store": "酷澎",
+          "price": 310
+        },
+        "comparisons": [
+          {
+            "store": "酷澎",
+            "price": 310
+          },
+          {
+            "store": "momo",
+            "price": 399
+          },
+          {
+            "store": "環球購物",
+            "price": 399
+          }
+        ]
+      },
       {
         "merchant": "PChome 24h",
         "title": "石頭科技Q8 Max Pro掃拖機器人",
@@ -29,12 +77,12 @@
         "status": "overpriced",
         "cheaper_elsewhere": {
           "store": "酷澎",
-          "price": 4599
+          "price": 4899
         },
         "comparisons": [
           {
             "store": "酷澎",
-            "price": 4599
+            "price": 4899
           },
           {
             "store": "蝦皮/網拍賣家",
@@ -82,36 +130,36 @@
             "price": 638
           },
           {
-            "store": "蝦皮/網拍賣家",
-            "price": 638
-          },
-          {
             "store": "friDay",
             "price": 639
+          },
+          {
+            "store": "ETMall",
+            "price": 688
           }
         ]
       },
       {
         "merchant": "PChome 24h",
-        "title": "SNOW TRAVEL雪之旅保暖防水加厚觸控手套",
-        "listed_price": 999.0,
+        "title": "愛馬仕 H24 男性淡香水100ml",
+        "listed_price": 1799.0,
         "status": "overpriced",
         "cheaper_elsewhere": {
-          "store": "momo",
-          "price": 960
+          "store": "iOPEN Mall",
+          "price": 1759
         },
         "comparisons": [
           {
+            "store": "iOPEN Mall",
+            "price": 1759
+          },
+          {
             "store": "momo",
-            "price": 960
+            "price": 1799
           },
           {
-            "store": "ETMall",
-            "price": 1011
-          },
-          {
-            "store": "Yahoo",
-            "price": 1012
+            "store": "蝦皮/網拍賣家",
+            "price": 1799
           }
         ]
       },
@@ -136,54 +184,6 @@
           {
             "store": "hotaigo",
             "price": 599
-          }
-        ]
-      },
-      {
-        "merchant": "PChome 24h",
-        "title": "飛利浦 陶瓷遙控電暖器 AHR2124FM",
-        "listed_price": 1743.0,
-        "status": "overpriced",
-        "cheaper_elsewhere": {
-          "store": "蝦皮",
-          "price": 999
-        },
-        "comparisons": [
-          {
-            "store": "蝦皮",
-            "price": 999
-          },
-          {
-            "store": "酷澎",
-            "price": 1443
-          },
-          {
-            "store": "momo",
-            "price": 1743
-          }
-        ]
-      },
-      {
-        "merchant": "PChome 24h",
-        "title": "科沃斯W2S OMNI 全能基站擦窗機器人",
-        "listed_price": 10999.0,
-        "status": "overpriced",
-        "cheaper_elsewhere": {
-          "store": "momo",
-          "price": 7999
-        },
-        "comparisons": [
-          {
-            "store": "momo",
-            "price": 7999
-          },
-          {
-            "store": "friDay",
-            "price": 8999
-          },
-          {
-            "store": "環球購物",
-            "price": 9999
           }
         ]
       },
@@ -215,30 +215,30 @@
   },
   "engine": "claude-cli",
   "model": "Claude Desktop CLI",
-  "editor_note": "末日漢堡買一送一、Uber One 免費兩月、王品問卷換石二鍋，年末前可領",
+  "editor_note": "末日漢堡買一送一至12/30，Epic限免紀念碑谷3，惠而浦洗衣機跨網省逾千元，Uber One可免費兩個月。",
   "disclosure": "本頁所有電商價差皆先經跨平台實測比價（蝦皮/momo/PChome/Yahoo/酷澎）後再由 AI 編輯，絕不採計賣家灌水原價；部分連結含分潤。",
   "profit_summary": {
-    "arbitrage_count": 4,
-    "top_net_profit": 715,
-    "top_spread_amount": 2806,
-    "best_discount_pct": 50.2,
-    "best_discount_zh": "5 折",
-    "new_today_count": 7
+    "arbitrage_count": 3,
+    "top_net_profit": 305,
+    "top_spread_amount": 1101,
+    "best_discount_pct": 22.3,
+    "best_discount_zh": "7.8 折",
+    "new_today_count": 11
   },
   "items": [
     {
       "merchant": "PChome 24h",
       "source_platform": "PChome 限時瘋搶",
       "category": "featured",
-      "title": "惠而浦 13KG 變頻洗衣機限時特價",
+      "title": "惠而浦13KG變頻洗衣機限時下殺，跨網省 $1,101",
       "price_highlight": "$8,999",
       "original_price": "他站最低 $10,100",
       "badge_type": "price",
-      "expiry": "至 12/30 09:59",
-      "conditions": "跨網比價最低，比蝦皮／網拍賣家 $10,100 省 $1,101；friDay、樂天更貴。",
+      "expiry": "限時至 12/30 09:59",
+      "conditions": "跨網實測最低，比蝦皮/網拍賣家 $10,100 省 $1,101，大家電可先比價再下單。",
       "promo_code": "",
       "url": "https://24h.pchome.com.tw/prod/DPAI1P-1900IILQG",
-      "score": 85,
+      "score": 84,
       "verification_status": "verified_cheaper",
       "market_comparisons": [
         {
@@ -262,8 +262,8 @@
           "price": 15490
         }
       ],
-      "feebee_search_url": "https://feebee.com.tw/s/%E6%83%A0%E8%80%8C%E6%B5%A6%2013KG%20%E8%AE%8A%E9%A0%BB%E6%B4%97%E8%A1%A3%E6%A9%9F%E9%99%90%E6%99%82%E7%89%B9%E5%83%B9/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E6%83%A0%E8%80%8C%E6%B5%A6%2013KG%20%E8%AE%8A%E9%A0%BB%E6%B4%97%E8%A1%A3%E6%A9%9F%E9%99%90%E6%99%82%E7%89%B9%E5%83%B9",
+      "feebee_search_url": "https://feebee.com.tw/s/%E6%83%A0%E8%80%8C%E6%B5%A613KG%E8%AE%8A%E9%A0%BB%E6%B4%97%E8%A1%A3%E6%A9%9F%E9%99%90%E6%99%82%E4%B8%8B%E6%AE%BA%20%E8%B7%A8%E7%B6%B2%E7%9C%81/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=%E6%83%A0%E8%80%8C%E6%B5%A613KG%E8%AE%8A%E9%A0%BB%E6%B4%97%E8%A1%A3%E6%A9%9F%E9%99%90%E6%99%82%E4%B8%8B%E6%AE%BA%20%E8%B7%A8%E7%B6%B2%E7%9C%81",
       "buy_price": 8999.0,
       "ref_price": 10100.0,
       "spread_amount": 1101.0,
@@ -279,157 +279,21 @@
       "is_new_today": false
     },
     {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "featured",
-      "title": "FUJIFILM C2410SD 彩色無線雷射印表機",
-      "price_highlight": "$5,990",
-      "original_price": "他站最低 $6,990",
-      "badge_type": "price",
-      "expiry": "至 12/29 20:59",
-      "conditions": "跨網實測比 ETMall $6,990 省 $1,000；friDay、樂天價格更高。",
-      "promo_code": "",
-      "url": "https://24h.pchome.com.tw/prod/DCAW1P-A900DSZ8S",
-      "score": 84,
-      "verification_status": "verified_cheaper",
-      "market_comparisons": [
-        {
-          "store": "ETMall",
-          "price": 6990
-        },
-        {
-          "store": "friDay",
-          "price": 7750
-        },
-        {
-          "store": "樂天",
-          "price": 7924
-        },
-        {
-          "store": "Yahoo",
-          "price": 7990
-        },
-        {
-          "store": "蝦皮",
-          "price": 9060
-        }
-      ],
-      "feebee_search_url": "https://feebee.com.tw/s/FUJIFILM%20C2410SD%20%E5%BD%A9%E8%89%B2%E7%84%A1%E7%B7%9A%E9%9B%B7%E5%B0%84%E5%8D%B0%E8%A1%A8%E6%A9%9F/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=FUJIFILM%20C2410SD%20%E5%BD%A9%E8%89%B2%E7%84%A1%E7%B7%9A%E9%9B%B7%E5%B0%84%E5%8D%B0%E8%A1%A8%E6%A9%9F",
-      "buy_price": 5990.0,
-      "ref_price": 6990.0,
-      "spread_amount": 1000.0,
-      "discount_pct": 14.3,
-      "discount_zh": "8.6 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "✅ 跨網實測最低",
-      "link_platform": "pchome",
-      "link_label": "PChome",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "coupon",
-      "title": "鐵製收納架木桌板三層收納推車 買一送一",
-      "price_highlight": "$240",
-      "original_price": "他站最低 $262",
-      "badge_type": "percent",
-      "expiry": "至 12/29 20:59",
-      "conditions": "原文標示買一送一；跨網實測比 ihergofast $262 省 $22，今晚 20:59 截止。",
-      "promo_code": "",
-      "url": "https://24h.pchome.com.tw/prod/DQCD1W-A900J5A1D",
-      "score": 78,
-      "verification_status": "verified_cheaper",
-      "market_comparisons": [
-        {
-          "store": "ihergofast",
-          "price": 262
-        },
-        {
-          "store": "ETMall",
-          "price": 309
-        },
-        {
-          "store": "Yahoo",
-          "price": 309
-        },
-        {
-          "store": "momo",
-          "price": 457
-        }
-      ],
-      "feebee_search_url": "https://feebee.com.tw/s/%E9%90%B5%E8%A3%BD%E6%94%B6%E7%B4%8D%E6%9E%B6%E6%9C%A8%E6%A1%8C%E6%9D%BF%E4%B8%89%E5%B1%A4%E6%94%B6%E7%B4%8D%E6%8E%A8%E8%BB%8A%20%E8%B2%B7%E4%B8%80%E9%80%81%E4%B8%80/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E9%90%B5%E8%A3%BD%E6%94%B6%E7%B4%8D%E6%9E%B6%E6%9C%A8%E6%A1%8C%E6%9D%BF%E4%B8%89%E5%B1%A4%E6%94%B6%E7%B4%8D%E6%8E%A8%E8%BB%8A%20%E8%B2%B7%E4%B8%80%E9%80%81%E4%B8%80",
-      "buy_price": 240.0,
-      "ref_price": 262.0,
-      "spread_amount": 22.0,
-      "discount_pct": 8.4,
-      "discount_zh": "9.2 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "✅ 實測略便宜",
-      "link_platform": "pchome",
-      "link_label": "PChome",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "price_drop",
-      "title": "LG 360 抗敏循環空氣清淨機",
-      "price_highlight": "$15,900",
-      "original_price": "他站最低 $18,706",
-      "badge_type": "price",
-      "expiry": "至 12/30 09:59",
-      "conditions": "跨網實測比 momo $18,706 省 $2,806；限時至 12/30 09:59。",
-      "promo_code": "",
-      "url": "https://24h.pchome.com.tw/prod/DMAUBS-A900JIBRZ",
-      "score": 78,
-      "verification_status": "verified_cheaper",
-      "market_comparisons": [
-        {
-          "store": "momo",
-          "price": 18706
-        }
-      ],
-      "feebee_search_url": "https://feebee.com.tw/s/LG%20360%20%E6%8A%97%E6%95%8F%E5%BE%AA%E7%92%B0%E7%A9%BA%E6%B0%A3%E6%B8%85%E6%B7%A8%E6%A9%9F/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=LG%20360%20%E6%8A%97%E6%95%8F%E5%BE%AA%E7%92%B0%E7%A9%BA%E6%B0%A3%E6%B8%85%E6%B7%A8%E6%A9%9F",
-      "buy_price": 15900.0,
-      "ref_price": 18706.0,
-      "spread_amount": 2806.0,
-      "discount_pct": 15.0,
-      "discount_zh": "8.5 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "✅ 跨網實測最低",
-      "link_platform": "pchome",
-      "link_label": "PChome",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
       "merchant": "酷澎 Coupang",
       "source_platform": "酷澎套利雷達（SKU庫）",
       "category": "price_drop",
-      "title": "Tefal 極巧系列鈦合金強化不沾鍋三件組",
+      "title": "Tefal 極巧系列鈦合金不沾鍋三件組",
       "price_highlight": "$699",
       "original_price": "市價 $849",
       "badge_type": "price",
-      "expiry": "效期未標示",
-      "conditions": "監控紀錄售價 $699、市價 $849；價格隨時變動，下單前請再確認。",
+      "expiry": "即時監控",
+      "conditions": "此為分潤導購連結，價格為監控快照，下單前請再確認現價與庫存。",
       "promo_code": "",
       "url": "https://www.tw.coupang.com/products/164221396434950",
-      "score": 76,
+      "score": 79,
       "verification_status": "unverified",
-      "feebee_search_url": "https://feebee.com.tw/s/Tefal%20%E6%A5%B5%E5%B7%A7%E7%B3%BB%E5%88%97%E9%88%A6%E5%90%88%E9%87%91%E5%BC%B7%E5%8C%96%E4%B8%8D%E6%B2%BE%E9%8D%8B%E4%B8%89%E4%BB%B6%E7%B5%84/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=Tefal%20%E6%A5%B5%E5%B7%A7%E7%B3%BB%E5%88%97%E9%88%A6%E5%90%88%E9%87%91%E5%BC%B7%E5%8C%96%E4%B8%8D%E6%B2%BE%E9%8D%8B%E4%B8%89%E4%BB%B6%E7%B5%84",
+      "feebee_search_url": "https://feebee.com.tw/s/Tefal%20%E6%A5%B5%E5%B7%A7%E7%B3%BB%E5%88%97%E9%88%A6%E5%90%88%E9%87%91%E4%B8%8D%E6%B2%BE%E9%8D%8B%E4%B8%89%E4%BB%B6%E7%B5%84/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=Tefal%20%E6%A5%B5%E5%B7%A7%E7%B3%BB%E5%88%97%E9%88%A6%E5%90%88%E9%87%91%E4%B8%8D%E6%B2%BE%E9%8D%8B%E4%B8%89%E4%BB%B6%E7%B5%84",
       "buy_price": 699.0,
       "ref_price": 849.0,
       "spread_amount": 150.0,
@@ -448,139 +312,15 @@
       "merchant": "酷澎 Coupang",
       "source_platform": "酷澎套利雷達（SKU庫）",
       "category": "price_drop",
-      "title": "日本下村工業玉米切割器 FV-632",
-      "price_highlight": "$149",
-      "original_price": "他站最低 $220",
-      "badge_type": "price",
-      "expiry": "效期未標示",
-      "conditions": "跨網實測比蝦皮／網拍賣家 $220 便宜 $71；價格下單前請再確認。",
-      "promo_code": "",
-      "url": "https://www.tw.coupang.com/",
-      "score": 74,
-      "verification_status": "verified_cheaper",
-      "market_comparisons": [
-        {
-          "store": "蝦皮/網拍賣家",
-          "price": 220
-        }
-      ],
-      "feebee_search_url": "https://feebee.com.tw/s/%E6%97%A5%E6%9C%AC%E4%B8%8B%E6%9D%91%E5%B7%A5%E6%A5%AD%E7%8E%89%E7%B1%B3%E5%88%87%E5%89%B2%E5%99%A8%20FV-632/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E6%97%A5%E6%9C%AC%E4%B8%8B%E6%9D%91%E5%B7%A5%E6%A5%AD%E7%8E%89%E7%B1%B3%E5%88%87%E5%89%B2%E5%99%A8%20FV-632",
-      "buy_price": 149.0,
-      "ref_price": 220.0,
-      "spread_amount": 71.0,
-      "discount_pct": 32.3,
-      "discount_zh": "6.8 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "零庫存分潤",
-      "action_tag": "✅ 跨網實測最低",
-      "link_platform": "coupang",
-      "link_label": "酷澎",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
-      "merchant": "酷澎 Coupang",
-      "source_platform": "酷澎套利雷達（SKU庫）",
-      "category": "price_drop",
-      "title": "柳宗理日本製 22cm 霧面不鏽鋼雙耳鍋",
-      "price_highlight": "$1,095",
-      "original_price": "他站最低 $2,199",
-      "badge_type": "price",
-      "expiry": "效期未標示",
-      "conditions": "跨網實測比蝦皮 $2,199 便宜 $1,104；下單前請確認含蓋款與規格。",
-      "promo_code": "",
-      "url": "https://www.tw.coupang.com/srp/%E6%9F%B3%E5%AE%97%E7%90%86%E9%90%B5%E9%8D%8B",
-      "score": 74,
-      "verification_status": "verified_cheaper",
-      "market_comparisons": [
-        {
-          "store": "蝦皮",
-          "price": 2199
-        }
-      ],
-      "feebee_search_url": "https://feebee.com.tw/s/%E6%9F%B3%E5%AE%97%E7%90%86%E6%97%A5%E6%9C%AC%E8%A3%BD%2022cm%20%E9%9C%A7%E9%9D%A2%E4%B8%8D%E9%8F%BD%E9%8B%BC%E9%9B%99%E8%80%B3%E9%8D%8B/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E6%9F%B3%E5%AE%97%E7%90%86%E6%97%A5%E6%9C%AC%E8%A3%BD%2022cm%20%E9%9C%A7%E9%9D%A2%E4%B8%8D%E9%8F%BD%E9%8B%BC%E9%9B%99%E8%80%B3%E9%8D%8B",
-      "buy_price": 1095.0,
-      "ref_price": 2199.0,
-      "spread_amount": 1104.0,
-      "discount_pct": 50.2,
-      "discount_zh": "5 折",
-      "est_net_profit": 715.0,
-      "est_net_margin_pct": 32.5,
-      "best_channel": "蝦皮方案一",
-      "action_tag": "🟢 實貨可套利",
-      "link_platform": "coupang",
-      "link_label": "酷澎",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
-      "merchant": "PChome 24h",
-      "source_platform": "PChome 限時瘋搶",
-      "category": "flash_sale",
-      "title": "PP 石墨烯超導羽絨外套限時特價",
-      "price_highlight": "$5,933",
-      "original_price": "他站最低 $6,690",
-      "badge_type": "price",
-      "expiry": "至 12/29 20:59",
-      "conditions": "跨網比價，比蝦皮／網拍賣家 $6,690 省 $757；momo、ETMall 各 $6,980。",
-      "promo_code": "",
-      "url": "https://24h.pchome.com.tw/prod/DIAI5K-A900KO1MC",
-      "score": 72,
-      "verification_status": "verified_cheaper",
-      "market_comparisons": [
-        {
-          "store": "蝦皮/網拍賣家",
-          "price": 6690
-        },
-        {
-          "store": "momo",
-          "price": 6980
-        },
-        {
-          "store": "ETMall",
-          "price": 6980
-        },
-        {
-          "store": "蝦皮",
-          "price": 6980
-        },
-        {
-          "store": "Yahoo",
-          "price": 6980
-        }
-      ],
-      "feebee_search_url": "https://feebee.com.tw/s/PP%20%E7%9F%B3%E5%A2%A8%E7%83%AF%E8%B6%85%E5%B0%8E%E7%BE%BD%E7%B5%A8%E5%A4%96%E5%A5%97%E9%99%90%E6%99%82%E7%89%B9%E5%83%B9/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=PP%20%E7%9F%B3%E5%A2%A8%E7%83%AF%E8%B6%85%E5%B0%8E%E7%BE%BD%E7%B5%A8%E5%A4%96%E5%A5%97%E9%99%90%E6%99%82%E7%89%B9%E5%83%B9",
-      "buy_price": 5933.0,
-      "ref_price": 6690.0,
-      "spread_amount": 757.0,
-      "discount_pct": 11.3,
-      "discount_zh": "8.9 折",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "✅ 跨網實測最低",
-      "link_platform": "pchome",
-      "link_label": "PChome",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
-      "merchant": "酷澎 Coupang",
-      "source_platform": "酷澎套利雷達（SKU庫）",
-      "category": "price_drop",
       "title": "Tefal 精銳不鏽鋼平底鍋 28cm 含蓋",
       "price_highlight": "$939",
       "original_price": "他站最低 $1,099",
       "badge_type": "price",
-      "expiry": "效期未標示",
-      "conditions": "跨網比價最低，比全聯 $1,099 省 $160；momo $1,299 更貴。",
+      "expiry": "即時監控",
+      "conditions": "跨網實測省 $160，比全聯 $1,099 與 momo $1,299 更低，連結為搜尋頁。",
       "promo_code": "",
       "url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
-      "score": 72,
+      "score": 76,
       "verification_status": "verified_cheaper",
       "market_comparisons": [
         {
@@ -609,6 +349,50 @@
       "is_new_today": false
     },
     {
+      "merchant": "PChome 24h",
+      "source_platform": "PChome 限時瘋搶",
+      "category": "flash_sale",
+      "title": "PChome 鐵製三層收納推車限時 $240",
+      "price_highlight": "$240",
+      "original_price": "他站最低 $309",
+      "badge_type": "price",
+      "expiry": "限時至 12/29 20:59",
+      "conditions": "原標題標示買一送一，結帳前請確認是否需加購；跨網實測比 ETMall 省 $69。",
+      "promo_code": "",
+      "url": "https://24h.pchome.com.tw/prod/DQCD1W-A900J5A1D",
+      "score": 74,
+      "verification_status": "verified_cheaper",
+      "market_comparisons": [
+        {
+          "store": "ETMall",
+          "price": 309
+        },
+        {
+          "store": "Yahoo",
+          "price": 309
+        },
+        {
+          "store": "ihergofast",
+          "price": 320
+        }
+      ],
+      "feebee_search_url": "https://feebee.com.tw/s/PChome%20%E9%90%B5%E8%A3%BD%E4%B8%89%E5%B1%A4%E6%94%B6%E7%B4%8D%E6%8E%A8%E8%BB%8A%E9%99%90%E6%99%82/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=PChome%20%E9%90%B5%E8%A3%BD%E4%B8%89%E5%B1%A4%E6%94%B6%E7%B4%8D%E6%8E%A8%E8%BB%8A%E9%99%90%E6%99%82",
+      "buy_price": 240.0,
+      "ref_price": 309.0,
+      "spread_amount": 69.0,
+      "discount_pct": 22.3,
+      "discount_zh": "7.8 折",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "✅ 跨網實測最低",
+      "link_platform": "pchome",
+      "link_label": "PChome",
+      "affiliate_url": "",
+      "is_new_today": false
+    },
+    {
       "merchant": "酷澎 Coupang",
       "source_platform": "酷澎套利雷達（SKU庫）",
       "category": "price_drop",
@@ -616,11 +400,11 @@
       "price_highlight": "$1,099",
       "original_price": "市價 $1,390",
       "badge_type": "price",
-      "expiry": "效期未標示",
-      "conditions": "依監控紀錄，以市價 $1,390 對照；通路與庫存請下單前確認。",
+      "expiry": "即時監控",
+      "conditions": "連結為比價站搜尋頁且含分潤導購，momo 亦有同款組合，下單前請核對規格。",
       "promo_code": "",
       "url": "https://www.findprice.com.tw/g/neoflam%20momo",
-      "score": 70,
+      "score": 74,
       "verification_status": "unverified",
       "feebee_search_url": "https://feebee.com.tw/s/NEOFLAM%20Cappu%20%E5%8D%A1%E5%B8%83%2030cm%20%E5%90%AB%E8%93%8B%E7%82%92%E9%8D%8B/",
       "shopee_search_url": "https://shopee.tw/search?keyword=NEOFLAM%20Cappu%20%E5%8D%A1%E5%B8%83%2030cm%20%E5%90%AB%E8%93%8B%E7%82%92%E9%8D%8B",
@@ -642,48 +426,70 @@
       "merchant": "PChome 24h",
       "source_platform": "PChome 限時瘋搶",
       "category": "flash_sale",
-      "title": "原萃日式綠茶 580ml 24 入 x3 箱",
-      "price_highlight": "$699",
-      "original_price": "",
+      "title": "FUJIFILM C2410SD 彩色雷射無線印表機",
+      "price_highlight": "$5,990",
+      "original_price": "他站最低 $6,490",
       "badge_type": "price",
-      "expiry": "至 12/29 09:59",
-      "conditions": "一箱 24 入共 72 瓶，約每瓶 $9.7；今日 09:59 截止。",
+      "expiry": "限時至 12/29 20:59",
+      "conditions": "跨網實測省 $500，比 ETMall $6,990 更低，適合居家或小型辦公室。",
       "promo_code": "",
-      "url": "https://24h.pchome.com.tw/prod/DBAB7I-1900KVFY6",
-      "score": 65,
-      "verification_status": "unverified",
-      "feebee_search_url": "https://feebee.com.tw/s/%E5%8E%9F%E8%90%83%E6%97%A5%E5%BC%8F%E7%B6%A0%E8%8C%B6%20580ml%2024%20%E5%85%A5%20x3%20%E7%AE%B1/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E5%8E%9F%E8%90%83%E6%97%A5%E5%BC%8F%E7%B6%A0%E8%8C%B6%20580ml%2024%20%E5%85%A5%20x3%20%E7%AE%B1",
-      "buy_price": 699.0,
-      "ref_price": null,
-      "spread_amount": null,
-      "discount_pct": null,
-      "discount_zh": "",
+      "url": "https://24h.pchome.com.tw/prod/DCAW1P-A900DSZ8S",
+      "score": 70,
+      "verification_status": "verified_cheaper",
+      "market_comparisons": [
+        {
+          "store": "蝦皮",
+          "price": 6490
+        },
+        {
+          "store": "ETMall",
+          "price": 6990
+        },
+        {
+          "store": "friDay",
+          "price": 7750
+        },
+        {
+          "store": "樂天",
+          "price": 7924
+        },
+        {
+          "store": "Yahoo",
+          "price": 7990
+        }
+      ],
+      "feebee_search_url": "https://feebee.com.tw/s/FUJIFILM%20C2410SD%20%E5%BD%A9%E8%89%B2%E9%9B%B7%E5%B0%84%E7%84%A1%E7%B7%9A%E5%8D%B0%E8%A1%A8%E6%A9%9F/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=FUJIFILM%20C2410SD%20%E5%BD%A9%E8%89%B2%E9%9B%B7%E5%B0%84%E7%84%A1%E7%B7%9A%E5%8D%B0%E8%A1%A8%E6%A9%9F",
+      "buy_price": 5990.0,
+      "ref_price": 6490.0,
+      "spread_amount": 500.0,
+      "discount_pct": 7.7,
+      "discount_zh": "9.2 折",
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "⚠️ 尚未跨網核實",
+      "action_tag": "✅ 跨網實測最低",
       "link_platform": "pchome",
       "link_label": "PChome",
       "affiliate_url": "",
-      "is_new_today": true
+      "is_new_today": false
     },
     {
       "merchant": "ETMall 東森",
       "source_platform": "ETMall 東森購物",
       "category": "flash_sale",
-      "title": "日本 Ariel BIO 4D 炭酸凝膠球 6 盒箱購",
+      "title": "日本 P&G Ariel BIO 凝膠球箱購加贈洗衣皂",
       "price_highlight": "$915",
       "original_price": "",
       "badge_type": "price",
-      "expiry": "效期未標示",
-      "conditions": "箱購 11 顆×6 盒加贈洗衣皂×6；抗菌除臭款同價，他站價尚未核實。",
+      "expiry": "即時下殺",
+      "conditions": "室內晾乾凝膠球 11 顆 x6 盒箱購，加贈洗衣皂 x6，尚未跨網核實市價。",
       "promo_code": "",
       "url": "https://www.etmall.com.tw/i/4795643",
-      "score": 62,
+      "score": 66,
       "verification_status": "unverified",
-      "feebee_search_url": "https://feebee.com.tw/s/%E6%97%A5%E6%9C%AC%20Ariel%20BIO%204D%20%E7%82%AD%E9%85%B8%E5%87%9D%E8%86%A0%E7%90%83%206%20%E7%9B%92%E7%AE%B1%E8%B3%BC/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E6%97%A5%E6%9C%AC%20Ariel%20BIO%204D%20%E7%82%AD%E9%85%B8%E5%87%9D%E8%86%A0%E7%90%83%206%20%E7%9B%92%E7%AE%B1%E8%B3%BC",
+      "feebee_search_url": "https://feebee.com.tw/s/%E6%97%A5%E6%9C%AC%20P%26G%20Ariel%20BIO%20%E5%87%9D%E8%86%A0%E7%90%83%E7%AE%B1%E8%B3%BC%E5%8A%A0%E8%B4%88%E6%B4%97%E8%A1%A3%E7%9A%82/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=%E6%97%A5%E6%9C%AC%20P%26G%20Ariel%20BIO%20%E5%87%9D%E8%86%A0%E7%90%83%E7%AE%B1%E8%B3%BC%E5%8A%A0%E8%B4%88%E6%B4%97%E8%A1%A3%E7%9A%82",
       "buy_price": 915.0,
       "ref_price": null,
       "spread_amount": null,
@@ -702,18 +508,178 @@
       "merchant": "PChome 24h",
       "source_platform": "PChome 限時瘋搶",
       "category": "flash_sale",
-      "title": "貝納頌精選綜合咖啡豆 454g x2 包",
+      "title": "PP 石墨烯極致超導羽絨外套限時搶購",
+      "price_highlight": "$5,933",
+      "original_price": "他站最低 $6,690",
+      "badge_type": "price",
+      "expiry": "限時至 12/29 20:59",
+      "conditions": "跨網實測比蝦皮/網拍賣家省 $757，今晚結束前可搶，適合冬季保暖採購。",
+      "promo_code": "",
+      "url": "https://24h.pchome.com.tw/prod/DIAI5K-A900KO1MC",
+      "score": 65,
+      "verification_status": "verified_cheaper",
+      "market_comparisons": [
+        {
+          "store": "蝦皮/網拍賣家",
+          "price": 6690
+        },
+        {
+          "store": "momo",
+          "price": 6980
+        },
+        {
+          "store": "ETMall",
+          "price": 6980
+        },
+        {
+          "store": "蝦皮",
+          "price": 6980
+        },
+        {
+          "store": "Yahoo",
+          "price": 6980
+        }
+      ],
+      "feebee_search_url": "https://feebee.com.tw/s/PP%20%E7%9F%B3%E5%A2%A8%E7%83%AF%E6%A5%B5%E8%87%B4%E8%B6%85%E5%B0%8E%E7%BE%BD%E7%B5%A8%E5%A4%96%E5%A5%97%E9%99%90%E6%99%82%E6%90%B6%E8%B3%BC/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=PP%20%E7%9F%B3%E5%A2%A8%E7%83%AF%E6%A5%B5%E8%87%B4%E8%B6%85%E5%B0%8E%E7%BE%BD%E7%B5%A8%E5%A4%96%E5%A5%97%E9%99%90%E6%99%82%E6%90%B6%E8%B3%BC",
+      "buy_price": 5933.0,
+      "ref_price": 6690.0,
+      "spread_amount": 757.0,
+      "discount_pct": 11.3,
+      "discount_zh": "8.9 折",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "✅ 跨網實測最低",
+      "link_platform": "pchome",
+      "link_label": "PChome",
+      "affiliate_url": "",
+      "is_new_today": false
+    },
+    {
+      "merchant": "ETMall 東森",
+      "source_platform": "ETMall 東森購物",
+      "category": "flash_sale",
+      "title": "Tefal 特福彩盒爵士系列不沾鍋四件組",
+      "price_highlight": "$990",
+      "original_price": "",
+      "badge_type": "price",
+      "expiry": "即時下殺",
+      "conditions": "含 28cm 炒鍋、16cm 湯鍋、鍋蓋與鍋鏟，尚未跨網核實市價，建議比價。",
+      "promo_code": "",
+      "url": "https://www.etmall.com.tw/i/2539028",
+      "score": 64,
+      "verification_status": "unverified",
+      "feebee_search_url": "https://feebee.com.tw/s/Tefal%20%E7%89%B9%E7%A6%8F%E5%BD%A9%E7%9B%92%E7%88%B5%E5%A3%AB%E7%B3%BB%E5%88%97%E4%B8%8D%E6%B2%BE%E9%8D%8B%E5%9B%9B%E4%BB%B6%E7%B5%84/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=Tefal%20%E7%89%B9%E7%A6%8F%E5%BD%A9%E7%9B%92%E7%88%B5%E5%A3%AB%E7%B3%BB%E5%88%97%E4%B8%8D%E6%B2%BE%E9%8D%8B%E5%9B%9B%E4%BB%B6%E7%B5%84",
+      "buy_price": 990.0,
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "⚠️ 尚未跨網核實",
+      "link_platform": "etmall",
+      "link_label": "東森",
+      "affiliate_url": "",
+      "is_new_today": false
+    },
+    {
+      "merchant": "PChome 24h",
+      "source_platform": "PChome 限時瘋搶",
+      "category": "flash_sale",
+      "title": "ARIEL 超濃縮抗菌抗臭洗衣精補充包 x6",
+      "price_highlight": "$699",
+      "original_price": "",
+      "badge_type": "price",
+      "expiry": "限時至 12/29 20:59",
+      "conditions": "1030g 六入補充包，尚未跨網核實他站市價，建議比價後再下單。",
+      "promo_code": "",
+      "url": "https://24h.pchome.com.tw/prod/DAAK7P-1900HOYO7",
+      "score": 62,
+      "verification_status": "unverified",
+      "feebee_search_url": "https://feebee.com.tw/s/ARIEL%20%E8%B6%85%E6%BF%83%E7%B8%AE%E6%8A%97%E8%8F%8C%E6%8A%97%E8%87%AD%E6%B4%97%E8%A1%A3%E7%B2%BE%E8%A3%9C%E5%85%85%E5%8C%85%20x6/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=ARIEL%20%E8%B6%85%E6%BF%83%E7%B8%AE%E6%8A%97%E8%8F%8C%E6%8A%97%E8%87%AD%E6%B4%97%E8%A1%A3%E7%B2%BE%E8%A3%9C%E5%85%85%E5%8C%85%20x6",
+      "buy_price": 699.0,
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "⚠️ 尚未跨網核實",
+      "link_platform": "pchome",
+      "link_label": "PChome",
+      "affiliate_url": "",
+      "is_new_today": true
+    },
+    {
+      "merchant": "PChome 24h",
+      "source_platform": "PChome 限時瘋搶",
+      "category": "flash_sale",
+      "title": "施巴 PH5.5 潔膚露 1000ml 雙入組限時價",
+      "price_highlight": "$710",
+      "original_price": "他站最低 $741",
+      "badge_type": "price",
+      "expiry": "限時至 12/30 09:59",
+      "conditions": "1000ml 雙入組，跨網實測省 $31，家庭大用量較划算。",
+      "promo_code": "",
+      "url": "https://24h.pchome.com.tw/prod/DAAJ03-1900J2VRG",
+      "score": 60,
+      "verification_status": "verified_cheaper",
+      "market_comparisons": [
+        {
+          "store": "Yahoo",
+          "price": 741
+        },
+        {
+          "store": "全聯",
+          "price": 749
+        },
+        {
+          "store": "friDay",
+          "price": 930
+        },
+        {
+          "store": "iOPEN Mall",
+          "price": 974
+        }
+      ],
+      "feebee_search_url": "https://feebee.com.tw/s/%E6%96%BD%E5%B7%B4%20PH5.5%20%E6%BD%94%E8%86%9A%E9%9C%B2%201000ml%20%E9%9B%99%E5%85%A5%E7%B5%84%E9%99%90%E6%99%82%E5%83%B9/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=%E6%96%BD%E5%B7%B4%20PH5.5%20%E6%BD%94%E8%86%9A%E9%9C%B2%201000ml%20%E9%9B%99%E5%85%A5%E7%B5%84%E9%99%90%E6%99%82%E5%83%B9",
+      "buy_price": 710.0,
+      "ref_price": 741.0,
+      "spread_amount": 31.0,
+      "discount_pct": 4.2,
+      "discount_zh": "9.6 折",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "✅ 實測略便宜",
+      "link_platform": "pchome",
+      "link_label": "PChome",
+      "affiliate_url": "",
+      "is_new_today": false
+    },
+    {
+      "merchant": "PChome 24h",
+      "source_platform": "PChome 限時瘋搶",
+      "category": "flash_sale",
+      "title": "貝納頌精選綜合／義式 93 極品咖啡豆 x2 包",
       "price_highlight": "$498",
       "original_price": "",
       "badge_type": "price",
-      "expiry": "至 12/29 14:59",
-      "conditions": "精選綜合或義式 93 極品擇一，每組 454g×2 包，約每百克 $55；今日 14:59 截止。",
+      "expiry": "限時至 12/29 14:59",
+      "conditions": "454g 雙包組，尚未跨網核實市價，今日下午前結束。",
       "promo_code": "",
       "url": "https://24h.pchome.com.tw/prod/DBATDG-1900JV4OV",
-      "score": 62,
+      "score": 60,
       "verification_status": "unverified",
-      "feebee_search_url": "https://feebee.com.tw/s/%E8%B2%9D%E7%B4%8D%E9%A0%8C%E7%B2%BE%E9%81%B8%E7%B6%9C%E5%90%88%E5%92%96%E5%95%A1%E8%B1%86%20454g%20x2%20%E5%8C%85/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E8%B2%9D%E7%B4%8D%E9%A0%8C%E7%B2%BE%E9%81%B8%E7%B6%9C%E5%90%88%E5%92%96%E5%95%A1%E8%B1%86%20454g%20x2%20%E5%8C%85",
+      "feebee_search_url": "https://feebee.com.tw/s/%E8%B2%9D%E7%B4%8D%E9%A0%8C%E7%B2%BE%E9%81%B8%E7%B6%9C%E5%90%88%20%E7%BE%A9%E5%BC%8F%2093%20%E6%A5%B5%E5%93%81%E5%92%96%E5%95%A1%E8%B1%86%20x2%20%E5%8C%85/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=%E8%B2%9D%E7%B4%8D%E9%A0%8C%E7%B2%BE%E9%81%B8%E7%B6%9C%E5%90%88%20%E7%BE%A9%E5%BC%8F%2093%20%E6%A5%B5%E5%93%81%E5%92%96%E5%95%A1%E8%B1%86%20x2%20%E5%8C%85",
       "buy_price": 498.0,
       "ref_price": null,
       "spread_amount": null,
@@ -762,15 +728,15 @@
       "merchant": "肯德基",
       "source_platform": "PTT Lifeismoney",
       "category": "featured",
-      "title": "末日漢堡買一送一，12/28–12/30 限定",
+      "title": "肯德基末日漢堡買一送一，12/28至12/30",
       "price_highlight": "買一送一",
-      "original_price": "原價 $115／顆",
+      "original_price": "原價 $115",
       "badge_type": "percent",
-      "expiry": "12/28–12/30",
-      "conditions": "漫威末日漢堡聯名，原價 $115 一顆、兩顆合計 $115；僅限活動期間。",
+      "expiry": "12/28-12/30",
+      "conditions": "漫威聯名末日漢堡，現買兩顆共 $115，今日起至 12/30 止，限時搶購。",
       "promo_code": "",
       "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1798442511.A.0E2.html",
-      "score": 88,
+      "score": 92,
       "buy_price": null,
       "ref_price": 115.0,
       "spread_amount": null,
@@ -788,18 +754,18 @@
       "is_new_today": false
     },
     {
-      "merchant": "國泰 Uber One",
+      "merchant": "Epic Games",
       "source_platform": "PTT Lifeismoney",
       "category": "featured",
-      "title": "國泰 Uber One 免費會員兩個月，限年底前領取",
+      "title": "Epic 限免《紀念碑谷3》，僅限一天領取",
       "price_highlight": "免費",
-      "original_price": "",
+      "original_price": "Steam 原價 259",
       "badge_type": "points",
-      "expiry": "至 12/31",
-      "conditions": "領取當下必須非會員才可領；領取期限至 12/31，建議儘早操作。",
+      "expiry": "效期未標示",
+      "conditions": "Epic 年末連送，領取時間僅一天，建議立即領取，領取後永久保留。",
       "promo_code": "",
       "url": "",
-      "score": 82,
+      "score": 88,
       "buy_price": null,
       "ref_price": null,
       "spread_amount": null,
@@ -817,19 +783,19 @@
       "is_new_today": true
     },
     {
-      "merchant": "必勝客",
-      "source_platform": "PTT fastfood",
+      "merchant": "國泰 Uber One",
+      "source_platform": "PTT Lifeismoney",
       "category": "featured",
-      "title": "必勝客大比薩買一送二，代碼 16608",
-      "price_highlight": "690 元起",
+      "title": "國泰 Uber One 免費會員兩個月，限非會員領取",
+      "price_highlight": "免費 2 個月",
       "original_price": "",
-      "badge_type": "percent",
-      "expiry": "效期未標示",
-      "conditions": "買 1 個指定大比薩送 2 個指定小比薩，再送點心或飲料 4 份，依原文代碼。",
-      "promo_code": "16608",
-      "url": "https://www.ptt.cc/bbs/fastfood/M.1796973034.A.366.html",
-      "score": 80,
-      "buy_price": 690.0,
+      "badge_type": "points",
+      "expiry": "領取期限至 12/31",
+      "conditions": "僅限領取當下非 Uber One 會員可領，需透過國泰活動頁面領取，剛好接續王品方案。",
+      "promo_code": "",
+      "url": "",
+      "score": 85,
+      "buy_price": null,
       "ref_price": null,
       "spread_amount": null,
       "discount_pct": null,
@@ -837,30 +803,56 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "⚠️ 尚未跨網核實",
-      "verify_query": "必勝客大比薩買一",
-      "feebee_search_url": "https://feebee.com.tw/s/%E5%BF%85%E5%8B%9D%E5%AE%A2%E5%A4%A7%E6%AF%94%E8%96%A9%E8%B2%B7%E4%B8%80/",
-      "shopee_search_url": "https://shopee.tw/search?keyword=%E5%BF%85%E5%8B%9D%E5%AE%A2%E5%A4%A7%E6%AF%94%E8%96%A9%E8%B2%B7%E4%B8%80",
+      "action_tag": "🎁 免費／點數",
+      "verification_status": "non_ecommerce",
       "market_comparisons": [],
-      "verification_status": "unverified",
-      "link_platform": "ptt",
-      "link_label": "PTT",
+      "link_platform": "",
+      "link_label": "",
       "affiliate_url": "",
-      "is_new_today": false
+      "is_new_today": true
     },
     {
-      "merchant": "王品集團",
-      "source_platform": "PTT Lifeismoney",
+      "merchant": "7-11",
+      "source_platform": "媒體優惠（NOWnews今日新聞）",
       "category": "featured",
-      "title": "王品問卷換石二鍋上選豬兌換券",
-      "price_highlight": "免費",
+      "title": "7-11 拿鐵跨年買一送一，咖啡買 7 送 7",
+      "price_highlight": "買一送一",
+      "original_price": "",
+      "badge_type": "percent",
+      "expiry": "效期未標示",
+      "conditions": "跨年咖啡活動，另有全家美式 18 元、寄杯買 30 送 30，實際條件以門市與原文為準。",
+      "promo_code": "",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE93bUxlcnhPOTJvZHctX0ROU0FueFMxaEhnSndoYlU0Q2EzNzdXVF9DUXhnbTUwS25kMmZ6UnNqdmE0Tmp3dTlVNkFsbm0?oc=5",
+      "score": 78,
+      "buy_price": null,
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "🎟️ 買一送一／優惠券",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": [],
+      "link_platform": "news",
+      "link_label": "新聞",
+      "affiliate_url": "",
+      "is_new_today": true
+    },
+    {
+      "merchant": "王品瘋美食",
+      "source_platform": "PTT Lifeismoney",
+      "category": "points",
+      "title": "王品瘋美食問卷送石二鍋上選豬兌換券",
+      "price_highlight": "兌換券",
       "original_price": "",
       "badge_type": "points",
       "expiry": "至 2027/12/31",
-      "conditions": "LINE 官方問卷送出的兌換券，點有點鍋即可換，效期至 2027/12/31。",
+      "conditions": "透過 LINE 官方帳號完成問卷即可拿券，點鍋即可兌換上選豬，期限長。",
       "promo_code": "",
       "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1798398131.A.99E.html",
-      "score": 80,
+      "score": 72,
       "buy_price": null,
       "ref_price": null,
       "spread_amount": null,
@@ -878,18 +870,50 @@
       "is_new_today": false
     },
     {
+      "merchant": "PChome 24h",
+      "source_platform": "PTT Lifeismoney",
+      "category": "price_drop",
+      "title": "PChome 威克士電動起子機 26 件組 $588",
+      "price_highlight": "$588",
+      "original_price": "",
+      "badge_type": "price",
+      "expiry": "效期未標示",
+      "conditions": "發文者比價後為 PChome 目前最低、平台史低價，約七三折，適合需要工具的人。",
+      "promo_code": "",
+      "url": "",
+      "score": 72,
+      "buy_price": 588.0,
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "⚠️ 尚未跨網核實",
+      "verify_query": "PChome 威克士電動起子機 26 件組",
+      "feebee_search_url": "https://feebee.com.tw/s/PChome%20%E5%A8%81%E5%85%8B%E5%A3%AB%E9%9B%BB%E5%8B%95%E8%B5%B7%E5%AD%90%E6%A9%9F%2026%20%E4%BB%B6%E7%B5%84/",
+      "shopee_search_url": "https://shopee.tw/search?keyword=PChome%20%E5%A8%81%E5%85%8B%E5%A3%AB%E9%9B%BB%E5%8B%95%E8%B5%B7%E5%AD%90%E6%A9%9F%2026%20%E4%BB%B6%E7%B5%84",
+      "market_comparisons": [],
+      "verification_status": "unverified",
+      "link_platform": "",
+      "link_label": "",
+      "affiliate_url": "",
+      "is_new_today": true
+    },
+    {
       "merchant": "LINE 禮物",
       "source_platform": "PTT Lifeismoney",
       "category": "coupon",
-      "title": "LINE 禮物滿 32 元折 15 元（限送好友）",
+      "title": "LINE禮物送好友滿32元折15元，12/31前",
       "price_highlight": "折 $15",
       "original_price": "",
       "badge_type": "price",
-      "expiry": "12/29–12/31",
-      "conditions": "送給好友使用的指定商品滿 32 元折 15 元，共發放 88,000 張。",
+      "expiry": "12/29-12/31",
+      "conditions": "限送好友使用，指定商品滿 32 元折 15 元，共發放 88,000 張，先搶先得。",
       "promo_code": "",
       "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1798478256.A.EBE.html",
-      "score": 68,
+      "score": 70,
       "buy_price": 15.0,
       "ref_price": null,
       "spread_amount": null,
@@ -907,18 +931,47 @@
       "is_new_today": true
     },
     {
-      "merchant": "foodpanda",
-      "source_platform": "PTT Lifeismoney",
-      "category": "points",
-      "title": "foodpanda PRO 會員肯德基蛋塔套餐免費自取",
-      "price_highlight": "免費",
+      "merchant": "7-11",
+      "source_platform": "媒體優惠（蕃新聞）",
+      "category": "coupon",
+      "title": "7-11 繳費收據代收券：精品美式 29 元起",
+      "price_highlight": "$29",
       "original_price": "",
-      "badge_type": "points",
+      "badge_type": "price",
       "expiry": "效期未標示",
-      "conditions": "僅 PRO 專屬會員可領；含原味蛋撻 1、香酥脆薯（小）1、無糖茉莉綠茶（小）1。",
+      "conditions": "需使用繳費收據上的代收優惠券，精品美式 29 元、拿鐵 39 元，兌換細節以原文為準。",
       "promo_code": "",
-      "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1798003065.A.930.html",
-      "score": 66,
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1EUVROcjlZcUptX3h3bHFOYUJ6ZlRKb0xHLUgxNlVpaVBoMXRBb3ZtMVpWMDFwTXpQWTZFYjRzU1dQLVVrS0FiWllRUE1TVEpoTkE?oc=5",
+      "score": 70,
+      "buy_price": 29.0,
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "🎟️ 買一送一／優惠券",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": [],
+      "link_platform": "news",
+      "link_label": "新聞",
+      "affiliate_url": "",
+      "is_new_today": true
+    },
+    {
+      "merchant": "麥當勞／拿坡里",
+      "source_platform": "媒體優惠（食尚玩家）",
+      "category": "coupon",
+      "title": "麥當勞、拿坡里買一送一，跨年速食優惠必收",
+      "price_highlight": "買一送一",
+      "original_price": "",
+      "badge_type": "percent",
+      "expiry": "效期未標示",
+      "conditions": "報導列出多間跨年速食優惠，肯德基另送 6 顆蛋塔，各品牌細節請以官方公告為準。",
+      "promo_code": "",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5hM0FaMjB0anhiZ0xLQXNxSVdpS05Gd0hOVzJycHNVaW8yUWEycHBjcFFqbU42cTFUdzhkQkQ5cE9jd3JEcjg3cTl2ODg3eFVxcldUcw?oc=5",
+      "score": 68,
       "buy_price": null,
       "ref_price": null,
       "spread_amount": null,
@@ -927,7 +980,36 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎁 免費／點數",
+      "action_tag": "🎟️ 買一送一／優惠券",
+      "verification_status": "non_ecommerce",
+      "market_comparisons": [],
+      "link_platform": "news",
+      "link_label": "新聞",
+      "affiliate_url": "",
+      "is_new_today": true
+    },
+    {
+      "merchant": "肯德基／必勝客",
+      "source_platform": "PTT fastfood",
+      "category": "coupon",
+      "title": "肯德基／必勝客 12 月 Vol.2 優惠代碼彙整",
+      "price_highlight": "$388",
+      "original_price": "",
+      "badge_type": "price",
+      "expiry": "效期未標示",
+      "conditions": "16696：任選2個指定大比薩送2杯玉米濃湯 388 元；16608 另有 690 元起方案。",
+      "promo_code": "16608、16696、16688",
+      "url": "https://www.ptt.cc/bbs/fastfood/M.1796973034.A.366.html",
+      "score": 66,
+      "buy_price": 388.0,
+      "ref_price": null,
+      "spread_amount": null,
+      "discount_pct": null,
+      "discount_zh": "",
+      "est_net_profit": null,
+      "est_net_margin_pct": null,
+      "best_channel": "",
+      "action_tag": "🎟️ 買一送一／優惠券",
       "verification_status": "non_ecommerce",
       "market_comparisons": [],
       "link_platform": "ptt",
@@ -936,18 +1018,18 @@
       "is_new_today": false
     },
     {
-      "merchant": "麥當勞",
-      "source_platform": "媒體優惠（食尚玩家）",
+      "merchant": "GODIVA",
+      "source_platform": "媒體優惠（明報 Our Lifestyle）",
       "category": "coupon",
-      "title": "麥當勞中薯買一送一，免費送大薯與飲料",
+      "title": "GODIVA 黑朱古力味軟雪糕今明兩日買一送一",
       "price_highlight": "買一送一",
       "original_price": "",
       "badge_type": "percent",
-      "expiry": "效期未標示",
-      "conditions": "活動含中薯買一送一、五七地瓜球 $50 等項目，詳細規則請見原文。",
+      "expiry": "12/29-12/30",
+      "conditions": "報導刊於 12/29，活動為今明兩日限定，門市與通路以現場公告為準。",
       "promo_code": "",
-      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE8wTVV5a1FPLU5fMEhWVlJoRFpMcVc3QXhEQ1dYbWtLa3RsWEtpUk11LVA2NW1xcXlySVpjTHRyNnpiWk00eFB0bVA2Ylduc09ydXM1UA?oc=5",
-      "score": 60,
+      "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxQTG5yLXdnbGozc1VqenlnNmNHeHFYTjBhRmNfR0xtNVQ1SnZDeGZZQVlpNV9BSDR6QVFMX0tUTGVEUmd0cmg3dklNR1ZYNWN0WTI2Uk1NcmYwTENmVC1qMHltVG0yUXRldnpWUEhNOEJwaURqMWpvb2F6OEJNNUpvZnlkM24wdUVTQkhySkJBQjdGOGVWcVAtLVN1WW5CZGxsdG1WY2dHbWI0ZWRZMHpKdjJxcXBUM0t0YXdmUDNTeHh6TEt1X2hBUjNUWkFJWWJGSUoxcEwybFFudjREdElpOXJVRzAyaVBpME5zRTFnLWpja3hWTjZsOHhxUE0tanVFTUM4?oc=5",
+      "score": 64,
       "buy_price": null,
       "ref_price": null,
       "spread_amount": null,
@@ -956,7 +1038,7 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "🎁 免費／點數",
+      "action_tag": "🎟️ 買一送一／優惠券",
       "verification_status": "non_ecommerce",
       "market_comparisons": [],
       "link_platform": "news",
@@ -968,12 +1050,12 @@
       "merchant": "特力屋",
       "source_platform": "媒體優惠（卡優新聞網）",
       "category": "coupon",
-      "title": "特力屋刷滿額最高贈 500 元折價券",
-      "price_highlight": "最高 $500",
+      "title": "特力屋消費刷滿額最高贈 500 元折價券",
+      "price_highlight": "$500",
       "original_price": "",
       "badge_type": "price",
       "expiry": "效期未標示",
-      "conditions": "刷滿額即可贈折價券，門檻與金額依活動規則，詳細請見原文。",
+      "conditions": "消費刷滿額即可獲得最高 500 元折價券，滿額門檻與使用期限請以原文為準。",
       "promo_code": "",
       "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE04Tmk3SFB1NnBSZDg3alFnWEU2emFRazFZSTB5aGZqRFBCcndxbi00V2dLNkFKVjFyUDBhWkUySUtheXNJZXFrOE4tMDJSTTdXUkFTY2NhVGkxUEtJYXc?oc=5",
       "score": 60,
@@ -994,77 +1076,19 @@
       "is_new_today": true
     },
     {
-      "merchant": "蝦皮",
-      "source_platform": "PTT Lifeismoney",
-      "category": "points",
-      "title": "蝦皮資安補償 500 蝦幣，請自查帳號",
-      "price_highlight": "500 蝦幣",
-      "original_price": "",
-      "badge_type": "points",
-      "expiry": "效期未標示",
-      "conditions": "網友回報，不確定人人都有；請至自己的帳號蝦幣頁面確認是否入帳。",
-      "promo_code": "",
-      "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1798452807.A.F87.html",
-      "score": 60,
-      "buy_price": null,
-      "ref_price": null,
-      "spread_amount": null,
-      "discount_pct": null,
-      "discount_zh": "",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🎁 免費／點數",
-      "verification_status": "non_ecommerce",
-      "market_comparisons": [],
-      "link_platform": "ptt",
-      "link_label": "PTT",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
-      "merchant": "拿坡里",
-      "source_platform": "PTT fastfood",
-      "category": "coupon",
-      "title": "拿坡里月月慶 披薩 199 炸雞 209",
-      "price_highlight": "$199",
-      "original_price": "",
-      "badge_type": "price",
-      "expiry": "效期未標示",
-      "conditions": "月月慶價格，披薩 $199、炸雞 $209；品項與期限以原文為準。",
-      "promo_code": "",
-      "url": "https://www.ptt.cc/bbs/fastfood/M.1796893630.A.170.html",
-      "score": 58,
-      "buy_price": 199.0,
-      "ref_price": null,
-      "spread_amount": null,
-      "discount_pct": null,
-      "discount_zh": "",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🎟️ 買一送一／優惠券",
-      "verification_status": "non_ecommerce",
-      "market_comparisons": [],
-      "link_platform": "ptt",
-      "link_label": "PTT",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
       "merchant": "新光三越",
       "source_platform": "PTT Lifeismoney",
       "category": "points",
       "title": "新光三越 APP 迎新禮 1000 點換 100 元",
-      "price_highlight": "1000 點＝100 元",
+      "price_highlight": "1000 點",
       "original_price": "",
       "badge_type": "points",
       "expiry": "效期未標示",
-      "conditions": "原本已是 APP 會員；首頁迎新禮 10 點起可領，1000 點折抵 100 元。",
+      "conditions": "需已是 APP 會員，首頁迎新禮 10 點後可領取，點數折抵規則以官方為準。",
       "promo_code": "",
       "url": "https://udn.com/news/story/7241/9958393",
       "score": 58,
-      "buy_price": 100.0,
+      "buy_price": null,
       "ref_price": null,
       "spread_amount": null,
       "discount_pct": null,
@@ -1081,46 +1105,17 @@
       "is_new_today": false
     },
     {
-      "merchant": "7-ELEVEN",
+      "merchant": "蝦皮",
       "source_platform": "PTT Lifeismoney",
-      "category": "coupon",
-      "title": "7-11 包裹安心取會員贈 5 元購物抵用券",
-      "price_highlight": "5 元抵用券",
-      "original_price": "",
-      "badge_type": "price",
-      "expiry": "至 12/31 23:59",
-      "conditions": "12/23–12/29 取貨，一次最多領 5 件；抵用券使用期限至 12/31 23:59。",
-      "promo_code": "",
-      "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1797991877.A.BD3.html",
-      "score": 55,
-      "buy_price": 5.0,
-      "ref_price": null,
-      "spread_amount": null,
-      "discount_pct": null,
-      "discount_zh": "",
-      "est_net_profit": null,
-      "est_net_margin_pct": null,
-      "best_channel": "",
-      "action_tag": "🎟️ 買一送一／優惠券",
-      "verification_status": "non_ecommerce",
-      "market_comparisons": [],
-      "link_platform": "ptt",
-      "link_label": "PTT",
-      "affiliate_url": "",
-      "is_new_today": false
-    },
-    {
-      "merchant": "星展銀行",
-      "source_platform": "PTT creditcard",
       "category": "points",
-      "title": "星展傳說對決聯名卡 10% 權益延至 2027 上半年",
-      "price_highlight": "10%",
+      "title": "蝦皮資安補償 500 蝦幣，需至帳號確認",
+      "price_highlight": "500 蝦幣",
       "original_price": "",
-      "badge_type": "percent",
-      "expiry": "至 2027/06/30",
-      "conditions": "2027 上半年權益延續；通路名單與回饋上限請以官網為準，申辦前確認。",
+      "badge_type": "points",
+      "expiry": "效期未標示",
+      "conditions": "僅部分帳號可見，需至個人帳號查看是否有補償，原文未確認普遍性。",
       "promo_code": "",
-      "url": "https://www.dbs.com.tw/personal-zh/cards/dbs-aov/index.html",
+      "url": "https://www.ptt.cc/bbs/Lifeismoney/M.1798452807.A.F87.html",
       "score": 55,
       "buy_price": null,
       "ref_price": null,
@@ -1130,16 +1125,16 @@
       "est_net_profit": null,
       "est_net_margin_pct": null,
       "best_channel": "",
-      "action_tag": "📌 精選情報",
+      "action_tag": "🎁 免費／點數",
       "verification_status": "non_ecommerce",
       "market_comparisons": [],
-      "link_platform": "other",
-      "link_label": "原連結",
+      "link_platform": "ptt",
+      "link_label": "PTT",
       "affiliate_url": "",
-      "is_new_today": true
+      "is_new_today": false
     }
   ],
   "share_url": "https://tw-deal-radar.pages.dev/d/2026-12-29.html",
-  "line_post": "🔥【TW-DealRadar 省錢懶人包｜12/29 刊】\n參考 138 則 → 收錄 27 則｜可套利 4 筆・最高淨利 +$715・最大價差省 $2,806\n💡 末日漢堡買一送一、Uber One 免費兩月、王品問卷換石二鍋，年末前可領\n\n💰 今日實貨／組合套利精選：\n1. [酷澎 Coupang] 柳宗理日本製 22cm 霧面不鏽鋼雙耳鍋 → 淨賺 +$715（32%｜蝦皮方案一）\n2. [酷澎 Coupang] NEOFLAM Cappu 卡布 30cm 含蓋炒鍋 → 淨賺 +$305（21%｜零庫存分潤）\n3. [酷澎 Coupang] Tefal 極巧系列鈦合金強化不沾鍋三件組 → 淨賺 +$175（19%｜零庫存分潤）\n\n💥 今日最大價差／必搶優惠：\n1. [PChome 24h] LG 360 抗敏循環空氣清淨機 【$15,900｜現省 $2,806・8.5 折】\n2. [PChome 24h] 惠而浦 13KG 變頻洗衣機限時特價 【$8,999｜現省 $1,101・8.9 折】\n3. [PChome 24h] FUJIFILM C2410SD 彩色無線雷射印表機 【$5,990｜現省 $1,000・8.6 折】\n4. [PChome 24h] PP 石墨烯超導羽絨外套限時特價 【$5,933｜現省 $757・8.9 折】\n\n👉 完整 27 則懶人包＋利潤排行：\nhttps://tw-deal-radar.pages.dev/d/2026-12-29.html\n※ 本頁記錄刊出時的價格與條件，部分連結含分潤。",
-  "threads_post": "12/29 刊 省錢懶人包出刊！\n今天從 138 則多平台情報幫大家精選 27 則真正划算的：\n\n・PChome 24h：惠而浦 13KG 變頻洗衣機限時特價 → $8,999\n・PChome 24h：FUJIFILM C2410SD 彩色無線雷射印表機 → $5,990\n・肯德基：末日漢堡買一送一，12/28–12/30 限定 → 買一送一\n・國泰 Uber One：國泰 Uber One 免費會員兩個月，限年底前領取 → 免費\n\n完整版跟原連結在這裡 👉 https://tw-deal-radar.pages.dev/d/2026-12-29.html\n#省錢情報 #台灣優惠 #懶人包 #酷澎 #超商優惠"
+  "line_post": "🔥【TW-DealRadar 省錢懶人包｜12/29 刊】\n參考 138 則 → 收錄 27 則｜可套利 3 筆・最高淨利 +$305・最大價差省 $1,101\n💡 末日漢堡買一送一至12/30，Epic限免紀念碑谷3，惠而浦洗衣機跨網省逾千元，Uber One可免費兩個月。\n\n💰 今日實貨／組合套利精選：\n1. [酷澎 Coupang] NEOFLAM Cappu 卡布 30cm 含蓋炒鍋 → 淨賺 +$305（21%｜零庫存分潤）\n2. [酷澎 Coupang] Tefal 極巧系列鈦合金不沾鍋三件組 → 淨賺 +$175（19%｜零庫存分潤）\n3. [酷澎 Coupang] Tefal 特福 極巧系列鈦合金強化不沾鍋具三件組 → 淨賺 +$175（19%｜零庫存分潤）\n\n💥 今日最大價差／必搶優惠：\n1. [PChome 24h] 惠而浦13KG變頻洗衣機限時下殺，跨網省 $1,101 【$8,999｜現省 $1,101・8.9 折】\n2. [PChome 24h] PP 石墨烯極致超導羽絨外套限時搶購 【$5,933｜現省 $757・8.9 折】\n3. [PChome 24h] FUJIFILM C2410SD 彩色雷射無線印表機 【$5,990｜現省 $500・9.2 折】\n4. [酷澎 Coupang] Tefal 精銳不鏽鋼平底鍋 28cm 含蓋 【$939｜現省 $160・8.5 折】\n\n👉 完整 27 則懶人包＋利潤排行：\nhttps://tw-deal-radar.pages.dev/d/2026-12-29.html\n※ 本頁記錄刊出時的價格與條件，部分連結含分潤。",
+  "threads_post": "12/29 刊 省錢懶人包出刊！\n今天從 138 則多平台情報幫大家精選 27 則真正划算的：\n\n・PChome 24h：惠而浦13KG變頻洗衣機限時下殺，跨網省 $1,101 → $8,999\n・肯德基：肯德基末日漢堡買一送一，12/28至12/30 → 買一送一\n・Epic Games：Epic 限免《紀念碑谷3》，僅限一天領取 → 免費\n・國泰 Uber One：國泰 Uber One 免費會員兩個月，限非會員領取 → 免費 2 個月\n\n完整版跟原連結在這裡 👉 https://tw-deal-radar.pages.dev/d/2026-12-29.html\n#省錢情報 #台灣優惠 #懶人包 #酷澎 #超商優惠"
 }
