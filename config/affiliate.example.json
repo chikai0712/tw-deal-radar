@@ -5,6 +5,7 @@
     "yahoo": "",
     "etmall": "",
     "coupang": "",
+    "shopee": "",
     "jd": "",
     "books": "",
     "rakuten": "",
@@ -15,6 +16,9 @@
   },
   "domain_templates": {
     "example-brand.com.tw": ""
+  },
+  "brand_home_links": {
+    "coupang_tw": ""
   },
   "commission_rates": {
     "shopee": 0.05,

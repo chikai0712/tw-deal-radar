@@ -2,7 +2,7 @@
 
 支援平台：
   - PChome 24h（官方搜尋 JSON API）
-  - momo 購物網（解析 Next.js self.__next_f goodsInfoList）
+  - momo 購物網（直連解析 Next.js goodsInfoList；遇 Akamai 403 時自動改用公開比價源 Feebee ?s=momoshop）
   - Yahoo 購物中心（解析 isoredux-data JSON）
   - ETMall 東森購物（官方搜尋 JSON API）
   - Shopee 蝦皮（官方聯盟 GraphQL API，需環境變數 SHOPEE_APP_ID / SHOPEE_APP_SECRET）
@@ -13,13 +13,17 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Optional
+
+from . import config as _config  # noqa: F401  # Ensure project .env is loaded for standalone callers
 
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -33,6 +37,7 @@ DEFAULT_TIMEOUT = 15
 
 _NEXT_F = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)')
 _ISOREDUX = re.compile(r'<script[^>]*id="isoredux-data"[^>]*>(.*?)</script>', re.S)
+_FEEBEE_MOMO_LINK_RE = re.compile(r'<a\b([^>]*data-id="momoshop:(\d+)"[^>]*)>', re.S)
 
 SHOPEE_ENDPOINT = "https://open-api.affiliate.shopee.tw/graphql"
 SHOPEE_QUERY = """
@@ -46,6 +51,40 @@ query($keyword: String, $page: Int, $limit: Int) {
     pageInfo { page limit hasNextPage }
   }
 }"""
+
+
+class MomoBlockedError(RuntimeError):
+    """Raised when momo direct endpoint is blocked by Akamai WAF (HTTP 403)."""
+
+
+class ShopeeCredentialsMissingError(RuntimeError):
+    """Raised when required Shopee Affiliate Open API env vars are missing."""
+
+    def __init__(self, message: str, missing_keys: list[str]) -> None:
+        super().__init__(message)
+        self.missing_keys = list(missing_keys)
+
+
+def check_shopee_credentials(
+    app_id: Optional[str] = None,
+    secret: Optional[str] = None,
+) -> tuple[str, str, list[str]]:
+    """Return (app_id, secret, missing_env_key_names) without ever exposing secret values."""
+    aid = (app_id if app_id is not None else os.getenv("SHOPEE_APP_ID", "")).strip()
+    sec = (secret if secret is not None else os.getenv("SHOPEE_APP_SECRET", "")).strip()
+    missing: list[str] = []
+    if not aid:
+        missing.append("SHOPEE_APP_ID")
+    if not sec:
+        missing.append("SHOPEE_APP_SECRET")
+    return aid, sec, missing
+
+
+def _is_http_403(exc: BaseException) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code == 403
+    msg = str(exc)
+    return "403" in msg or "Forbidden" in msg
 
 
 def _num(val: Any) -> Optional[float]:
@@ -69,9 +108,20 @@ def _http_get_json(url: str, timeout: int = DEFAULT_TIMEOUT) -> dict[str, Any]:
 
 
 def _http_post_json(url: str, payload: str, headers: dict[str, str], timeout: int = DEFAULT_TIMEOUT) -> dict[str, Any]:
-    req = urllib.request.Request(url, data=payload.encode("utf-8"), headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="ignore"))
+    req_headers = {"User-Agent": UA, **headers}
+    req = urllib.request.Request(url, data=payload.encode("utf-8"), headers=req_headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", errors="ignore"))
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            body_snippet = exc.read().decode("utf-8", errors="ignore").strip()[:200]
+            if body_snippet:
+                detail = f" ({body_snippet})"
+        except Exception:
+            pass
+        raise RuntimeError(f"HTTP Error {exc.code}: {exc.reason}{detail}") from exc
 
 
 # ---------------------------------------------------------------- PChome 24h
@@ -148,7 +198,87 @@ def parse_momo(html_text: str) -> list[dict[str, Any]]:
     return rows
 
 
-def search_momo(keyword: str, pages: int = 1, delay: float = 0.8) -> list[dict[str, Any]]:
+def parse_momo_from_feebee(html_text: str) -> list[dict[str, Any]]:
+    """Parse public Feebee (?s=momoshop) listing HTML into uniform momo product rows."""
+    rows: list[dict[str, Any]] = []
+    seen_codes: set[str] = set()
+    for m in _FEEBEE_MOMO_LINK_RE.finditer(html_text or ""):
+        attrs = m.group(1)
+        code = m.group(2)
+        if code in seen_codes:
+            continue
+        pr = re.search(r'data-price="(\d+(?:\.\d+)?)"', attrs)
+        ti = re.search(r'data-title="([^"]+)"', attrs)
+        if not pr or not ti:
+            continue
+        price = _num(pr.group(1))
+        name = html.unescape(ti.group(1)).strip()
+        if not name or not price:
+            continue
+        img = ""
+        cmp_url = re.search(r'data-compare-found-url="([^"]+)"', attrs)
+        if cmp_url:
+            parsed = urllib.parse.urlsplit(html.unescape(cmp_url.group(1)))
+            img = (urllib.parse.parse_qs(parsed.query).get("image") or [""])[0]
+        seen_codes.add(code)
+        rows.append({
+            "platform": "momo",
+            "item_id": str(code),
+            "name": name,
+            "price": price,
+            "list_price": None,
+            "rating": None,
+            "reviews": None,
+            "sales_text": "Feebee 公開比價源",
+            "url": f"https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code={code}",
+            "image": img,
+            "is_ad": False,
+            "commission_rate": None,
+            "source_via": "feebee_fallback",
+        })
+    return rows
+
+
+def search_momo_via_feebee(keyword: str, pages: int = 1, delay: float = 0.8) -> list[dict[str, Any]]:
+    """Fetch public momo product listings via Feebee aggregator (?s=momoshop) without bypassing WAF."""
+    out: list[dict[str, Any]] = []
+    seen_codes: set[str] = set()
+    for page in range(1, max(1, pages) + 1):
+        params: dict[str, Any] = {"s": "momoshop"}
+        if page > 1:
+            params["page"] = page
+        url = (
+            "https://feebee.com.tw/s/"
+            + urllib.parse.quote(keyword)
+            + "/?"
+            + urllib.parse.urlencode(params)
+        )
+        got = parse_momo_from_feebee(_http_get_text(url))
+        new_count = 0
+        for row in got:
+            if row["item_id"] in seen_codes:
+                continue
+            seen_codes.add(row["item_id"])
+            out.append(row)
+            new_count += 1
+        if new_count == 0:
+            break
+        if page < pages and delay > 0:
+            time.sleep(delay)
+    return out
+
+
+def search_momo(
+    keyword: str,
+    pages: int = 1,
+    delay: float = 0.8,
+    *,
+    allow_feebee_fallback: bool = True,
+    prefer_feebee: bool = False,
+) -> list[dict[str, Any]]:
+    if prefer_feebee:
+        return search_momo_via_feebee(keyword, pages=pages, delay=delay)
+
     out: list[dict[str, Any]] = []
     for page in range(1, max(1, pages) + 1):
         url = (
@@ -157,7 +287,21 @@ def search_momo(keyword: str, pages: int = 1, delay: float = 0.8) -> list[dict[s
             + "?"
             + urllib.parse.urlencode({"curPage": page})
         )
-        out.extend(parse_momo(_http_get_text(url)))
+        try:
+            out.extend(parse_momo(_http_get_text(url)))
+        except Exception as exc:
+            if _is_http_403(exc):
+                if not allow_feebee_fallback:
+                    raise MomoBlockedError(
+                        "momo 直連遭 Akamai WAF 阻擋（HTTP 403 Forbidden），依合規規範不繞過反爬驗證"
+                    ) from exc
+                try:
+                    return search_momo_via_feebee(keyword, pages=pages, delay=delay)
+                except Exception as fb_exc:
+                    raise MomoBlockedError(
+                        f"momo 直連遭 Akamai WAF 阻擋（HTTP 403 Forbidden），且 Feebee 公開比價備援失敗：{fb_exc}"
+                    ) from fb_exc
+            raise
         if page < pages and delay > 0:
             time.sleep(delay)
     return out
@@ -258,6 +402,7 @@ def parse_shopee(body: dict[str, Any]) -> list[dict[str, Any]]:
     nodes = (((body.get("data") or {}).get("productOfferV2") or {}).get("nodes")) or []
     rows: list[dict[str, Any]] = []
     for n in nodes:
+        sales = n.get("sales")
         rows.append({
             "platform": "Shopee",
             "item_id": str(n.get("itemId") or ""),
@@ -266,7 +411,7 @@ def parse_shopee(body: dict[str, Any]) -> list[dict[str, Any]]:
             "list_price": _num(n.get("priceMax")),
             "rating": _num(n.get("ratingStar")),
             "reviews": None,
-            "sales_text": f"已售 {n.get('sales')}",
+            "sales_text": f"已售 {sales}" if sales is not None else "",
             "url": n.get("offerLink") or n.get("productLink") or "",
             "image": n.get("imageUrl", ""),
             "is_ad": False,
@@ -282,10 +427,17 @@ def search_shopee(
     pages: int = 1,
     limit: int = 20,
     delay: float = 0.8,
+    *,
+    raise_on_missing_credentials: bool = True,
 ) -> list[dict[str, Any]]:
-    aid = (app_id or os.getenv("SHOPEE_APP_ID", "")).strip()
-    sec = (secret or os.getenv("SHOPEE_APP_SECRET", "")).strip()
-    if not aid or not sec:
+    aid, sec, missing = check_shopee_credentials(app_id=app_id, secret=secret)
+    if missing:
+        if raise_on_missing_credentials:
+            raise ShopeeCredentialsMissingError(
+                f"缺少環境變數 {', '.join(missing)}（請於 .env 設定蝦皮聯盟官方 Open API 憑證，"
+                "或改用 1_fetch_deals.py --import-csv 匯入蝦皮高佣 CSV；依規範不硬撞反爬驗證）",
+                missing_keys=missing,
+            )
         return []
     out: list[dict[str, Any]] = []
     for page in range(1, max(1, pages) + 1):

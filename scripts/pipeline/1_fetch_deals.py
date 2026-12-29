@@ -19,7 +19,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tw_deal_radar.db import DealRadarDB
 from tw_deal_radar.multi_sources import collect_multi_platform_deals
-from tw_deal_radar.platform_scrapers import search_momo, search_shopee, search_yahoo
+from tw_deal_radar.platform_scrapers import (
+    MomoBlockedError,
+    ShopeeCredentialsMissingError,
+    search_momo,
+    search_shopee,
+    search_yahoo,
+)
 from tw_deal_radar.price_sync import DEFAULT_PRICE_UPDATES_CSV, import_prices_from_csv
 
 DEFAULT_AFFILIATE_KEYWORDS: tuple[str, ...] = (
@@ -59,35 +65,70 @@ def fetch_affiliate_platform_deals(
     platforms: tuple[str, ...] = DEFAULT_AFFILIATE_PLATFORMS,
     per_keyword_limit: int = 6,
     delay: float = 0.25,
+    diagnostics_out: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
-    """從已開通分潤的平台（Yahoo / momo / Shopee API）抓取候選商品；單一平台被拒(403)自動略過不中斷。"""
-    dispatch = {
-        "yahoo": lambda kw: search_yahoo(kw, pages=1, delay=0),
-        "momo": lambda kw: search_momo(kw, pages=1, delay=0),
-        "shopee": lambda kw: search_shopee(kw, pages=1, limit=20, delay=0),
-    }
+    """從已開通分潤的平台（Yahoo / momo / Shopee API）抓取候選商品；異常與缺設定皆明確輸出診斷 log。"""
     items: list[dict[str, Any]] = []
     counts: dict[str, int] = {}
     seen_ids: set[tuple[str, str]] = set()
     blocked_platforms: set[str] = set()
 
-    for plat in platforms:
-        fn = dispatch.get(plat.lower())
-        if not fn:
+    for raw_plat in platforms:
+        plat = raw_plat.lower()
+        if plat not in ("yahoo", "momo", "shopee"):
+            print(f"  [{plat}] 略過：不支援的分潤抓取平台（僅支援 yahoo / momo / shopee）", file=sys.stderr)
+            if diagnostics_out is not None:
+                diagnostics_out[plat] = {"status": "unsupported", "added": 0, "raw_fetched": 0}
             continue
+
         plat_added = 0
+        plat_raw_fetched = 0
+        plat_errors: list[str] = []
+        momo_using_feebee = False
+        diag: dict[str, Any] = {"status": "ok", "added": 0, "raw_fetched": 0}
+
         for kw in keywords:
             if plat in blocked_platforms:
                 break
             try:
-                rows = fn(kw)
+                if plat == "yahoo":
+                    rows = search_yahoo(kw, pages=1, delay=0)
+                elif plat == "momo":
+                    if momo_using_feebee:
+                        rows = search_momo(kw, pages=1, delay=0, prefer_feebee=True)
+                    else:
+                        rows = search_momo(kw, pages=1, delay=0)
+                else:
+                    rows = search_shopee(kw, pages=1, limit=20, delay=0)
+            except ShopeeCredentialsMissingError as exc:
+                err_msg = str(exc)
+                print(f"  [{plat}] 略過抓取：{err_msg}", file=sys.stderr)
+                plat_errors.append(err_msg)
+                diag["status"] = "missing_credentials"
+                diag["missing_env_keys"] = exc.missing_keys
+                diag["message"] = err_msg
+                blocked_platforms.add(plat)
+                break
             except Exception as exc:
                 err_msg = str(exc)
                 print(f"  [{plat}] 抓取「{kw}」略過：{err_msg}", file=sys.stderr)
-                if "403" in err_msg or "Forbidden" in err_msg:
+                plat_errors.append(err_msg)
+                if isinstance(exc, MomoBlockedError) or "403" in err_msg or "Forbidden" in err_msg:
+                    diag["status"] = "blocked_403"
+                    diag["message"] = err_msg
                     blocked_platforms.add(plat)
+                else:
+                    diag["status"] = "error"
+                    diag["message"] = err_msg
                 continue
 
+            if plat == "momo" and not momo_using_feebee and any(r.get("source_via") == "feebee_fallback" for r in rows):
+                momo_using_feebee = True
+                diag["status"] = "feebee_fallback"
+                diag["message"] = "momo 直連遭 Akamai WAF 阻擋（HTTP 403 Forbidden），已改用公開比價源 Feebee (?s=momoshop)"
+                print(f"  [momo] {diag['message']}", file=sys.stderr)
+
+            plat_raw_fetched += len(rows)
             valid = [
                 r for r in rows
                 if not r.get("is_ad")
@@ -120,8 +161,22 @@ def fetch_affiliate_platform_deals(
                 plat_added += 1
                 if picked >= per_keyword_limit:
                     break
+
+        diag["added"] = plat_added
+        diag["raw_fetched"] = plat_raw_fetched
         if plat_added > 0:
             counts[f"分潤平台({plat})"] = plat_added
+            print(f"  [{plat}] 成功取得 {plat_added} 筆候選商品（原始 {plat_raw_fetched} 筆）", file=sys.stderr)
+        elif not plat_errors:
+            diag["status"] = "empty"
+            diag["message"] = (
+                f"完成 {len(keywords)} 個關鍵字搜尋，共取得 {plat_raw_fetched} 筆原始結果、通過篩選 0 筆"
+                "（請確認關鍵字、售價 >= $150 門檻或平台 API 回傳）"
+            )
+            print(f"  [{plat}] {diag['message']}", file=sys.stderr)
+
+        if diagnostics_out is not None:
+            diagnostics_out[plat] = diag
     return items, counts
 
 
@@ -185,6 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     with contextlib.redirect_stdout(sys.stderr):
         raw_items, source_counts = collect_multi_platform_deals(db=db, only_sources=only_sources)
 
+    aff_diagnostics: dict[str, dict[str, Any]] = {}
     if not args.offline and not args.no_affiliate_platforms:
         kws = _load_keywords(args.affiliate_keywords)
         plats = tuple(args.affiliate_platforms) if args.affiliate_platforms else DEFAULT_AFFILIATE_PLATFORMS
@@ -192,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
             kws,
             platforms=plats,
             per_keyword_limit=args.per_keyword_limit,
+            diagnostics_out=aff_diagnostics,
         )
         raw_items.extend(aff_items)
         source_counts.update(aff_counts)
@@ -215,23 +272,22 @@ def main(argv: list[str] | None = None) -> int:
         "offline": bool(args.offline),
         "raw_count": len(raw_items),
         "source_counts": source_counts,
+        "affiliate_diagnostics": aff_diagnostics,
         "items": raw_items,
     }
     encoded = json.dumps(payload, ensure_ascii=False, indent=2)
     out_file.write_text(encoded, encoding="utf-8")
     latest_file.write_text(encoded, encoding="utf-8")
 
-    print(
-        json.dumps(
-            {
-                "ok": True,
-                "output": str(out_file),
-                "raw_count": len(raw_items),
-                "source_counts": source_counts,
-            },
-            ensure_ascii=False,
-        )
-    )
+    summary: dict[str, Any] = {
+        "ok": True,
+        "output": str(out_file),
+        "raw_count": len(raw_items),
+        "source_counts": source_counts,
+    }
+    if aff_diagnostics:
+        summary["affiliate_diagnostics"] = aff_diagnostics
+    print(json.dumps(summary, ensure_ascii=False))
     return 0
 
 
