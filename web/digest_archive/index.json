@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-30",
+    "issue_label": "12/30 刊",
+    "count": 10,
+    "raw_count": 113,
+    "engine": "claude-cli"
+  },
+  {
     "date": "2026-12-29",
     "issue_label": "12/29 刊",
     "count": 30,
