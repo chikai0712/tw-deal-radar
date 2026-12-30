@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T09:01:18+08:00",
+  "generated_at": "2026-12-30T12:01:28+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -34,7 +34,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 12/30)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 77,
+      "snapshot_count": 78,
       "history_30d": [
         [
           "2026-12-17",
@@ -217,6 +217,114 @@
       ],
       "initial_track": "TRACK_C_AFFILIATE",
       "initial_score": 75.0,
+      "quality_flags": []
+    },
+    {
+      "sku_id": "TEFAL-FRENCH-5SET",
+      "gtin_ean": "",
+      "brand": "Tefal 特福",
+      "name": "法式食光不沾鍋 5件組",
+      "model_no": "FRENCH-5SET",
+      "spec_normalized": "法式食光不沾鍋具5件組",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://tw.buy.yahoo.com/brands/41166835",
+      "source_url": "https://tw.buy.yahoo.com/brands/41166835",
+      "source_platform": "yahoo",
+      "source_label": "Yahoo",
+      "affiliate_url": "",
+      "target_buy_price": 666.0,
+      "normal_price": 1499.0,
+      "wow_price": 1111.0,
+      "effective_buy_price": 1111.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 1399.0,
+      "competing_low_price": 1111.0,
+      "competing_low_channel": "PChome (12/30)",
+      "monthly_sold_est": 100,
+      "verified": true,
+      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(PChome $1,111 @ 12/30)",
+      "median_30d_price": 1111.0,
+      "all_time_low_price": 1111.0,
+      "snapshot_count": 14,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-18",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-19",
+          1111.0,
+          999.0
+        ],
+        [
+          "2026-12-20",
+          1111.0,
+          699.0
+        ],
+        [
+          "2026-12-21",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-22",
+          1111.0,
+          1111.0
+        ],
+        [
+          "2026-12-23",
+          1111.0,
+          999.0
+        ],
+        [
+          "2026-12-24",
+          1111.0,
+          999.0
+        ],
+        [
+          "2026-12-25",
+          1111.0,
+          2199.0
+        ],
+        [
+          "2026-12-26",
+          1111.0,
+          2299.0
+        ],
+        [
+          "2026-12-27",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-28",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-29",
+          1111.0,
+          1111.0
+        ],
+        [
+          "2026-12-30",
+          1111.0,
+          1111.0
+        ]
+      ],
+      "initial_track": "TRACK_C_AFFILIATE",
+      "initial_score": 70.7,
       "quality_flags": []
     },
     {
@@ -783,11 +891,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 149.0,
-      "competing_low_price": 170.0,
-      "competing_low_channel": "ETMall (12/30)",
+      "competing_low_price": 169.0,
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 100,
       "verified": true,
-      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(ETMall $170 @ 12/30)",
+      "notes": "「膠條不發霉」痛點超適合拍15秒短影音，若酷澎特價75元以下可3入組套｜即時他網低價(PChome $169 @ 12/30)",
       "median_30d_price": 119.0,
       "all_time_low_price": 119.0,
       "snapshot_count": 14,
@@ -860,7 +968,7 @@
         [
           "2026-12-30",
           119.0,
-          170.0
+          169.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1192,6 +1300,114 @@
       "quality_flags": []
     },
     {
+      "sku_id": "TEFAL-TITAN-2SET",
+      "gtin_ean": "",
+      "brand": "Tefal 特福",
+      "name": "鈦升級 30cm+24cm 不沾雙鍋組",
+      "model_no": "TITAN-30-24",
+      "spec_normalized": "30cm炒鍋+24cm平底鍋雙鍋組",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://tw.buy.yahoo.com/category/2_914?pcid=4387690",
+      "source_url": "https://tw.buy.yahoo.com/category/2_914?pcid=4387690",
+      "source_platform": "yahoo",
+      "source_label": "Yahoo",
+      "affiliate_url": "",
+      "target_buy_price": 599.0,
+      "normal_price": 1199.0,
+      "wow_price": 999.0,
+      "effective_buy_price": 999.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 1199.0,
+      "competing_low_price": 1099.0,
+      "competing_low_channel": "PChome (12/30)",
+      "monthly_sold_est": 100,
+      "verified": true,
+      "notes": "千元內雙鍋組合，累計銷量超過100件，適合小家庭開箱導購｜即時他網低價(PChome $1,099 @ 12/30)",
+      "median_30d_price": 999.0,
+      "all_time_low_price": 999.0,
+      "snapshot_count": 14,
+      "history_30d": [
+        [
+          "2026-12-17",
+          999.0,
+          612.0
+        ],
+        [
+          "2026-12-18",
+          999.0,
+          1111.0
+        ],
+        [
+          "2026-12-19",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-20",
+          999.0,
+          799.0
+        ],
+        [
+          "2026-12-21",
+          999.0,
+          719.0
+        ],
+        [
+          "2026-12-22",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-23",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-24",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-25",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-26",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-27",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-28",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-29",
+          999.0,
+          649.0
+        ],
+        [
+          "2026-12-30",
+          999.0,
+          1099.0
+        ]
+      ],
+      "initial_track": "TRACK_C_AFFILIATE",
+      "initial_score": 63.3,
+      "quality_flags": []
+    },
+    {
       "sku_id": "TEFAL-B2250695",
       "gtin_ean": "",
       "brand": "Tefal 特福",
@@ -1222,7 +1438,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/30)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 77,
+      "snapshot_count": 78,
       "history_30d": [
         [
           "2026-12-17",
@@ -1323,14 +1539,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 120.0,
-      "competing_low_channel": "小三美日",
+      "competing_low_price": 99.0,
+      "competing_low_channel": "ETMall (12/30)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/30)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 77,
+      "snapshot_count": 78,
       "history_30d": [
         [
           "2026-12-17",
@@ -1400,7 +1616,7 @@
         [
           "2026-12-30",
           99.0,
-          120.0
+          99.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1431,11 +1647,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1990.0,
-      "competing_low_price": 2211.0,
-      "competing_low_channel": "PChome (12/29)",
+      "competing_low_price": 2710.0,
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 25,
       "verified": false,
-      "notes": "若酷澎再現1095非首購價，無論走蝦皮或賣貨便皆具頂級套利空間！｜即時他網低價(PChome $2,211 @ 12/29)",
+      "notes": "若酷澎再現1095非首購價，無論走蝦皮或賣貨便皆具頂級套利空間！｜即時他網低價(PChome $2,710 @ 12/30)",
       "median_30d_price": 1095.0,
       "all_time_low_price": 1095.0,
       "snapshot_count": 14,
@@ -1508,7 +1724,7 @@
         [
           "2026-12-30",
           1095.0,
-          2211.0
+          2710.0
         ]
       ],
       "initial_track": "TRACK_A_SHOPEE",
@@ -1654,7 +1870,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 12/30)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 77,
+      "snapshot_count": 78,
       "history_30d": [
         [
           "2026-12-17",
@@ -3051,11 +3267,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1999.0,
-      "competing_low_price": 1999.0,
-      "competing_low_channel": "ETMall (12/30)",
+      "competing_low_price": 2390.0,
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(ETMall $1,999 @ 12/30)",
+      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(PChome $2,390 @ 12/30)",
       "median_30d_price": 1442.0,
       "all_time_low_price": 1442.0,
       "snapshot_count": 14,
@@ -3128,7 +3344,7 @@
         [
           "2026-12-30",
           1442.0,
-          1999.0
+          2390.0
         ]
       ],
       "initial_track": "TRACK_A_MYSHIP",
@@ -4032,7 +4248,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 77,
+      "snapshot_count": 78,
       "history_30d": [
         [
           "2026-12-17",
@@ -4103,116 +4319,6 @@
           "2026-12-30",
           145.0,
           137.0
-        ]
-      ],
-      "initial_track": "CHEAPER_ELSEWHERE",
-      "initial_score": 15.0,
-      "quality_flags": [
-        "CHEAPER_ELSEWHERE"
-      ]
-    },
-    {
-      "sku_id": "TEFAL-FRENCH-5SET",
-      "gtin_ean": "",
-      "brand": "Tefal 特福",
-      "name": "法式食光不沾鍋 5件組",
-      "model_no": "FRENCH-5SET",
-      "spec_normalized": "法式食光不沾鍋具5件組",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://tw.buy.yahoo.com/brands/41166835",
-      "source_url": "https://tw.buy.yahoo.com/brands/41166835",
-      "source_platform": "yahoo",
-      "source_label": "Yahoo",
-      "affiliate_url": "",
-      "target_buy_price": 666.0,
-      "normal_price": 1499.0,
-      "wow_price": 1111.0,
-      "effective_buy_price": 1111.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 1399.0,
-      "competing_low_price": 990.0,
-      "competing_low_channel": "ETMall (12/30)",
-      "monthly_sold_est": 100,
-      "verified": true,
-      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(ETMall $990 @ 12/30)",
-      "median_30d_price": 1111.0,
-      "all_time_low_price": 1111.0,
-      "snapshot_count": 14,
-      "history_30d": [
-        [
-          "2026-12-17",
-          1111.0,
-          990.0
-        ],
-        [
-          "2026-12-18",
-          1111.0,
-          990.0
-        ],
-        [
-          "2026-12-19",
-          1111.0,
-          999.0
-        ],
-        [
-          "2026-12-20",
-          1111.0,
-          699.0
-        ],
-        [
-          "2026-12-21",
-          1111.0,
-          990.0
-        ],
-        [
-          "2026-12-22",
-          1111.0,
-          1111.0
-        ],
-        [
-          "2026-12-23",
-          1111.0,
-          999.0
-        ],
-        [
-          "2026-12-24",
-          1111.0,
-          999.0
-        ],
-        [
-          "2026-12-25",
-          1111.0,
-          2199.0
-        ],
-        [
-          "2026-12-26",
-          1111.0,
-          2299.0
-        ],
-        [
-          "2026-12-27",
-          1111.0,
-          990.0
-        ],
-        [
-          "2026-12-28",
-          1111.0,
-          990.0
-        ],
-        [
-          "2026-12-29",
-          1111.0,
-          1111.0
-        ],
-        [
-          "2026-12-30",
-          1111.0,
-          990.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -4246,10 +4352,10 @@
       "review_count": null,
       "benchmark_price": 1299.0,
       "competing_low_price": 649.0,
-      "competing_low_channel": "PChome (12/29)",
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 200,
       "verified": true,
-      "notes": "Yahoo累計銷量200+、70則評價，極具品牌熱度，適合雙鍋組影音評比｜即時他網低價(PChome $649 @ 12/29)",
+      "notes": "Yahoo累計銷量200+、70則評價，極具品牌熱度，適合雙鍋組影音評比｜即時他網低價(PChome $649 @ 12/30)",
       "median_30d_price": 1111.0,
       "all_time_low_price": 1111.0,
       "snapshot_count": 14,
@@ -4356,10 +4462,10 @@
       "review_count": null,
       "benchmark_price": 990.0,
       "competing_low_price": 855.0,
-      "competing_low_channel": "ETMall (12/29)",
+      "competing_low_channel": "ETMall (12/30)",
       "monthly_sold_est": 150,
       "verified": true,
-      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(ETMall $855 @ 12/29)",
+      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(ETMall $855 @ 12/30)",
       "median_30d_price": 899.0,
       "all_time_low_price": 899.0,
       "snapshot_count": 14,
@@ -4465,11 +4571,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 699.0,
-      "competing_low_price": 415.0,
-      "competing_low_channel": "ETMall (12/30)",
+      "competing_low_price": 329.0,
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 120,
       "verified": true,
-      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(ETMall $415 @ 12/30)",
+      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(PChome $329 @ 12/30)",
       "median_30d_price": 599.0,
       "all_time_low_price": 599.0,
       "snapshot_count": 14,
@@ -4542,117 +4648,7 @@
         [
           "2026-12-30",
           599.0,
-          415.0
-        ]
-      ],
-      "initial_track": "CHEAPER_ELSEWHERE",
-      "initial_score": 15.0,
-      "quality_flags": [
-        "CHEAPER_ELSEWHERE"
-      ]
-    },
-    {
-      "sku_id": "TEFAL-TITAN-2SET",
-      "gtin_ean": "",
-      "brand": "Tefal 特福",
-      "name": "鈦升級 30cm+24cm 不沾雙鍋組",
-      "model_no": "TITAN-30-24",
-      "spec_normalized": "30cm炒鍋+24cm平底鍋雙鍋組",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://tw.buy.yahoo.com/category/2_914?pcid=4387690",
-      "source_url": "https://tw.buy.yahoo.com/category/2_914?pcid=4387690",
-      "source_platform": "yahoo",
-      "source_label": "Yahoo",
-      "affiliate_url": "",
-      "target_buy_price": 599.0,
-      "normal_price": 1199.0,
-      "wow_price": 999.0,
-      "effective_buy_price": 999.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 1199.0,
-      "competing_low_price": 699.0,
-      "competing_low_channel": "ETMall (12/30)",
-      "monthly_sold_est": 100,
-      "verified": true,
-      "notes": "千元內雙鍋組合，累計銷量超過100件，適合小家庭開箱導購｜即時他網低價(ETMall $699 @ 12/30)",
-      "median_30d_price": 999.0,
-      "all_time_low_price": 999.0,
-      "snapshot_count": 14,
-      "history_30d": [
-        [
-          "2026-12-17",
-          999.0,
-          612.0
-        ],
-        [
-          "2026-12-18",
-          999.0,
-          1111.0
-        ],
-        [
-          "2026-12-19",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-20",
-          999.0,
-          799.0
-        ],
-        [
-          "2026-12-21",
-          999.0,
-          719.0
-        ],
-        [
-          "2026-12-22",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-23",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-24",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-25",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-26",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-27",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-28",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-29",
-          999.0,
-          649.0
-        ],
-        [
-          "2026-12-30",
-          999.0,
-          699.0
+          329.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -4686,10 +4682,10 @@
       "review_count": null,
       "benchmark_price": 5999.0,
       "competing_low_price": 3888.0,
-      "competing_low_channel": "PChome (12/29)",
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 60,
       "verified": true,
-      "notes": "高客單指標商品，單筆分潤收益高，不囤貨只做內容導購｜即時他網低價(PChome $3,888 @ 12/29)",
+      "notes": "高客單指標商品，單筆分潤收益高，不囤貨只做內容導購｜即時他網低價(PChome $3,888 @ 12/30)",
       "median_30d_price": 5712.0,
       "all_time_low_price": 5712.0,
       "snapshot_count": 14,
@@ -5012,10 +5008,10 @@
       "review_count": null,
       "benchmark_price": 2699.0,
       "competing_low_price": 2366.0,
-      "competing_low_channel": "蝦皮 (12/30)",
+      "competing_low_channel": "蝦皮/網拍賣家 (12/30)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮 $2,366 @ 12/30)",
+      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮/網拍賣家 $2,366 @ 12/30)",
       "median_30d_price": 1899.0,
       "all_time_low_price": 1899.0,
       "snapshot_count": 14,
@@ -5119,11 +5115,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 2690.0,
-      "competing_low_price": 2703.0,
-      "competing_low_channel": "ETMall (12/30)",
+      "competing_low_price": 2580.0,
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 25,
       "verified": false,
-      "notes": "可拆把手露營/小廚房收納剛需，適合跟特福巧變精靈做對比短影音｜即時他網低價(ETMall $2,703 @ 12/30)",
+      "notes": "可拆把手露營/小廚房收納剛需，適合跟特福巧變精靈做對比短影音｜即時他網低價(PChome $2,580 @ 12/30)",
       "median_30d_price": 2099.0,
       "all_time_low_price": 2099.0,
       "snapshot_count": 14,
@@ -5196,11 +5192,11 @@
         [
           "2026-12-30",
           2099.0,
-          2703.0
+          2580.0
         ]
       ],
       "initial_track": "WATCHLIST",
-      "initial_score": 3.3,
+      "initial_score": 1.9,
       "quality_flags": []
     },
     {
@@ -6200,10 +6196,10 @@
       "review_count": null,
       "benchmark_price": 4299.0,
       "competing_low_price": 3383.0,
-      "competing_low_channel": "ETMall (12/29)",
+      "competing_low_channel": "ETMall (12/30)",
       "monthly_sold_est": 60,
       "verified": true,
-      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(ETMall $3,383 @ 12/29)",
+      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(ETMall $3,383 @ 12/30)",
       "median_30d_price": 3999.0,
       "all_time_low_price": 3999.0,
       "snapshot_count": 14,
@@ -6310,11 +6306,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 999.0,
-      "competing_low_price": 990.0,
-      "competing_low_channel": "ETMall (12/30)",
+      "competing_low_price": 1359.0,
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(ETMall $990 @ 12/30)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(PChome $1,359 @ 12/30)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
       "snapshot_count": 14,
@@ -6387,7 +6383,7 @@
         [
           "2026-12-30",
           990.0,
-          990.0
+          1359.0
         ]
       ],
       "initial_track": "WATCHLIST",
@@ -6419,10 +6415,10 @@
       "review_count": null,
       "benchmark_price": 2980.0,
       "competing_low_price": 2180.0,
-      "competing_low_channel": "myfone (12/30)",
+      "competing_low_channel": "PChome (12/30)",
       "monthly_sold_est": 15,
       "verified": false,
-      "notes": "高單價小家電，價差僅249元不適合轉售，適合高佣金分潤導購｜即時他網低價(myfone $2,180 @ 12/30)",
+      "notes": "高單價小家電，價差僅249元不適合轉售，適合高佣金分潤導購｜即時他網低價(PChome $2,180 @ 12/30)",
       "median_30d_price": 2731.0,
       "all_time_low_price": 2731.0,
       "snapshot_count": 14,
