@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T15:01:22+08:00",
+  "generated_at": "2026-12-31T18:01:26+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -147,7 +147,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 12/31)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 85,
+      "snapshot_count": 86,
       "history_30d": [
         [
           "2026-12-17",
@@ -340,119 +340,6 @@
       ],
       "initial_track": "TRACK_C_AFFILIATE",
       "initial_score": 75.0,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "GUOBAO-CAST-22",
-      "gtin_ean": "",
-      "brand": "鍋寶",
-      "name": "鑽石琺瑯鑄鐵鍋 22cm",
-      "model_no": "GUOBAO-22",
-      "spec_normalized": "22cm琺瑯鑄鐵鍋",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
-      "source_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
-      "source_platform": "yahoo",
-      "source_label": "Yahoo",
-      "affiliate_url": "",
-      "target_buy_price": 599.0,
-      "normal_price": 1290.0,
-      "wow_price": 899.0,
-      "effective_buy_price": 899.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 990.0,
-      "competing_low_price": 899.0,
-      "competing_low_channel": "PChome (12/31)",
-      "monthly_sold_est": 150,
-      "verified": true,
-      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(PChome $899 @ 12/31)",
-      "median_30d_price": 899.0,
-      "all_time_low_price": 899.0,
-      "snapshot_count": 15,
-      "history_30d": [
-        [
-          "2026-12-17",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-18",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-19",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-20",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-21",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-22",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-23",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-24",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-25",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-26",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-27",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-28",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-29",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-30",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-31",
-          899.0,
-          899.0
-        ]
-      ],
-      "initial_track": "TRACK_C_AFFILIATE",
-      "initial_score": 74.2,
       "quality_flags": []
     },
     {
@@ -1503,7 +1390,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/31)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 85,
+      "snapshot_count": 86,
       "history_30d": [
         [
           "2026-12-17",
@@ -1609,14 +1496,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 120.0,
-      "competing_low_channel": "小三美日",
+      "competing_low_price": 99.0,
+      "competing_low_channel": "ETMall (12/31)",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/31)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 85,
+      "snapshot_count": 86,
       "history_30d": [
         [
           "2026-12-17",
@@ -1691,7 +1578,7 @@
         [
           "2026-12-31",
           99.0,
-          120.0
+          99.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1809,6 +1696,119 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 51.8,
+      "quality_flags": []
+    },
+    {
+      "sku_id": "DAILYLIKE-LADLE",
+      "gtin_ean": "",
+      "brand": "Dailylike",
+      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
+      "model_no": "DL-LADLE-21",
+      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
+      "category": "kids_kitchen",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/",
+      "source_url": "https://www.tw.coupang.com/",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 90.0,
+      "normal_price": 139.0,
+      "wow_price": 105.0,
+      "effective_buy_price": 105.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 219.0,
+      "competing_low_price": 229.0,
+      "competing_low_channel": "蝦皮 (12/31)",
+      "monthly_sold_est": 40,
+      "verified": false,
+      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $229 @ 12/31)",
+      "median_30d_price": 105.0,
+      "all_time_low_price": 105.0,
+      "snapshot_count": 15,
+      "history_30d": [
+        [
+          "2026-12-17",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-18",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-19",
+          105.0,
+          245.0
+        ],
+        [
+          "2026-12-20",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-21",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-22",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-23",
+          105.0,
+          229.0
+        ],
+        [
+          "2026-12-24",
+          105.0,
+          99.0
+        ],
+        [
+          "2026-12-25",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-26",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-27",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-28",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-29",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-30",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-31",
+          105.0,
+          229.0
+        ]
+      ],
+      "initial_track": "TRACK_B_BUNDLE",
+      "initial_score": 50.5,
       "quality_flags": []
     },
     {
@@ -4104,7 +4104,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 85,
+      "snapshot_count": 86,
       "history_30d": [
         [
           "2026-12-17",
@@ -4219,7 +4219,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(iOPEN Mall $368 @ 12/31)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 85,
+      "snapshot_count": 86,
       "history_30d": [
         [
           "2026-12-17",
@@ -4419,112 +4419,112 @@
       ]
     },
     {
-      "sku_id": "DAILYLIKE-LADLE",
+      "sku_id": "GUOBAO-CAST-22",
       "gtin_ean": "",
-      "brand": "Dailylike",
-      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
-      "model_no": "DL-LADLE-21",
-      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
-      "category": "kids_kitchen",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/",
-      "source_url": "https://www.tw.coupang.com/",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
+      "brand": "鍋寶",
+      "name": "鑽石琺瑯鑄鐵鍋 22cm",
+      "model_no": "GUOBAO-22",
+      "spec_normalized": "22cm琺瑯鑄鐵鍋",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+      "source_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+      "source_platform": "yahoo",
+      "source_label": "Yahoo",
       "affiliate_url": "",
-      "target_buy_price": 90.0,
-      "normal_price": 139.0,
-      "wow_price": 105.0,
-      "effective_buy_price": 105.0,
+      "target_buy_price": 599.0,
+      "normal_price": 1290.0,
+      "wow_price": 899.0,
+      "effective_buy_price": 899.0,
       "promo_tag": "",
       "is_first_order": false,
       "sold_ratio": null,
       "monthly_buyers": null,
       "review_count": null,
-      "benchmark_price": 219.0,
-      "competing_low_price": 99.0,
-      "competing_low_channel": "蝦皮 (12/31)",
-      "monthly_sold_est": 40,
-      "verified": false,
-      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $99 @ 12/31)",
-      "median_30d_price": 105.0,
-      "all_time_low_price": 105.0,
+      "benchmark_price": 990.0,
+      "competing_low_price": 855.0,
+      "competing_low_channel": "ETMall (12/31)",
+      "monthly_sold_est": 150,
+      "verified": true,
+      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(ETMall $855 @ 12/31)",
+      "median_30d_price": 899.0,
+      "all_time_low_price": 899.0,
       "snapshot_count": 15,
       "history_30d": [
         [
           "2026-12-17",
-          105.0,
-          329.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-18",
-          105.0,
-          329.0
+          899.0,
+          854.0
         ],
         [
           "2026-12-19",
-          105.0,
-          245.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-20",
-          105.0,
-          329.0
+          899.0,
+          854.0
         ],
         [
           "2026-12-21",
-          105.0,
-          199.0
+          899.0,
+          854.0
         ],
         [
           "2026-12-22",
-          105.0,
-          199.0
+          899.0,
+          854.0
         ],
         [
           "2026-12-23",
-          105.0,
-          229.0
+          899.0,
+          854.0
         ],
         [
           "2026-12-24",
-          105.0,
-          99.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-25",
-          105.0,
-          199.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-26",
-          105.0,
-          139.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-27",
-          105.0,
-          139.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-28",
-          105.0,
-          139.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-29",
-          105.0,
-          139.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-30",
-          105.0,
-          139.0
+          899.0,
+          855.0
         ],
         [
           "2026-12-31",
-          105.0,
-          99.0
+          899.0,
+          855.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -4557,11 +4557,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 699.0,
-      "competing_low_price": 319.0,
-      "competing_low_channel": "momo (12/31)",
+      "competing_low_price": 329.0,
+      "competing_low_channel": "PChome (12/31)",
       "monthly_sold_est": 120,
       "verified": true,
-      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(momo $319 @ 12/31)",
+      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(PChome $329 @ 12/31)",
       "median_30d_price": 599.0,
       "all_time_low_price": 599.0,
       "snapshot_count": 15,
@@ -4639,7 +4639,7 @@
         [
           "2026-12-31",
           599.0,
-          319.0
+          329.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -5129,10 +5129,10 @@
       "review_count": null,
       "benchmark_price": 2699.0,
       "competing_low_price": 2366.0,
-      "competing_low_channel": "蝦皮/網拍賣家 (12/31)",
+      "competing_low_channel": "蝦皮 (12/31)",
       "monthly_sold_est": 20,
       "verified": false,
-      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮/網拍賣家 $2,366 @ 12/31)",
+      "notes": "Yahoo低價2070壓縮蝦皮2699的實質成交天花板，建議追蹤至1450以下｜即時他網低價(蝦皮 $2,366 @ 12/31)",
       "median_30d_price": 1899.0,
       "all_time_low_price": 1899.0,
       "snapshot_count": 15,
@@ -6489,11 +6489,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 999.0,
-      "competing_low_price": 699.0,
+      "competing_low_price": 790.0,
       "competing_low_channel": "momo (12/31)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(momo $699 @ 12/31)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(momo $790 @ 12/31)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
       "snapshot_count": 15,
@@ -6571,7 +6571,7 @@
         [
           "2026-12-31",
           990.0,
-          699.0
+          790.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
