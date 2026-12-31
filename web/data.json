@@ -1,8 +1,121 @@
 {
-  "generated_at": "2026-12-31T12:01:20+08:00",
+  "generated_at": "2026-12-31T15:01:22+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
+    {
+      "sku_id": "YANAGI-22-POT",
+      "gtin_ean": "",
+      "brand": "柳宗理",
+      "name": "日本製 22cm 霧面不鏽鋼雙耳鍋含蓋",
+      "model_no": "YANAGI-SS-22",
+      "spec_normalized": "日本製22cm霧面不鏽鋼雙耳鍋(含蓋)",
+      "category": "cookware",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/srp/%E6%9F%B3%E5%AE%97%E7%90%86%E9%90%B5%E9%8D%8B",
+      "source_url": "https://www.tw.coupang.com/srp/%E6%9F%B3%E5%AE%97%E7%90%86%E9%90%B5%E9%8D%8B",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 1150.0,
+      "normal_price": 1850.0,
+      "wow_price": 1095.0,
+      "effective_buy_price": 1095.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 1990.0,
+      "competing_low_price": 1090.0,
+      "competing_low_channel": "iOPEN Mall (12/31)",
+      "monthly_sold_est": 25,
+      "verified": false,
+      "notes": "若酷澎再現1095非首購價，無論走蝦皮或賣貨便皆具頂級套利空間！｜即時他網低價(iOPEN Mall $1,090 @ 12/31)",
+      "median_30d_price": 1095.0,
+      "all_time_low_price": 1095.0,
+      "snapshot_count": 15,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1095.0,
+          966.0
+        ],
+        [
+          "2026-12-18",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-19",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-20",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-21",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-22",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-23",
+          1095.0,
+          1001.0
+        ],
+        [
+          "2026-12-24",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-25",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-26",
+          1095.0,
+          1090.0
+        ],
+        [
+          "2026-12-27",
+          1095.0,
+          2211.0
+        ],
+        [
+          "2026-12-28",
+          1095.0,
+          2211.0
+        ],
+        [
+          "2026-12-29",
+          1095.0,
+          2211.0
+        ],
+        [
+          "2026-12-30",
+          1095.0,
+          2710.0
+        ],
+        [
+          "2026-12-31",
+          1095.0,
+          1090.0
+        ]
+      ],
+      "initial_track": "TRACK_C_AFFILIATE",
+      "initial_score": 82.6,
+      "quality_flags": []
+    },
     {
       "sku_id": "TEFAL-B266S393",
       "gtin_ean": "03168430311039",
@@ -34,7 +147,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 12/31)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 84,
+      "snapshot_count": 85,
       "history_30d": [
         [
           "2026-12-17",
@@ -140,11 +253,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 1590.0,
-      "competing_low_price": 1390.0,
-      "competing_low_channel": "蝦皮",
+      "competing_low_price": 1099.0,
+      "competing_low_channel": "momo (12/31)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "跨平台進貨範例：不限酷澎，momo獨家鍋組亦具進貨與分潤潛力",
+      "notes": "跨平台進貨範例：不限酷澎，momo獨家鍋組亦具進貨與分潤潛力｜即時他網低價(momo $1,099 @ 12/31)",
       "median_30d_price": 1099.0,
       "all_time_low_price": 1099.0,
       "snapshot_count": 15,
@@ -222,7 +335,7 @@
         [
           "2026-12-31",
           1099.0,
-          1390.0
+          1099.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -340,6 +453,119 @@
       ],
       "initial_track": "TRACK_C_AFFILIATE",
       "initial_score": 74.2,
+      "quality_flags": []
+    },
+    {
+      "sku_id": "TEFAL-FRENCH-5SET",
+      "gtin_ean": "",
+      "brand": "Tefal 特福",
+      "name": "法式食光不沾鍋 5件組",
+      "model_no": "FRENCH-5SET",
+      "spec_normalized": "法式食光不沾鍋具5件組",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://tw.buy.yahoo.com/brands/41166835",
+      "source_url": "https://tw.buy.yahoo.com/brands/41166835",
+      "source_platform": "yahoo",
+      "source_label": "Yahoo",
+      "affiliate_url": "",
+      "target_buy_price": 666.0,
+      "normal_price": 1499.0,
+      "wow_price": 1111.0,
+      "effective_buy_price": 1111.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 1399.0,
+      "competing_low_price": 1099.0,
+      "competing_low_channel": "momo (12/31)",
+      "monthly_sold_est": 100,
+      "verified": true,
+      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(momo $1,099 @ 12/31)",
+      "median_30d_price": 1111.0,
+      "all_time_low_price": 1111.0,
+      "snapshot_count": 15,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-18",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-19",
+          1111.0,
+          999.0
+        ],
+        [
+          "2026-12-20",
+          1111.0,
+          699.0
+        ],
+        [
+          "2026-12-21",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-22",
+          1111.0,
+          1111.0
+        ],
+        [
+          "2026-12-23",
+          1111.0,
+          999.0
+        ],
+        [
+          "2026-12-24",
+          1111.0,
+          999.0
+        ],
+        [
+          "2026-12-25",
+          1111.0,
+          2199.0
+        ],
+        [
+          "2026-12-26",
+          1111.0,
+          2299.0
+        ],
+        [
+          "2026-12-27",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-28",
+          1111.0,
+          990.0
+        ],
+        [
+          "2026-12-29",
+          1111.0,
+          1111.0
+        ],
+        [
+          "2026-12-30",
+          1111.0,
+          999.0
+        ],
+        [
+          "2026-12-31",
+          1111.0,
+          1099.0
+        ]
+      ],
+      "initial_track": "TRACK_C_AFFILIATE",
+      "initial_score": 70.7,
       "quality_flags": []
     },
     {
@@ -566,119 +792,6 @@
       ],
       "initial_track": "TRACK_C_AFFILIATE",
       "initial_score": 69.9,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "DAILYLIKE-LADLE",
-      "gtin_ean": "",
-      "brand": "Dailylike",
-      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
-      "model_no": "DL-LADLE-21",
-      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
-      "category": "kids_kitchen",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/",
-      "source_url": "https://www.tw.coupang.com/",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 90.0,
-      "normal_price": 139.0,
-      "wow_price": 105.0,
-      "effective_buy_price": 105.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 219.0,
-      "competing_low_price": 139.0,
-      "competing_low_channel": "ETMall (12/31)",
-      "monthly_sold_est": 40,
-      "verified": false,
-      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(ETMall $139 @ 12/31)",
-      "median_30d_price": 105.0,
-      "all_time_low_price": 105.0,
-      "snapshot_count": 15,
-      "history_30d": [
-        [
-          "2026-12-17",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-18",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-19",
-          105.0,
-          245.0
-        ],
-        [
-          "2026-12-20",
-          105.0,
-          329.0
-        ],
-        [
-          "2026-12-21",
-          105.0,
-          199.0
-        ],
-        [
-          "2026-12-22",
-          105.0,
-          199.0
-        ],
-        [
-          "2026-12-23",
-          105.0,
-          229.0
-        ],
-        [
-          "2026-12-24",
-          105.0,
-          99.0
-        ],
-        [
-          "2026-12-25",
-          105.0,
-          199.0
-        ],
-        [
-          "2026-12-26",
-          105.0,
-          139.0
-        ],
-        [
-          "2026-12-27",
-          105.0,
-          139.0
-        ],
-        [
-          "2026-12-28",
-          105.0,
-          139.0
-        ],
-        [
-          "2026-12-29",
-          105.0,
-          139.0
-        ],
-        [
-          "2026-12-30",
-          105.0,
-          139.0
-        ],
-        [
-          "2026-12-31",
-          105.0,
-          139.0
-        ]
-      ],
-      "initial_track": "TRACK_C_AFFILIATE",
-      "initial_score": 69.6,
       "quality_flags": []
     },
     {
@@ -1390,7 +1503,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 12/31)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 84,
+      "snapshot_count": 85,
       "history_30d": [
         [
           "2026-12-17",
@@ -1496,14 +1609,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 99.0,
-      "competing_low_channel": "ETMall (12/31)",
+      "competing_low_price": 120.0,
+      "competing_low_channel": "小三美日",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 12/31)",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 84,
+      "snapshot_count": 85,
       "history_30d": [
         [
           "2026-12-17",
@@ -1578,124 +1691,11 @@
         [
           "2026-12-31",
           99.0,
-          99.0
+          120.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
       "initial_score": 56.7,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "YANAGI-22-POT",
-      "gtin_ean": "",
-      "brand": "柳宗理",
-      "name": "日本製 22cm 霧面不鏽鋼雙耳鍋含蓋",
-      "model_no": "YANAGI-SS-22",
-      "spec_normalized": "日本製22cm霧面不鏽鋼雙耳鍋(含蓋)",
-      "category": "cookware",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/srp/%E6%9F%B3%E5%AE%97%E7%90%86%E9%90%B5%E9%8D%8B",
-      "source_url": "https://www.tw.coupang.com/srp/%E6%9F%B3%E5%AE%97%E7%90%86%E9%90%B5%E9%8D%8B",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 1150.0,
-      "normal_price": 1850.0,
-      "wow_price": 1095.0,
-      "effective_buy_price": 1095.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 1990.0,
-      "competing_low_price": 2710.0,
-      "competing_low_channel": "PChome (12/30)",
-      "monthly_sold_est": 25,
-      "verified": false,
-      "notes": "若酷澎再現1095非首購價，無論走蝦皮或賣貨便皆具頂級套利空間！｜即時他網低價(PChome $2,710 @ 12/30)",
-      "median_30d_price": 1095.0,
-      "all_time_low_price": 1095.0,
-      "snapshot_count": 15,
-      "history_30d": [
-        [
-          "2026-12-17",
-          1095.0,
-          966.0
-        ],
-        [
-          "2026-12-18",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-19",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-20",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-21",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-22",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-23",
-          1095.0,
-          1001.0
-        ],
-        [
-          "2026-12-24",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-25",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-26",
-          1095.0,
-          1090.0
-        ],
-        [
-          "2026-12-27",
-          1095.0,
-          2211.0
-        ],
-        [
-          "2026-12-28",
-          1095.0,
-          2211.0
-        ],
-        [
-          "2026-12-29",
-          1095.0,
-          2211.0
-        ],
-        [
-          "2026-12-30",
-          1095.0,
-          2710.0
-        ],
-        [
-          "2026-12-31",
-          1095.0,
-          2710.0
-        ]
-      ],
-      "initial_track": "TRACK_A_SHOPEE",
-      "initial_score": 53.1,
       "quality_flags": []
     },
     {
@@ -1809,119 +1809,6 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 51.8,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "TEFAL-JAZZ-30-DEEP",
-      "gtin_ean": "",
-      "brand": "Tefal 特福",
-      "name": "爵士系列 30cm 不沾深平底鍋",
-      "model_no": "JAZZ-30-DEEP",
-      "spec_normalized": "30cm不沾深平底鍋(無蓋)",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
-      "source_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 378.0,
-      "normal_price": 616.0,
-      "wow_price": 616.0,
-      "effective_buy_price": 616.0,
-      "promo_tag": "批次實測更新",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": 150,
-      "review_count": 37,
-      "benchmark_price": 699.0,
-      "competing_low_price": 699.0,
-      "competing_low_channel": "ETMall (12/31)",
-      "monthly_sold_est": null,
-      "verified": true,
-      "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 12/31)",
-      "median_30d_price": 616.0,
-      "all_time_low_price": 616.0,
-      "snapshot_count": 84,
-      "history_30d": [
-        [
-          "2026-12-17",
-          616.0,
-          759.0
-        ],
-        [
-          "2026-12-18",
-          616.0,
-          759.0
-        ],
-        [
-          "2026-12-19",
-          616.0,
-          759.0
-        ],
-        [
-          "2026-12-20",
-          616.0,
-          759.0
-        ],
-        [
-          "2026-12-21",
-          616.0,
-          759.0
-        ],
-        [
-          "2026-12-22",
-          616.0,
-          759.0
-        ],
-        [
-          "2026-12-23",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-24",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-25",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-26",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-27",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-28",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-29",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-30",
-          616.0,
-          699.0
-        ],
-        [
-          "2026-12-31",
-          616.0,
-          699.0
-        ]
-      ],
-      "initial_track": "TRACK_C_AFFILIATE",
-      "initial_score": 50.0,
       "quality_flags": []
     },
     {
@@ -2490,6 +2377,119 @@
       "quality_flags": []
     },
     {
+      "sku_id": "YANAGI-086189",
+      "gtin_ean": "",
+      "brand": "柳宗理",
+      "name": "雙網紋單手鐵鍋 18cm 附蓋",
+      "model_no": "086189",
+      "spec_normalized": "18cm雙網紋單柄鐵鍋(含蓋)",
+      "category": "cookware",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/products/169688583602176",
+      "source_url": "https://www.tw.coupang.com/products/169688583602176",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 1299.0,
+      "normal_price": 1299.0,
+      "wow_price": 1299.0,
+      "effective_buy_price": 1299.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 2490.0,
+      "competing_low_price": 2244.0,
+      "competing_low_channel": "樂天 (12/31)",
+      "monthly_sold_est": 10,
+      "verified": false,
+      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(樂天 $2,244 @ 12/31)",
+      "median_30d_price": 1299.0,
+      "all_time_low_price": 1299.0,
+      "snapshot_count": 15,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-18",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-19",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-20",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-21",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-22",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-23",
+          1299.0,
+          1748.0
+        ],
+        [
+          "2026-12-24",
+          1299.0,
+          3042.0
+        ],
+        [
+          "2026-12-25",
+          1299.0,
+          2244.0
+        ],
+        [
+          "2026-12-26",
+          1299.0,
+          1890.0
+        ],
+        [
+          "2026-12-27",
+          1299.0,
+          2244.0
+        ],
+        [
+          "2026-12-28",
+          1299.0,
+          2244.0
+        ],
+        [
+          "2026-12-29",
+          1299.0,
+          3042.0
+        ],
+        [
+          "2026-12-30",
+          1299.0,
+          3042.0
+        ],
+        [
+          "2026-12-31",
+          1299.0,
+          2244.0
+        ]
+      ],
+      "initial_track": "TRACK_A_SHOPEE",
+      "initial_score": 41.8,
+      "quality_flags": []
+    },
+    {
       "sku_id": "YANAGI-041501",
       "gtin_ean": "",
       "brand": "柳宗理",
@@ -2939,119 +2939,6 @@
       ],
       "initial_track": "TRACK_B_BUNDLE",
       "initial_score": 37.6,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "YANAGI-086189",
-      "gtin_ean": "",
-      "brand": "柳宗理",
-      "name": "雙網紋單手鐵鍋 18cm 附蓋",
-      "model_no": "086189",
-      "spec_normalized": "18cm雙網紋單柄鐵鍋(含蓋)",
-      "category": "cookware",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/products/169688583602176",
-      "source_url": "https://www.tw.coupang.com/products/169688583602176",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 1299.0,
-      "normal_price": 1299.0,
-      "wow_price": 1299.0,
-      "effective_buy_price": 1299.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 2490.0,
-      "competing_low_price": 1944.0,
-      "competing_low_channel": "樂天 (12/31)",
-      "monthly_sold_est": 10,
-      "verified": false,
-      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(樂天 $1,944 @ 12/31)",
-      "median_30d_price": 1299.0,
-      "all_time_low_price": 1299.0,
-      "snapshot_count": 15,
-      "history_30d": [
-        [
-          "2026-12-17",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-18",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-19",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-20",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-21",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-22",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-23",
-          1299.0,
-          1748.0
-        ],
-        [
-          "2026-12-24",
-          1299.0,
-          3042.0
-        ],
-        [
-          "2026-12-25",
-          1299.0,
-          2244.0
-        ],
-        [
-          "2026-12-26",
-          1299.0,
-          1890.0
-        ],
-        [
-          "2026-12-27",
-          1299.0,
-          2244.0
-        ],
-        [
-          "2026-12-28",
-          1299.0,
-          2244.0
-        ],
-        [
-          "2026-12-29",
-          1299.0,
-          3042.0
-        ],
-        [
-          "2026-12-30",
-          1299.0,
-          3042.0
-        ],
-        [
-          "2026-12-31",
-          1299.0,
-          1944.0
-        ]
-      ],
-      "initial_track": "TRACK_A_SHOPEE",
-      "initial_score": 33.6,
       "quality_flags": []
     },
     {
@@ -4217,7 +4104,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 84,
+      "snapshot_count": 85,
       "history_30d": [
         [
           "2026-12-17",
@@ -4302,112 +4189,112 @@
       ]
     },
     {
-      "sku_id": "TEFAL-FRENCH-5SET",
+      "sku_id": "TEFAL-JAZZ-30-DEEP",
       "gtin_ean": "",
       "brand": "Tefal 特福",
-      "name": "法式食光不沾鍋 5件組",
-      "model_no": "FRENCH-5SET",
-      "spec_normalized": "法式食光不沾鍋具5件組",
+      "name": "爵士系列 30cm 不沾深平底鍋",
+      "model_no": "JAZZ-30-DEEP",
+      "spec_normalized": "30cm不沾深平底鍋(無蓋)",
       "category": "cookware",
       "package_size_tier": "home_delivery",
-      "coupang_url": "https://tw.buy.yahoo.com/brands/41166835",
-      "source_url": "https://tw.buy.yahoo.com/brands/41166835",
-      "source_platform": "yahoo",
-      "source_label": "Yahoo",
+      "coupang_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
+      "source_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
       "affiliate_url": "",
-      "target_buy_price": 666.0,
-      "normal_price": 1499.0,
-      "wow_price": 1111.0,
-      "effective_buy_price": 1111.0,
-      "promo_tag": "",
+      "target_buy_price": 378.0,
+      "normal_price": 616.0,
+      "wow_price": 616.0,
+      "effective_buy_price": 616.0,
+      "promo_tag": "批次實測更新",
       "is_first_order": false,
       "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 1399.0,
-      "competing_low_price": 990.0,
-      "competing_low_channel": "ETMall (12/31)",
-      "monthly_sold_est": 100,
+      "monthly_buyers": 150,
+      "review_count": 37,
+      "benchmark_price": 699.0,
+      "competing_low_price": 368.0,
+      "competing_low_channel": "iOPEN Mall (12/31)",
+      "monthly_sold_est": null,
       "verified": true,
-      "notes": "Yahoo特福品牌熱銷第1名(100+銷量)，千元左右多件組極具影音導購轉換力｜即時他網低價(ETMall $990 @ 12/31)",
-      "median_30d_price": 1111.0,
-      "all_time_low_price": 1111.0,
-      "snapshot_count": 15,
+      "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(iOPEN Mall $368 @ 12/31)",
+      "median_30d_price": 616.0,
+      "all_time_low_price": 616.0,
+      "snapshot_count": 85,
       "history_30d": [
         [
           "2026-12-17",
-          1111.0,
-          990.0
+          616.0,
+          759.0
         ],
         [
           "2026-12-18",
-          1111.0,
-          990.0
+          616.0,
+          759.0
         ],
         [
           "2026-12-19",
-          1111.0,
-          999.0
+          616.0,
+          759.0
         ],
         [
           "2026-12-20",
-          1111.0,
-          699.0
+          616.0,
+          759.0
         ],
         [
           "2026-12-21",
-          1111.0,
-          990.0
+          616.0,
+          759.0
         ],
         [
           "2026-12-22",
-          1111.0,
-          1111.0
+          616.0,
+          759.0
         ],
         [
           "2026-12-23",
-          1111.0,
-          999.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-24",
-          1111.0,
-          999.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-25",
-          1111.0,
-          2199.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-26",
-          1111.0,
-          2299.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-27",
-          1111.0,
-          990.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-28",
-          1111.0,
-          990.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-29",
-          1111.0,
-          1111.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-30",
-          1111.0,
-          999.0
+          616.0,
+          699.0
         ],
         [
           "2026-12-31",
-          1111.0,
-          990.0
+          616.0,
+          368.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -4532,6 +4419,121 @@
       ]
     },
     {
+      "sku_id": "DAILYLIKE-LADLE",
+      "gtin_ean": "",
+      "brand": "Dailylike",
+      "name": "韓國 Bonbon 矽膠迷你湯勺 21cm",
+      "model_no": "DL-LADLE-21",
+      "spec_normalized": "粉色21x3.8cm食品級矽膠湯勺",
+      "category": "kids_kitchen",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/",
+      "source_url": "https://www.tw.coupang.com/",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 90.0,
+      "normal_price": 139.0,
+      "wow_price": 105.0,
+      "effective_buy_price": 105.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 219.0,
+      "competing_low_price": 99.0,
+      "competing_low_channel": "蝦皮 (12/31)",
+      "monthly_sold_est": 40,
+      "verified": false,
+      "notes": "不傷不沾鍋+副食品神器，重量極輕、適合3件組或賣貨便團購｜即時他網低價(蝦皮 $99 @ 12/31)",
+      "median_30d_price": 105.0,
+      "all_time_low_price": 105.0,
+      "snapshot_count": 15,
+      "history_30d": [
+        [
+          "2026-12-17",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-18",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-19",
+          105.0,
+          245.0
+        ],
+        [
+          "2026-12-20",
+          105.0,
+          329.0
+        ],
+        [
+          "2026-12-21",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-22",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-23",
+          105.0,
+          229.0
+        ],
+        [
+          "2026-12-24",
+          105.0,
+          99.0
+        ],
+        [
+          "2026-12-25",
+          105.0,
+          199.0
+        ],
+        [
+          "2026-12-26",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-27",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-28",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-29",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-30",
+          105.0,
+          139.0
+        ],
+        [
+          "2026-12-31",
+          105.0,
+          99.0
+        ]
+      ],
+      "initial_track": "CHEAPER_ELSEWHERE",
+      "initial_score": 15.0,
+      "quality_flags": [
+        "CHEAPER_ELSEWHERE"
+      ]
+    },
+    {
       "sku_id": "LOCKNLOCK-1040-3P",
       "gtin_ean": "",
       "brand": "樂扣樂扣 LocknLock",
@@ -4555,11 +4557,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 699.0,
-      "competing_low_price": 329.0,
-      "competing_low_channel": "PChome (12/31)",
+      "competing_low_price": 319.0,
+      "competing_low_channel": "momo (12/31)",
       "monthly_sold_est": 120,
       "verified": true,
-      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(PChome $329 @ 12/31)",
+      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(momo $319 @ 12/31)",
       "median_30d_price": 599.0,
       "all_time_low_price": 599.0,
       "snapshot_count": 15,
@@ -4637,7 +4639,7 @@
         [
           "2026-12-31",
           599.0,
-          329.0
+          319.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -5213,119 +5215,6 @@
       ],
       "initial_track": "WATCHLIST",
       "initial_score": 3.8,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "NEOFLAM-MIDAS-3SET",
-      "gtin_ean": "",
-      "brand": "NEOFLAM",
-      "name": "Midas Plus 丹麥綠可拆式 3件組",
-      "model_no": "MIDAS-3SET",
-      "spec_normalized": "可拆式把手陶瓷鍋3件組",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://www.tw.coupang.com/srp/neoflam%E9%8D%8B",
-      "source_url": "https://www.tw.coupang.com/srp/neoflam%E9%8D%8B",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 1599.0,
-      "normal_price": 2099.0,
-      "wow_price": 2099.0,
-      "effective_buy_price": 2099.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 2690.0,
-      "competing_low_price": 2580.0,
-      "competing_low_channel": "PChome (12/31)",
-      "monthly_sold_est": 25,
-      "verified": false,
-      "notes": "可拆把手露營/小廚房收納剛需，適合跟特福巧變精靈做對比短影音｜即時他網低價(PChome $2,580 @ 12/31)",
-      "median_30d_price": 2099.0,
-      "all_time_low_price": 2099.0,
-      "snapshot_count": 15,
-      "history_30d": [
-        [
-          "2026-12-17",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-18",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-19",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-20",
-          2099.0,
-          2249.0
-        ],
-        [
-          "2026-12-21",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-22",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-23",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-24",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-25",
-          2099.0,
-          2399.0
-        ],
-        [
-          "2026-12-26",
-          2099.0,
-          2703.0
-        ],
-        [
-          "2026-12-27",
-          2099.0,
-          2580.0
-        ],
-        [
-          "2026-12-28",
-          2099.0,
-          2580.0
-        ],
-        [
-          "2026-12-29",
-          2099.0,
-          2580.0
-        ],
-        [
-          "2026-12-30",
-          2099.0,
-          2580.0
-        ],
-        [
-          "2026-12-31",
-          2099.0,
-          2580.0
-        ]
-      ],
-      "initial_track": "WATCHLIST",
-      "initial_score": 1.9,
       "quality_flags": []
     },
     {
@@ -6369,11 +6258,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 4299.0,
-      "competing_low_price": 3383.0,
-      "competing_low_channel": "ETMall (12/31)",
+      "competing_low_price": 1990.0,
+      "competing_low_channel": "momo (12/31)",
       "monthly_sold_est": 60,
       "verified": true,
-      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(ETMall $3,383 @ 12/31)",
+      "notes": "Yahoo品牌熱銷TOP3，官網與Yahoo價差僅300不適合囤貨，但高客單極適合聯盟分潤｜即時他網低價(momo $1,990 @ 12/31)",
       "median_30d_price": 3999.0,
       "all_time_low_price": 3999.0,
       "snapshot_count": 15,
@@ -6451,13 +6340,128 @@
         [
           "2026-12-31",
           3999.0,
-          3383.0
+          1990.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
       "initial_score": 0.0,
       "quality_flags": [
         "MSRP_SUSPECT",
+        "CHEAPER_ELSEWHERE"
+      ]
+    },
+    {
+      "sku_id": "NEOFLAM-MIDAS-3SET",
+      "gtin_ean": "",
+      "brand": "NEOFLAM",
+      "name": "Midas Plus 丹麥綠可拆式 3件組",
+      "model_no": "MIDAS-3SET",
+      "spec_normalized": "可拆式把手陶瓷鍋3件組",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://www.tw.coupang.com/srp/neoflam%E9%8D%8B",
+      "source_url": "https://www.tw.coupang.com/srp/neoflam%E9%8D%8B",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 1599.0,
+      "normal_price": 2099.0,
+      "wow_price": 2099.0,
+      "effective_buy_price": 2099.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 2690.0,
+      "competing_low_price": 1615.0,
+      "competing_low_channel": "ETMall (12/31)",
+      "monthly_sold_est": 25,
+      "verified": false,
+      "notes": "可拆把手露營/小廚房收納剛需，適合跟特福巧變精靈做對比短影音｜即時他網低價(ETMall $1,615 @ 12/31)",
+      "median_30d_price": 2099.0,
+      "all_time_low_price": 2099.0,
+      "snapshot_count": 15,
+      "history_30d": [
+        [
+          "2026-12-17",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-18",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-19",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-20",
+          2099.0,
+          2249.0
+        ],
+        [
+          "2026-12-21",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-22",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-23",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-24",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-25",
+          2099.0,
+          2399.0
+        ],
+        [
+          "2026-12-26",
+          2099.0,
+          2703.0
+        ],
+        [
+          "2026-12-27",
+          2099.0,
+          2580.0
+        ],
+        [
+          "2026-12-28",
+          2099.0,
+          2580.0
+        ],
+        [
+          "2026-12-29",
+          2099.0,
+          2580.0
+        ],
+        [
+          "2026-12-30",
+          2099.0,
+          2580.0
+        ],
+        [
+          "2026-12-31",
+          2099.0,
+          1615.0
+        ]
+      ],
+      "initial_track": "CHEAPER_ELSEWHERE",
+      "initial_score": 0.0,
+      "quality_flags": [
         "CHEAPER_ELSEWHERE"
       ]
     },
@@ -6486,10 +6490,10 @@
       "review_count": null,
       "benchmark_price": 999.0,
       "competing_low_price": 699.0,
-      "competing_low_channel": "ETMall (12/31)",
+      "competing_low_channel": "momo (12/31)",
       "monthly_sold_est": 30,
       "verified": false,
-      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(ETMall $699 @ 12/31)",
+      "notes": "先前索引419元疑為規格混淆或首購，待直接抓取驗證｜即時他網低價(momo $699 @ 12/31)",
       "median_30d_price": 990.0,
       "all_time_low_price": 990.0,
       "snapshot_count": 15,
