@@ -1539,7 +1539,7 @@
     "category": "cookware",
     "package_size_tier": "home_delivery",
     "coupang_product_id": "",
-    "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+    "coupang_url": "",
     "track_priority": 2,
     "target_buy_price": 599,
     "initial_snapshot": {
@@ -1573,7 +1573,7 @@
     "category": "cookware",
     "package_size_tier": "home_delivery",
     "coupang_product_id": "",
-    "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+    "coupang_url": "",
     "track_priority": 3,
     "target_buy_price": 3999,
     "initial_snapshot": {
@@ -1607,7 +1607,8 @@
     "category": "cookware",
     "package_size_tier": "home_delivery",
     "coupang_product_id": "",
-    "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+    "coupang_url": "",
+    "active": false,
     "track_priority": 3,
     "target_buy_price": 1299,
     "initial_snapshot": {
@@ -1628,7 +1629,7 @@
       "competing_low_channel": "Yahoo購物",
       "monthly_sold_est": 70,
       "verified": true,
-      "notes": "家庭高認知度經典湯鍋，適合分潤導購"
+      "notes": "已停用（2026-12-31）：原連結為 Yahoo 通用活動首頁 activity950 且實測買貴，待補上穩定單一商品直連頁後再啟用"
     }
   },
   {
@@ -1709,7 +1710,7 @@
     "category": "storage",
     "package_size_tier": "convenience_store",
     "coupang_product_id": "",
-    "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+    "coupang_url": "",
     "track_priority": 2,
     "target_buy_price": 399,
     "initial_snapshot": {

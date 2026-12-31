@@ -31,6 +31,7 @@ from tw_deal_radar.coupang_api import (
     is_coupang_product_url,
     load_coupang_api_config,
 )
+from tw_deal_radar.link_guard import non_product_page_reason
 from tw_deal_radar.price_verifier import verify_digest_deals
 from tw_deal_radar.url_shortener import AffiliateUrlShortener, load_shortener_config
 
@@ -66,6 +67,30 @@ def _normalize_item(item: dict[str, Any], aff_cfg: dict[str, Any]) -> dict[str, 
         out["original_price"] = ""
 
     url = str(out.get("url") or "")
+    non_prod_reason = non_product_page_reason(url)
+    if non_prod_reason:
+        # 通用活動首頁／分類頁／搜尋頁絕不可套分潤、不可計佣金、不可標為 verified_cheaper
+        out["verification_status"] = "invalid_non_product_url"
+        out["non_product_url_reason"] = non_prod_reason
+        out["est_net_profit"] = None
+        out["est_net_margin_pct"] = None
+        out["discount_pct"] = None
+        out["discount_zh"] = ""
+        out["spread_amount"] = None
+        out["original_price"] = ""
+        out["affiliate_url"] = ""
+        out["affiliate_applied"] = False
+        out["affiliate_source"] = ""
+        out["affiliate_miss_reason"] = f"non_product_url:{non_prod_reason}"
+        out["platform_key"] = ""
+        out["theoretical_commission_rate"] = 0.0
+        out["theoretical_commission_pct"] = 0.0
+        out["theoretical_est_commission_ntd"] = 0.0
+        out["commission_rate"] = 0.0
+        out["commission_pct"] = 0.0
+        out["est_commission_ntd"] = 0.0
+        return out
+
     aff_res = resolve_affiliate_url(url, aff_cfg)
     is_aff = bool(aff_res["applied"])
     out["affiliate_url"] = aff_res["affiliate_url"]
@@ -206,12 +231,24 @@ def score_deals(
     normalized = [_normalize_item(it, working_cfg) for it in raw_items]
 
     if skip_verify:
-        verified_items = normalized
+        rejected_non_prod = [x for x in normalized if x.get("verification_status") == "invalid_non_product_url"]
+        verified_items = [x for x in normalized if x.get("verification_status") != "invalid_non_product_url"]
         verify_stats = {
-            "verified_cheaper": sum(1 for x in normalized if x.get("verification_status") == "verified_cheaper"),
-            "rejected_fake_or_overpriced": 0,
-            "unverified_kept_without_msrp": sum(1 for x in normalized if x.get("verification_status") != "verified_cheaper"),
-            "rejected_samples": [],
+            "verified_cheaper": sum(1 for x in verified_items if x.get("verification_status") == "verified_cheaper"),
+            "rejected_fake_or_overpriced": len(rejected_non_prod),
+            "rejected_non_product_url": len(rejected_non_prod),
+            "unverified_kept_without_msrp": sum(1 for x in verified_items if x.get("verification_status") != "verified_cheaper"),
+            "rejected_samples": [
+                {
+                    "merchant": x.get("merchant"),
+                    "title": x.get("title"),
+                    "listed_price": x.get("buy_price"),
+                    "status": "invalid_non_product_url",
+                    "reason": x.get("non_product_url_reason") or "",
+                    "url": x.get("url") or "",
+                }
+                for x in rejected_non_prod[:8]
+            ],
             "skipped_live_verify": True,
         }
     else:
@@ -220,6 +257,9 @@ def score_deals(
     scored: list[dict[str, Any]] = []
     filtered_below_threshold = 0
     for it in verified_items:
+        if it.get("verification_status") == "invalid_non_product_url" or non_product_page_reason(str(it.get("url") or "")):
+            filtered_below_threshold += 1
+            continue
         # 嚴格排除異常 0 元或負價電商資料
         bp = it.get("buy_price")
         if bp is not None and bp <= 0:

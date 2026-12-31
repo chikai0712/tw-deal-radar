@@ -41,7 +41,7 @@ from .config import (
     PROJECT_ROOT,
     get_coupang_api_env,
 )
-from .link_guard import normalize_url_key
+from .link_guard import is_non_product_ecommerce_url, normalize_url_key
 
 DEFAULT_BATCH_SIZE = 20
 DEFAULT_MIN_INTERVAL_SEC = 1.2
@@ -236,11 +236,13 @@ def generate_coupang_authorization(
 # ---------------------------------------------------------------------------
 
 def is_coupang_product_url(url: str) -> bool:
-    """Return True if url is a raw Coupang product/storefront URL needing Deeplink conversion."""
+    """Return True if url is a raw Coupang single-product URL needing Deeplink conversion."""
     raw = (url or "").strip()
     if not raw:
         return False
     if is_affiliate_url(raw):
+        return False
+    if is_non_product_ecommerce_url(raw):
         return False
     return detect_affiliate_key(raw) == "coupang"
 

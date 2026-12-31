@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from tw_deal_radar.db import DealRadarDB
+from tw_deal_radar.link_guard import is_non_product_ecommerce_url
 from tw_deal_radar.multi_sources import collect_multi_platform_deals
 from tw_deal_radar.platform_scrapers import (
     MomoBlockedError,
@@ -134,6 +135,7 @@ def fetch_affiliate_platform_deals(
                 if not r.get("is_ad")
                 and (r.get("price") or 0) >= 150
                 and (r.get("url") or "").startswith("http")
+                and not is_non_product_ecommerce_url(r.get("url") or "")
                 and (r.get("name") or "").strip()
             ]
             # 優先挑有評價或合理價格區間的代表品項

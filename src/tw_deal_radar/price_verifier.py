@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Optional
 
-from .link_guard import clean_search_keyword
+from .link_guard import clean_search_keyword, non_product_page_reason
 from .profit_engine import compare_channels
 
 _MULTI_UNIT_PROMO_RE = re.compile(r"(第[二2][杯件盒包碗]|買一送一|買[2二]送[2二]|買\d+送\d+|加\d+元多|多一件|半價)")
@@ -267,10 +267,27 @@ def verify_single_deal(item: dict[str, Any]) -> dict[str, Any]:
     src = (c.get("source_platform") or "").lower()
     cat = (c.get("category") or "").lower()
     title_str = c.get("title") or ""
+    url_str = str(c.get("url") or "").strip()
 
     # 非實體單品電商（免費咖啡、點數、買一送一、第2杯$10 等）跳過電商單品比價，並防止第2杯價誤算折數
     is_multi_promo = bool(_MULTI_UNIT_PROMO_RE.search(title_str + " " + (c.get("price_highlight") or "")))
     is_ecom_src = any(k in src for k in ("pchome", "etmall", "momo", "yahoo", "套利", "酷澎", "蝦皮"))
+
+    # 防呆閘門：通用活動首頁／品牌頁／分類頁／搜尋頁絕不可當單一商品直連頁核實，更絕不判成 verified_cheaper
+    non_prod_reason = non_product_page_reason(url_str)
+    if non_prod_reason:
+        c["verification_status"] = "invalid_non_product_url"
+        c["non_product_url_reason"] = non_prod_reason
+        c["market_comparisons"] = []
+        c["ref_price"] = None
+        c["spread_amount"] = None
+        c["discount_pct"] = None
+        c["discount_zh"] = ""
+        c["original_price"] = ""
+        c["est_net_profit"] = None
+        c["est_net_margin_pct"] = None
+        c["action_tag"] = f"❌ 非單一商品頁({non_prod_reason})"
+        return c
 
     if not buy_p or float(buy_p) < 50 or (cat in ("points", "coupon") and not is_ecom_src) or (is_multi_promo and not is_ecom_src):
         c["verification_status"] = "non_ecommerce"
@@ -387,12 +404,26 @@ def verify_digest_deals(
     rejected: list[dict[str, Any]] = []
     verified_count = 0
     unverified_count = 0
+    rejected_non_product_url = 0
 
     for it in checked:
         st = it.get("verification_status")
         if st == "verified_cheaper":
             verified_count += 1
             kept.append(it)
+        elif st == "invalid_non_product_url":
+            if drop_fake_deals:
+                rejected_non_product_url += 1
+                rejected.append({
+                    "merchant": it.get("merchant"),
+                    "title": it.get("title"),
+                    "listed_price": it.get("buy_price"),
+                    "status": st,
+                    "reason": it.get("non_product_url_reason") or "",
+                    "url": it.get("url") or "",
+                })
+            else:
+                kept.append(it)
         elif st in ("overpriced", "market_parity"):
             # 若是 2026 費率精算 SKU 且他站更便宜，也一併剔除避免誤導套利
             if drop_fake_deals:
@@ -415,6 +446,7 @@ def verify_digest_deals(
     stats = {
         "verified_cheaper": verified_count,
         "rejected_fake_or_overpriced": len(rejected),
+        "rejected_non_product_url": rejected_non_product_url,
         "unverified_kept_without_msrp": unverified_count,
         "rejected_samples": rejected[:8],
     }

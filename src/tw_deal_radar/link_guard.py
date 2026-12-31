@@ -171,6 +171,130 @@ def sanitize_url(url: str) -> str:
     return fixed if fixed and is_allowed_url(fixed) else ""
 
 
+# Tracked affiliate short/redirect hosts that legitimately carry short paths and must not
+# be mistaken for generic store homepages.
+_SHORT_REDIRECT_HOSTS: frozenset[str] = frozenset({
+    "link.coupang.com",
+    "coupa.ng",
+    "s.shopee.tw",
+    "shope.ee",
+})
+
+
+def non_product_page_reason(url: str) -> str:
+    """Return a non-empty reason if url is a known generic/non-single-product e-commerce page.
+
+    Detects campaign/activity landing pages (e.g. Yahoo `/activity/...`), brand storefronts,
+    category/listing pages, search result pages, aggregator search pages, and e-commerce
+    homepages so they are never treated as single-product direct links or marked
+    `verified_cheaper`. Returns "" for valid product pages or non-e-commerce URLs.
+    """
+    fixed = fix_url(url)
+    if not fixed:
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(fixed)
+    except ValueError:
+        return ""
+    if parts.scheme.lower() not in ("http", "https"):
+        return ""
+    host = (parts.hostname or "").lower()
+    if not host or host in _SHORT_REDIRECT_HOSTS:
+        return ""
+
+    path = re.sub(r"/+", "/", (parts.path or "/").strip()).lower()
+    norm_path = path.rstrip("/") or "/"
+
+    # Yahoo 購物中心 / 超級商城
+    if host == "buy.yahoo.com" or host.endswith(".buy.yahoo.com") or host == "tw.mall.yahoo.com":
+        if norm_path == "/":
+            return "yahoo_homepage"
+        if norm_path == "/activity" or norm_path.startswith("/activity/"):
+            return "yahoo_activity_page"
+        if norm_path in ("/brand", "/brands") or norm_path.startswith(("/brand/", "/brands/")):
+            return "yahoo_brand_page"
+        if norm_path in ("/category", "/sub") or norm_path.startswith(("/category/", "/sub/")):
+            return "yahoo_category_page"
+        if norm_path == "/search" or norm_path.startswith("/search/"):
+            return "yahoo_search_page"
+        if norm_path.startswith(("/event/", "/promo/", "/rushbuy")) or norm_path in ("/event", "/promo", "/rushbuy"):
+            return "yahoo_promo_page"
+        return ""
+
+    # Coupang 酷澎（排除已追蹤短鏈 link.coupang.com / coupa.ng）
+    if host == "coupang.com" or host.endswith(".coupang.com"):
+        if norm_path == "/":
+            return "coupang_homepage"
+        if norm_path == "/srp" or norm_path.startswith(("/srp/", "/np/search")):
+            return "coupang_search_page"
+        if norm_path.startswith(("/np/categories/", "/categories/")) or norm_path in ("/np/categories", "/categories"):
+            return "coupang_category_page"
+        if norm_path.startswith(("/np/campaigns/", "/campaigns/", "/events/")):
+            return "coupang_campaign_page"
+        return ""
+
+    # momo 購物網
+    if host == "momoshop.com.tw" or host.endswith(".momoshop.com.tw"):
+        if norm_path in ("/", "/main/main.jsp"):
+            return "momo_homepage"
+        if norm_path == "/search" or norm_path.startswith("/search/"):
+            return "momo_search_page"
+        if norm_path.startswith(("/category/", "/edm/", "/project/", "/activity/")):
+            return "momo_activity_or_category_page"
+        return ""
+
+    # PChome 24h
+    if host == "pchome.com.tw" or host.endswith(".pchome.com.tw"):
+        if norm_path == "/":
+            return "pchome_homepage"
+        if norm_path == "/search" or norm_path.startswith("/search/"):
+            return "pchome_search_page"
+        if norm_path.startswith(("/store/", "/region/", "/activity/", "/onsale")) or norm_path == "/onsale":
+            return "pchome_activity_or_category_page"
+        return ""
+
+    # ETMall 東森購物
+    if host == "etmall.com.tw" or host.endswith(".etmall.com.tw"):
+        if norm_path == "/":
+            return "etmall_homepage"
+        if norm_path == "/search" or norm_path.startswith("/search/"):
+            return "etmall_search_page"
+        if norm_path.startswith(("/activity/", "/xml/content/", "/c1/", "/c2/")):
+            return "etmall_activity_or_category_page"
+        return ""
+
+    # Shopee 蝦皮（排除已追蹤短鏈 s.shopee.tw / shope.ee）
+    if host == "shopee.tw" or host.endswith(".shopee.tw"):
+        if norm_path == "/":
+            return "shopee_homepage"
+        if norm_path == "/search" or norm_path.startswith("/search/"):
+            return "shopee_search_page"
+        if norm_path.startswith(("/m/", "/flash_sale")) or norm_path == "/flash_sale":
+            return "shopee_activity_page"
+        return ""
+
+    # 比價聚合搜尋頁（非單一電商商品直連頁）
+    if (
+        host == "findprice.com.tw" or host.endswith(".findprice.com.tw")
+        or host == "feebee.com.tw" or host.endswith(".feebee.com.tw")
+        or host == "biggo.com.tw" or host.endswith(".biggo.com.tw")
+    ):
+        if norm_path == "/" or norm_path.startswith(("/g/", "/s/")):
+            return "aggregator_search_page"
+        return ""
+
+    # 品牌官網通用分類／特賣列表頁
+    if "/categories/" in path:
+        return "generic_category_page"
+
+    return ""
+
+
+def is_non_product_ecommerce_url(url: str) -> bool:
+    """Return True if url points to a generic e-commerce landing/activity/category/search page."""
+    return bool(non_product_page_reason(url))
+
+
 _NOISE_RE = re.compile(
     r"(?:[★☆◆◇■□●○▲△▼▽※♥♡✨🔥💥⚡️]|"           # 裝飾符號
     r"(?:NT)?\$\s*[\d,]+(?:\.\d+)?|"                  # 價格 $199、NT$1,299

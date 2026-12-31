@@ -24,6 +24,7 @@ import urllib.request
 from typing import Any, Optional
 
 from . import config as _config  # noqa: F401  # Ensure project .env is loaded for standalone callers
+from .link_guard import is_non_product_ecommerce_url
 
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -316,7 +317,9 @@ def parse_yahoo(html_text: str) -> list[dict[str, Any]]:
     hits = (((data.get("search") or {}).get("ecsearch") or {}).get("hits")) or []
     rows: list[dict[str, Any]] = []
     for h in hits:
-        item_url = h.get("ec_item_url") or (h.get("pres_data") or {}).get("producturl", "")
+        item_url = (h.get("ec_item_url") or (h.get("pres_data") or {}).get("producturl") or "").strip()
+        if not item_url or is_non_product_ecommerce_url(item_url):
+            continue
         fallback_id = (re.findall(r"(\d+)(?:\.html)?$", item_url) or [None])[0]
         rows.append({
             "platform": "Yahoo",
