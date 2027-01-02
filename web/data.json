@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T18:51:24+08:00",
+  "generated_at": "2027-01-02T21:01:18+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -34,7 +34,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 01/02)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 39,
+      "snapshot_count": 99,
       "history_30d": [
         [
           "2026-12-17",
@@ -247,129 +247,6 @@
       ],
       "initial_track": "TRACK_C_AFFILIATE",
       "initial_score": 75.0,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "GUOBAO-CAST-22",
-      "gtin_ean": "",
-      "brand": "鍋寶",
-      "name": "鑽石琺瑯鑄鐵鍋 22cm",
-      "model_no": "GUOBAO-22",
-      "spec_normalized": "22cm琺瑯鑄鐵鍋",
-      "category": "cookware",
-      "package_size_tier": "home_delivery",
-      "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
-      "source_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
-      "source_platform": "yahoo",
-      "source_label": "Yahoo",
-      "affiliate_url": "",
-      "target_buy_price": 599.0,
-      "normal_price": 1290.0,
-      "wow_price": 899.0,
-      "effective_buy_price": 899.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 990.0,
-      "competing_low_price": 899.0,
-      "competing_low_channel": "PChome (01/02)",
-      "monthly_sold_est": 150,
-      "verified": true,
-      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(PChome $899 @ 01/02)",
-      "median_30d_price": 899.0,
-      "all_time_low_price": 899.0,
-      "snapshot_count": 17,
-      "history_30d": [
-        [
-          "2026-12-17",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-18",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-19",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-20",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-21",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-22",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-23",
-          899.0,
-          854.0
-        ],
-        [
-          "2026-12-24",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-25",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-26",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-27",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-28",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-29",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-30",
-          899.0,
-          855.0
-        ],
-        [
-          "2026-12-31",
-          899.0,
-          855.0
-        ],
-        [
-          "2027-01-01",
-          899.0,
-          855.0
-        ],
-        [
-          "2027-01-02",
-          899.0,
-          899.0
-        ]
-      ],
-      "initial_track": "TRACK_C_AFFILIATE",
-      "initial_score": 74.2,
       "quality_flags": []
     },
     {
@@ -643,10 +520,10 @@
       "review_count": null,
       "benchmark_price": 59.0,
       "competing_low_price": 89.0,
-      "competing_low_channel": "ETMall (12/17)",
+      "competing_low_channel": "ETMall (12/19)",
       "monthly_sold_est": 100,
       "verified": false,
-      "notes": "單價極低適合當廚房清潔組湊單品或5組打包賣249元｜即時他網低價(ETMall $89 @ 12/17)",
+      "notes": "單價極低適合當廚房清潔組湊單品或5組打包賣249元｜即時他網低價(ETMall $89 @ 12/19)",
       "median_30d_price": 35.0,
       "all_time_low_price": 35.0,
       "snapshot_count": 17,
@@ -1387,7 +1264,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 01/02)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 39,
+      "snapshot_count": 99,
       "history_30d": [
         [
           "2026-12-17",
@@ -1503,14 +1380,14 @@
       "monthly_buyers": 200,
       "review_count": null,
       "benchmark_price": 129.0,
-      "competing_low_price": 99.0,
-      "competing_low_channel": "ETMall (01/02)",
+      "competing_low_price": 120.0,
+      "competing_low_channel": "小三美日",
       "monthly_sold_est": null,
       "verified": true,
-      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 01/02)",
+      "notes": "需等酷澎跌破65元再走3盒組套或LINE團購",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 39,
+      "snapshot_count": 99,
       "history_30d": [
         [
           "2026-12-17",
@@ -1595,7 +1472,7 @@
         [
           "2027-01-02",
           99.0,
-          99.0
+          120.0
         ]
       ],
       "initial_track": "TRACK_C_AFFILIATE",
@@ -1879,7 +1756,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 01/02)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 39,
+      "snapshot_count": 99,
       "history_30d": [
         [
           "2026-12-17",
@@ -3694,6 +3571,129 @@
       "quality_flags": []
     },
     {
+      "sku_id": "TEFAL-P0051953",
+      "gtin_ean": "",
+      "brand": "Tefal 特福",
+      "name": "精悍巧變精靈 28cm 小炒鍋",
+      "model_no": "P0051953",
+      "spec_normalized": "28cm可拆柄小炒鍋",
+      "category": "cookware",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
+      "source_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 1199.0,
+      "normal_price": 1442.0,
+      "wow_price": 1442.0,
+      "effective_buy_price": 1442.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 1999.0,
+      "competing_low_price": 1999.0,
+      "competing_low_channel": "ETMall (01/02)",
+      "monthly_sold_est": 20,
+      "verified": false,
+      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(ETMall $1,999 @ 01/02)",
+      "median_30d_price": 1442.0,
+      "all_time_low_price": 1442.0,
+      "snapshot_count": 17,
+      "history_30d": [
+        [
+          "2026-12-17",
+          1442.0,
+          1999.0
+        ],
+        [
+          "2026-12-18",
+          1442.0,
+          1699.0
+        ],
+        [
+          "2026-12-19",
+          1442.0,
+          1499.0
+        ],
+        [
+          "2026-12-20",
+          1442.0,
+          3599.0
+        ],
+        [
+          "2026-12-21",
+          1442.0,
+          1439.0
+        ],
+        [
+          "2026-12-22",
+          1442.0,
+          3599.0
+        ],
+        [
+          "2026-12-23",
+          1442.0,
+          1999.0
+        ],
+        [
+          "2026-12-24",
+          1442.0,
+          1999.0
+        ],
+        [
+          "2026-12-25",
+          1442.0,
+          1999.0
+        ],
+        [
+          "2026-12-26",
+          1442.0,
+          1859.0
+        ],
+        [
+          "2026-12-27",
+          1442.0,
+          1899.0
+        ],
+        [
+          "2026-12-28",
+          1442.0,
+          1999.0
+        ],
+        [
+          "2026-12-29",
+          1442.0,
+          1699.0
+        ],
+        [
+          "2026-12-30",
+          1442.0,
+          2390.0
+        ],
+        [
+          "2026-12-31",
+          1442.0,
+          1299.0
+        ],
+        [
+          "2027-01-01",
+          1442.0,
+          1390.0
+        ],
+        [
+          "2027-01-02",
+          1442.0,
+          1999.0
+        ]
+      ],
+      "initial_track": "TRACK_A_MYSHIP",
+      "initial_score": 32.6,
+      "quality_flags": []
+    },
+    {
       "sku_id": "DEBUYER-CHOC-28-BLUE",
       "gtin_ean": "",
       "brand": "de Buyer 畢耶",
@@ -3814,129 +3814,6 @@
       ],
       "initial_track": "TRACK_A_MYSHIP",
       "initial_score": 32.1,
-      "quality_flags": []
-    },
-    {
-      "sku_id": "POPOKIKI-SPOON-3SET",
-      "gtin_ean": "",
-      "brand": "PoPoKiKi",
-      "name": "台灣製 304 不鏽鋼兒童學習湯匙 3組",
-      "model_no": "POPOKIKI-3SET",
-      "spec_normalized": "台灣製304兒童湯匙3組(均37元/組)",
-      "category": "kids_kitchen",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/",
-      "source_url": "https://www.tw.coupang.com/",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 100.0,
-      "normal_price": 111.0,
-      "wow_price": 111.0,
-      "effective_buy_price": 111.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 219.0,
-      "competing_low_price": 199.0,
-      "competing_low_channel": "蝦皮",
-      "monthly_sold_est": 60,
-      "verified": false,
-      "notes": "台灣製304親子賣點強，可與嘟酷熊隔熱碗做成開學餐具組",
-      "median_30d_price": 111.0,
-      "all_time_low_price": 111.0,
-      "snapshot_count": 17,
-      "history_30d": [
-        [
-          "2026-12-17",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-18",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-19",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-20",
-          111.0,
-          159.0
-        ],
-        [
-          "2026-12-21",
-          111.0,
-          159.0
-        ],
-        [
-          "2026-12-22",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-23",
-          111.0,
-          159.0
-        ],
-        [
-          "2026-12-24",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-25",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-26",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-27",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-28",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-29",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-30",
-          111.0,
-          130.0
-        ],
-        [
-          "2026-12-31",
-          111.0,
-          130.0
-        ],
-        [
-          "2027-01-01",
-          111.0,
-          130.0
-        ],
-        [
-          "2027-01-02",
-          111.0,
-          199.0
-        ]
-      ],
-      "initial_track": "TRACK_B_BUNDLE",
-      "initial_score": 32.0,
       "quality_flags": []
     },
     {
@@ -4833,7 +4710,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 39,
+      "snapshot_count": 99,
       "history_30d": [
         [
           "2026-12-17",
@@ -5178,6 +5055,131 @@
       ]
     },
     {
+      "sku_id": "GUOBAO-CAST-22",
+      "gtin_ean": "",
+      "brand": "鍋寶",
+      "name": "鑽石琺瑯鑄鐵鍋 22cm",
+      "model_no": "GUOBAO-22",
+      "spec_normalized": "22cm琺瑯鑄鐵鍋",
+      "category": "cookware",
+      "package_size_tier": "home_delivery",
+      "coupang_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+      "source_url": "https://tw.buy.yahoo.com/activity/activity950?p=all2-00-220322-life",
+      "source_platform": "yahoo",
+      "source_label": "Yahoo",
+      "affiliate_url": "",
+      "target_buy_price": 599.0,
+      "normal_price": 1290.0,
+      "wow_price": 899.0,
+      "effective_buy_price": 899.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 990.0,
+      "competing_low_price": 855.0,
+      "competing_low_channel": "ETMall (01/02)",
+      "monthly_sold_est": 150,
+      "verified": true,
+      "notes": "千元內鑄鐵鍋平替話題極強，極適合與Staub對比拍短影音導購｜即時他網低價(ETMall $855 @ 01/02)",
+      "median_30d_price": 899.0,
+      "all_time_low_price": 899.0,
+      "snapshot_count": 17,
+      "history_30d": [
+        [
+          "2026-12-17",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-18",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-19",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-20",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-21",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-22",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-23",
+          899.0,
+          854.0
+        ],
+        [
+          "2026-12-24",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-25",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-26",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-27",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-28",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-29",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-30",
+          899.0,
+          855.0
+        ],
+        [
+          "2026-12-31",
+          899.0,
+          855.0
+        ],
+        [
+          "2027-01-01",
+          899.0,
+          855.0
+        ],
+        [
+          "2027-01-02",
+          899.0,
+          855.0
+        ]
+      ],
+      "initial_track": "CHEAPER_ELSEWHERE",
+      "initial_score": 15.0,
+      "quality_flags": [
+        "CHEAPER_ELSEWHERE"
+      ]
+    },
+    {
       "sku_id": "LOCKNLOCK-1040-3P",
       "gtin_ean": "",
       "brand": "樂扣樂扣 LocknLock",
@@ -5201,11 +5203,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 699.0,
-      "competing_low_price": 329.0,
-      "competing_low_channel": "PChome (01/02)",
+      "competing_low_price": 319.0,
+      "competing_low_channel": "momo (01/02)",
       "monthly_sold_est": 120,
       "verified": true,
-      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(PChome $329 @ 01/02)",
+      "notes": "帶便當/冰箱收納高剛需，Yahoo熱銷TOP5，適合分潤導購｜即時他網低價(momo $319 @ 01/02)",
       "median_30d_price": 599.0,
       "all_time_low_price": 599.0,
       "snapshot_count": 17,
@@ -5293,7 +5295,7 @@
         [
           "2027-01-02",
           599.0,
-          329.0
+          319.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
@@ -5794,6 +5796,129 @@
       ],
       "initial_track": "WATCHLIST",
       "initial_score": 3.8,
+      "quality_flags": []
+    },
+    {
+      "sku_id": "POPOKIKI-SPOON-3SET",
+      "gtin_ean": "",
+      "brand": "PoPoKiKi",
+      "name": "台灣製 304 不鏽鋼兒童學習湯匙 3組",
+      "model_no": "POPOKIKI-3SET",
+      "spec_normalized": "台灣製304兒童湯匙3組(均37元/組)",
+      "category": "kids_kitchen",
+      "package_size_tier": "convenience_store",
+      "coupang_url": "https://www.tw.coupang.com/",
+      "source_url": "https://www.tw.coupang.com/",
+      "source_platform": "coupang",
+      "source_label": "酷澎",
+      "affiliate_url": "",
+      "target_buy_price": 100.0,
+      "normal_price": 111.0,
+      "wow_price": 111.0,
+      "effective_buy_price": 111.0,
+      "promo_tag": "",
+      "is_first_order": false,
+      "sold_ratio": null,
+      "monthly_buyers": null,
+      "review_count": null,
+      "benchmark_price": 219.0,
+      "competing_low_price": 130.0,
+      "competing_low_channel": "蝦皮/網拍賣家 (12/26)",
+      "monthly_sold_est": 60,
+      "verified": false,
+      "notes": "台灣製304親子賣點強，可與嘟酷熊隔熱碗做成開學餐具組｜即時他網低價(蝦皮/網拍賣家 $130 @ 12/26)",
+      "median_30d_price": 111.0,
+      "all_time_low_price": 111.0,
+      "snapshot_count": 17,
+      "history_30d": [
+        [
+          "2026-12-17",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-18",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-19",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-20",
+          111.0,
+          159.0
+        ],
+        [
+          "2026-12-21",
+          111.0,
+          159.0
+        ],
+        [
+          "2026-12-22",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-23",
+          111.0,
+          159.0
+        ],
+        [
+          "2026-12-24",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-25",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-26",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-27",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-28",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-29",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-30",
+          111.0,
+          130.0
+        ],
+        [
+          "2026-12-31",
+          111.0,
+          130.0
+        ],
+        [
+          "2027-01-01",
+          111.0,
+          130.0
+        ],
+        [
+          "2027-01-02",
+          111.0,
+          130.0
+        ]
+      ],
+      "initial_track": "WATCHLIST",
+      "initial_score": 1.7,
       "quality_flags": []
     },
     {
@@ -7146,131 +7271,6 @@
           "2027-01-02",
           990.0,
           699.0
-        ]
-      ],
-      "initial_track": "CHEAPER_ELSEWHERE",
-      "initial_score": 0.0,
-      "quality_flags": [
-        "CHEAPER_ELSEWHERE"
-      ]
-    },
-    {
-      "sku_id": "TEFAL-P0051953",
-      "gtin_ean": "",
-      "brand": "Tefal 特福",
-      "name": "精悍巧變精靈 28cm 小炒鍋",
-      "model_no": "P0051953",
-      "spec_normalized": "28cm可拆柄小炒鍋",
-      "category": "cookware",
-      "package_size_tier": "convenience_store",
-      "coupang_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
-      "source_url": "https://www.tw.coupang.com/srp/tefal%E9%8D%8B",
-      "source_platform": "coupang",
-      "source_label": "酷澎",
-      "affiliate_url": "",
-      "target_buy_price": 1199.0,
-      "normal_price": 1442.0,
-      "wow_price": 1442.0,
-      "effective_buy_price": 1442.0,
-      "promo_tag": "",
-      "is_first_order": false,
-      "sold_ratio": null,
-      "monthly_buyers": null,
-      "review_count": null,
-      "benchmark_price": 1999.0,
-      "competing_low_price": 1390.0,
-      "competing_low_channel": "PChome (01/01)",
-      "monthly_sold_est": 20,
-      "verified": false,
-      "notes": "可拆式把手易裝箱，小廚房收納痛點強，適合影音導購｜即時他網低價(PChome $1,390 @ 01/01)",
-      "median_30d_price": 1442.0,
-      "all_time_low_price": 1442.0,
-      "snapshot_count": 17,
-      "history_30d": [
-        [
-          "2026-12-17",
-          1442.0,
-          1999.0
-        ],
-        [
-          "2026-12-18",
-          1442.0,
-          1699.0
-        ],
-        [
-          "2026-12-19",
-          1442.0,
-          1499.0
-        ],
-        [
-          "2026-12-20",
-          1442.0,
-          3599.0
-        ],
-        [
-          "2026-12-21",
-          1442.0,
-          1439.0
-        ],
-        [
-          "2026-12-22",
-          1442.0,
-          3599.0
-        ],
-        [
-          "2026-12-23",
-          1442.0,
-          1999.0
-        ],
-        [
-          "2026-12-24",
-          1442.0,
-          1999.0
-        ],
-        [
-          "2026-12-25",
-          1442.0,
-          1999.0
-        ],
-        [
-          "2026-12-26",
-          1442.0,
-          1859.0
-        ],
-        [
-          "2026-12-27",
-          1442.0,
-          1899.0
-        ],
-        [
-          "2026-12-28",
-          1442.0,
-          1999.0
-        ],
-        [
-          "2026-12-29",
-          1442.0,
-          1699.0
-        ],
-        [
-          "2026-12-30",
-          1442.0,
-          2390.0
-        ],
-        [
-          "2026-12-31",
-          1442.0,
-          1299.0
-        ],
-        [
-          "2027-01-01",
-          1442.0,
-          1390.0
-        ],
-        [
-          "2027-01-02",
-          1442.0,
-          1390.0
         ]
       ],
       "initial_track": "CHEAPER_ELSEWHERE",
