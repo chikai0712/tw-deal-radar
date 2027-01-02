@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T15:01:21+08:00",
+  "generated_at": "2027-01-02T18:01:21+08:00",
   "fee_policy_version": "2026-12-11-TW",
   "sku_count": 60,
   "items": [
@@ -34,7 +34,7 @@
       "notes": "12/9 12:27無痕+APP雙重驗證一般799/WOW699；Yahoo雙12 880壓低蝦皮空間，優先Track C分潤｜即時他網低價(蝦皮 $849 @ 01/02)",
       "median_30d_price": 699.0,
       "all_time_low_price": 699.0,
-      "snapshot_count": 97,
+      "snapshot_count": 98,
       "history_30d": [
         [
           "2026-12-17",
@@ -1264,7 +1264,7 @@
       "notes": "酷澎與Yahoo同價579，累計銷量300+適合影音比較分潤｜即時他網低價(博客來 $599 @ 01/02)",
       "median_30d_price": 579.0,
       "all_time_low_price": 579.0,
-      "snapshot_count": 97,
+      "snapshot_count": 98,
       "history_30d": [
         [
           "2026-12-17",
@@ -1387,7 +1387,7 @@
       "notes": "需等酷澎跌破65元再走3盒組套或LINE團購｜即時他網低價(ETMall $99 @ 01/02)",
       "median_30d_price": 99.0,
       "all_time_low_price": 99.0,
-      "snapshot_count": 97,
+      "snapshot_count": 98,
       "history_30d": [
         [
           "2026-12-17",
@@ -1633,7 +1633,7 @@
       "notes": "酷澎與Yahoo同價616，雙12促銷期間無套利價差｜即時他網低價(ETMall $699 @ 01/02)",
       "median_30d_price": 616.0,
       "all_time_low_price": 616.0,
-      "snapshot_count": 97,
+      "snapshot_count": 98,
       "history_30d": [
         [
           "2026-12-17",
@@ -1872,11 +1872,11 @@
       "monthly_buyers": null,
       "review_count": null,
       "benchmark_price": 2490.0,
-      "competing_low_price": 4299.0,
-      "competing_low_channel": "蝦皮 (01/02)",
+      "competing_low_price": 3042.0,
+      "competing_low_channel": "ETMall (01/02)",
       "monthly_sold_est": 10,
       "verified": false,
-      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(蝦皮 $4,299 @ 01/02)",
+      "notes": "蝦皮4180與Yahoo 3344疑為高掛價，保守以2490估計，須確認日本代購同款價｜即時他網低價(ETMall $3,042 @ 01/02)",
       "median_30d_price": 1299.0,
       "all_time_low_price": 1299.0,
       "snapshot_count": 17,
@@ -1964,7 +1964,7 @@
         [
           "2027-01-02",
           1299.0,
-          4299.0
+          3042.0
         ]
       ],
       "initial_track": "TRACK_A_SHOPEE",
@@ -4587,7 +4587,7 @@
       "notes": "常態價無套利，跌破80元觸發套利警報；現階段走清潔實測分潤",
       "median_30d_price": 145.0,
       "all_time_low_price": 145.0,
-      "snapshot_count": 97,
+      "snapshot_count": 98,
       "history_30d": [
         [
           "2026-12-17",
