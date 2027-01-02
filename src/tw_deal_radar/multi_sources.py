@@ -24,6 +24,7 @@ from typing import Any, Optional
 
 from .config import PROJECT_ROOT
 from .db import DealRadarDB
+from .link_guard import detect_platform, is_non_product_ecommerce_url, platform_label
 
 UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -308,6 +309,12 @@ def fetch_radar_sku_deals(db: DealRadarDB, max_items: int = 15) -> list[dict[str
         if dec.track in ("WATCHLIST", "CHEAPER_ELSEWHERE"):
             continue
         prod = item["product"]
+        url = (prod.get("coupang_url") or "").strip()
+        # 無單一商品直連頁（空連結、通用活動頁、品牌頁、分類頁、搜尋頁、首頁）不進入每日推薦清單
+        if not url or is_non_product_ecommerce_url(url):
+            continue
+        plat = detect_platform(url)
+        merchant_label = "酷澎 Coupang" if plat == "coupang" else (platform_label(plat) if plat and plat != "other" else "酷澎 Coupang")
         bench = item["benchmark"]
         buy = float(item["effective_buy_price"])
         ref_p = float(bench.get("benchmark_price") or 0)
@@ -340,7 +347,7 @@ def fetch_radar_sku_deals(db: DealRadarDB, max_items: int = 15) -> list[dict[str
 
         out.append({
             "source_platform": "酷澎套利雷達（SKU庫）",
-            "merchant": "酷澎 Coupang",
+            "merchant": merchant_label,
             "title": f"{prod['brand']} {prod['name']}",
             "raw_text": (
                 f"TW-DealRadar {action_tag}（評分 {dec.score:.0f}）：{prod['brand']} {prod['name']}，"
@@ -360,7 +367,7 @@ def fetch_radar_sku_deals(db: DealRadarDB, max_items: int = 15) -> list[dict[str
             "track": dec.track,
             "action_tag": action_tag,
             "expiry": "即時監控",
-            "url": prod.get("coupang_url") or "",
+            "url": url,
             "popularity": int(dec.score),
             "published_at": datetime.now().strftime("%m/%d"),
         })

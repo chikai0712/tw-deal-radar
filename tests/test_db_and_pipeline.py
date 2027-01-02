@@ -38,11 +38,13 @@ class TestDBAndPipeline(unittest.TestCase):
         self.assertGreaterEqual(csv_res["updated_snapshots"], 5)
 
         evaluated = self.db.evaluate_all_skus(is_promo_day=False)
-        self.assertEqual(len(evaluated), 60)
+        # 60 seeded SKUs with CORNING-3L deactivated due to broken Yahoo activity URL
+        self.assertEqual(len(evaluated), 59)
+        self.assertNotIn("CORNING-3L", {x["product"]["sku_id"] for x in evaluated})
 
         out_json = Path(self.tmpdir.name) / "data.json"
         web_res = export_web_data(self.db, output_path=out_json)
-        self.assertEqual(web_res["sku_count"], 60)
+        self.assertEqual(web_res["sku_count"], 59)
         self.assertTrue(out_json.exists())
 
         # 驗證 LINE 快報格式化與 Dry-Run 推播

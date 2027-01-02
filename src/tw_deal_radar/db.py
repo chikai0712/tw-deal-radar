@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .config import SEED_SKUS_PATH, get_db_path
+from .link_guard import is_non_product_ecommerce_url
 from .profit_engine import RoutingDecision, classify_opportunity
 
 SCHEMA_SQL = """
@@ -115,10 +116,29 @@ class DealRadarDB:
         with self._connect() as conn:
             for item in items:
                 sku_id = item["sku_id"]
+                seed_active = 1 if item.get("active", True) else 0
+                seed_url = item.get("coupang_url", "")
                 exists = conn.execute(
-                    "SELECT 1 FROM products WHERE sku_id = ?", (sku_id,)
+                    "SELECT active, coupang_url FROM products WHERE sku_id = ?", (sku_id,)
                 ).fetchone()
                 if exists:
+                    # Sync seed deactivations and clear legacy generic non-product URLs on existing DBs
+                    updates: list[str] = []
+                    params: list[Any] = []
+                    if seed_active == 0 and int(exists["active"]) != 0:
+                        updates.append("active = 0")
+                    existing_url = (exists["coupang_url"] or "").strip()
+                    if existing_url and is_non_product_ecommerce_url(existing_url) and seed_url != existing_url:
+                        updates.append("coupang_url = ?")
+                        params.append(seed_url)
+                    if updates:
+                        updates.append("updated_at = ?")
+                        params.append(now)
+                        params.append(sku_id)
+                        conn.execute(
+                            f"UPDATE products SET {', '.join(updates)} WHERE sku_id = ?",
+                            params,
+                        )
                     skipped += 1
                     continue
 
@@ -128,7 +148,7 @@ class DealRadarDB:
                         sku_id, gtin_ean, brand, name, model_no, spec_normalized,
                         category, package_size_tier, coupang_product_id, coupang_url,
                         track_priority, target_buy_price, active, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         sku_id,
@@ -140,9 +160,10 @@ class DealRadarDB:
                         item.get("category", "other"),
                         item.get("package_size_tier", "convenience_store"),
                         item.get("coupang_product_id", ""),
-                        item.get("coupang_url", ""),
+                        seed_url,
                         int(item.get("track_priority", 2)),
                         float(item.get("target_buy_price", 0)),
+                        seed_active,
                         now,
                         now,
                     ),
